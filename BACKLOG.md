@@ -15,13 +15,13 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 0 | 0 | 0 | 0 | 0 | **0 / 47** |
-| 🟡 | In progress | 2 | 0 | 0 | 0 | 0 | **2** |
+| ✅ | Done (AC + merged + deployed) | 2 | 0 | 0 | 0 | 0 | **2 / 47** |
+| 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
 | 🚫 | Blocked | 1 | 0 | 0 | 0 | 0 | **1** |
 | ⏳ | Not started | 6 | 18 | 14 | 5 | 1 | **44** |
 
-🟡 in flight: E1-T1 scaffold, E1-T4 contract (both local-done, pending push).
-🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel + E1-T3 Railway).
+✅ done: E1-T1 scaffold, E1-T4 contract — pushed to main, team unblocked.
+🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel + E1-T3 Railway, Mahyar-owned).
 
 ---
 
@@ -91,8 +91,8 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 1 | 🟡 | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. _Local ✅; pending push to main._ |
-| 2 | 🟡 | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. _Local ✅; pending push to main._ |
+| 1 | ✅ | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. Pushed to main in `dd3898a`. |
+| 2 | ✅ | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. Pushed to main in `dd3898a`. |
 | 3 | ⏳ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
 | 4 | ⏳ | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator |
 | 5 | ⏳ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look |
