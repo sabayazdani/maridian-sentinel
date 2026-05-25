@@ -27,9 +27,27 @@ const config: Config = {
         red: { 50: "#fcebeb", 300: "#f09595", 700: "#a32d2d" },
       },
       fontFamily: {
-        sans: ["var(--font-body)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Georgia", "serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        // Geist + Geist Mono come from the `geist` package (Vercel) and expose
+        // --font-geist-sans / --font-geist-mono. Fraunces is loaded via
+        // next/font/google in app/layout.tsx and exposes --font-display.
+        sans: [
+          "var(--font-geist-sans)",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-display)",
+          "Georgia",
+          "Times New Roman",
+          "serif",
+        ],
+        mono: [
+          "var(--font-geist-mono)",
+          "SF Mono",
+          "ui-monospace",
+          "monospace",
+        ],
       },
     },
   },

@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   background: theme("colors.bg");
@@ -10,6 +14,8 @@ body {
 
 body {
   font-family: theme("fontFamily.sans");
+  font-size: 15px;
+  line-height: 1.65;
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
