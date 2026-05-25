@@ -27,9 +27,9 @@ Each cell is the BACKLOG task ID that person is on that day. `→` means rolls i
 
 | Day | Mahyar (Infra) | Bahar (Data) | Saba (Backend) | Elham (Agent) | Matin (Frontend) | Pitch (TBD) |
 |---|---|---|---|---|---|---|
-| **Mon May 25** | **E1-T1** scaffold → **E1-T2** Vercel → **E1-T3** Railway → **E1-T4** API contract → **E1-T5** hello-world | **E2-T1** SQLite schema → **E2-T2** seed data | (pair w/ Bahar on E2) | **E4-T1** Claude SDK + tool-use loop | **E5-T1** layout shell | **E6-T1** demo script v0 |
-| **Tue May 26** | E1-T6 logging; unblock teammates; pair where needed | **E2-T3** sim endpoint, **E2-T4** data access; **E3-T1–T8** tool impls | E3-T1–T8 tool impls (pair w/ Bahar) | **E4-T2** Triage, **E4-T3** Options, **E4-T4** Scorer, **E4-T5** Decision | **E5-T2** simulator, **E5-T3** reasoning stream, **E5-T4** decision card | Demo script revisions; identify edge cases |
-| **Wed May 26** ⚠️ rehearsal day | **E4-T9** SSE wiring; deploy verification; **E6-T2 rehearsal lead** | **E3-T9** batch tracker, **E3-T10** recovery propose, **E3-T13** notify | (pair on tools E3) | **E4-T6** orchestrator, **E4-T7** Batch Tracker, **E4-T8** Recovery Planner, **E3-T11** draft fulfillment | **E5-T5** batch ledger, **E5-T6** recovery modal, **E5-T7** draft queue | **E6-T2** rehearsal attendance |
+| **Mon May 25** | **E1-T1** scaffold → **E1-T4** contract → **E1-T2** Vercel → **E1-T3** Railway → **E1-T5** hello-world; pair on **E4-T1** w/ Elham | **E2-T1** SQLite schema → **E2-T2** seed data | (pair w/ Bahar on E2 if Bahar needs help) | **E4-T1** Claude SDK + tool-use loop (pair w/ Mahyar) | **E5-T1** layout shell | _(no script Mon — moved to Wed)_ |
+| **Tue May 26** | E1-T6 logging; unblock teammates; **pair w/ Elham on E4-T5 Decision agent** | **E2-T3** sim endpoint, **E2-T4** data access | **Saba owns Epic 3 tools:** E3-T1 triage, T2 run-ctx, T3 cust-spec, T4 repack, T5 b-grade, T6 inventory, T7 recovery-value, T8 recent-defects, T12 log-decision | **E4-T2** Triage, **E4-T3** Options, **E4-T4** Scorer, **E4-T5** Decision (pair w/ Mahyar) | **E5-T2** simulator, **E5-T4** decision card | _(no script yet — defer to Wed)_ |
+| **Wed May 27** ⚠️ rehearsal day | **E4-T9** SSE wiring (pair w/ Elham); **E3-T11** draft (pair w/ Elham); **E4-T8** Recovery Planner (pair w/ Elham); deploy verification; **E6-T2 rehearsal lead** | (Tue spillover only — Bahar's role is done by Tue EOD) | **E3-T9** batch tracker, **E3-T10** recovery propose, **E3-T13** notify | **E4-T6** orchestrator, **E4-T7** Batch Tracker, **E4-T8** Recovery Planner (pair w/ Mahyar), **E3-T11** draft fulfillment (pair w/ Mahyar) | **E5-T3** reasoning stream, **E5-T5** batch ledger, **E5-T6** recovery modal, **E5-T7** draft queue | **E6-T1** demo script v0 (must finish before E6-T2 rehearsal); **E6-T2** rehearsal attendance |
 | **Thu May 28** 🎯 submit 2pm | **E6-T3** fallbacks + edge cases | bug fixes from rehearsal | bug fixes from rehearsal | bug fixes from rehearsal | **E5-T8** analytics, **E5-T9** override capture, **E5-T10** polish | **E6-T4** submission package |
 | **Fri May 29** 🎤 demo | demo ops support | on-call for bugs | on-call for bugs | on-call for bugs | on-call for bugs | **E6-T5** pitch live |
 
@@ -50,8 +50,9 @@ Each cell is the BACKLOG task ID that person is on that day. `→` means rolls i
 ## 4. Open items / risks
 
 - **Pitch owner not assigned.** Epic 6 has 5 P0 tasks. Default-falls to Mahyar if not resolved Tue AM — and Mahyar can't pitch AND run ops, so this needs a name.
-- **Saba/Elham overlap.** Both labeled "Backend" — clarify who owns which tools so we don't duplicate work. Suggest: Elham = agent runtime (Epic 4), Saba = tool implementations (Epic 3) alongside Bahar.
-- **Cross-training pairs (from BACKLOG §13):** FE pairs with Agent on E4-T9 streaming. Data pairs with Infra on E1-T4 contract.
+- **Saba/Elham backend split — RESOLVED:** Elham = agents (Epic 4), Saba = tool implementations (Epic 3). Bahar = data layer (Epic 2 + E2-T4 access layer).
+- **Mahyar pair-load:** Mon E4-T1, Tue E4-T5, Wed E3-T11 + E4-T8 + E4-T9. Confirmed by Mahyar — these are pairing slots, not takeover. Elham drives, Mahyar reviews + unblocks.
+- **Demo script deferred to Wed:** Risk that rehearsal Wed EOD happens without a script. Mitigation: E6-T1 is row 40 (Wed), strictly before E6-T2 rehearsal in row 41.
 
 ---
 
