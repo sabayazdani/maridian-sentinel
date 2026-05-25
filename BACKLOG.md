@@ -9,17 +9,33 @@ This is the working backlog. Every task has an execution order, an owner, a day,
 
 For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, see [`docs/fgf-sentinel-briefing.html`](./docs/fgf-sentinel-briefing.html).
 
+## Status at a glance
+
+**Today: Mon May 25 — Day 1 of 5.**
+
+| Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
+|--------|---------|-----|-----|-----|-----|-----|-------|
+| ✅ | Done (AC + merged + deployed) | 0 | 0 | 0 | 0 | 0 | **0 / 47** |
+| 🟡 | In progress | 2 | 0 | 0 | 0 | 0 | **2** |
+| 🚫 | Blocked | 1 | 0 | 0 | 0 | 0 | **1** |
+| ⏳ | Not started | 6 | 18 | 14 | 5 | 1 | **44** |
+
+🟡 in flight: E1-T1 scaffold, E1-T4 contract (both local-done, pending push).
+🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel + E1-T3 Railway).
+
 ---
 
 ## 1. How to read this
 
 - **#** — global execution order. Pick the lowest-numbered unblocked task on your plate.
+- **Status** — ⏳ not started · 🟡 in progress · ✅ done (AC met + merged + deployed) · 🚫 blocked. Update the moment status changes; don't wait for stand-up.
 - **ID** — epic-prefixed (`E1`=Infra, `E2`=Data, `E3`=Tools, `E4`=Agents, `E5`=Frontend, `E6`=Demo). Stable; never reassigned.
 - **Owner** — role + person. Pair-OK on anything when blocking.
-- **Day** — target day. Slip = surface immediately, don't bury it.
 - **P** — `P0` ship Wed EOD, `P1` ship Thu 2pm, `P2` only if green.
 - **Deps** — must be merged + deployed before this can start.
 - **AC summary** — full AC at the bottom of this file; one-liner here for orientation.
+
+**A task is `✅` only when:** AC bullets met, PR merged to main, deploys cleanly, no regressions. Local-only doesn't count.
 
 ---
 
@@ -73,19 +89,19 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 
 ### Monday May 25 — the scaffold day
 
-| # | ID | Task | Owner | P | Deps | AC summary |
-|---|------|------|------|---|------|------------|
-| 1 | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules` |
-| 2 | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py` |
-| 3 | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
-| 4 | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator |
-| 5 | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look |
-| 6 | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set |
-| 7 | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain |
-| 8 | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 5 SKUs, 5 customers, 200+ historical defects, 3 active runs; `pnpm seed` rebuilds DB |
-| 9 | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local** |
+| # | Status | ID | Task | Owner | P | Deps | AC summary |
+|---|--------|------|------|------|---|------|------------|
+| 1 | 🟡 | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. _Local ✅; pending push to main._ |
+| 2 | 🟡 | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. _Local ✅; pending push to main._ |
+| 3 | ⏳ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
+| 4 | ⏳ | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator |
+| 5 | ⏳ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look |
+| 6 | ⏳ | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set |
+| 7 | ⏳ | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain |
+| 8 | ⏳ | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 5 SKUs, 5 customers, 200+ historical defects, 3 active runs; `pnpm seed` rebuilds DB |
+| 9 | 🚫 | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local**. _Blocked by E1-T2 + E1-T3._ |
 
-**Mon gate (clear before sleeping):** Rows 1–9 done. Miss = cut polish, start Tue earlier.
+**Mon gate (clear before sleeping):** Rows 1–9 all ✅. Miss = cut polish, start Tue earlier.
 
 ---
 
@@ -93,26 +109,26 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 
 Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns the data layer (Epic 2 + access).** Elham owns the agents (Epic 4). Saba pairs with Bahar where queries are needed.
 
-| # | ID | Task | Owner | P | Deps | AC summary |
-|---|------|------|------|---|------|------------|
-| 10 | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
-| 11 | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
-| 12 | **E3-T1** | `triage_defect(event)` | Saba (Backend) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes |
-| 13 | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
-| 14 | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
-| 15 | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
-| 16 | **E3-T6** | `lookup_inventory(sku, window)` | Saba (Backend) | P0 | E2-T4 | Returns `{finished_units, raw_materials_available_for_run_extension, next_scheduled_run}` |
-| 17 | **E3-T7** | `calculate_recovery_value(option)` | Saba (Backend) | P0 | — | Pure function; `{ppu_recovery, total_recovery, vs_discard_delta}`; assumptions in docstring |
-| 18 | **E3-T8** | `query_recent_defects(line, type, window)` | Saba (Backend) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min |
-| 19 | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Saba (Backend) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics |
-| 20 | **E3-T4** | `query_repack_paths(sku, customer)` | Saba (Backend) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none |
-| 21 | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md` |
-| 22 | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
-| 23 | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
-| 24 | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
-| 25 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons |
-| 26 | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
-| 27 | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
+| # | Status | ID | Task | Owner | P | Deps | AC summary |
+|---|--------|------|------|------|---|------|------------|
+| 10 | ⏳ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
+| 11 | ⏳ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
+| 12 | ⏳ | **E3-T1** | `triage_defect(event)` | Saba (Backend) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes |
+| 13 | ⏳ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
+| 14 | ⏳ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
+| 15 | ⏳ | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
+| 16 | ⏳ | **E3-T6** | `lookup_inventory(sku, window)` | Saba (Backend) | P0 | E2-T4 | Returns `{finished_units, raw_materials_available_for_run_extension, next_scheduled_run}` |
+| 17 | ⏳ | **E3-T7** | `calculate_recovery_value(option)` | Saba (Backend) | P0 | — | Pure function; `{ppu_recovery, total_recovery, vs_discard_delta}`; assumptions in docstring |
+| 18 | ⏳ | **E3-T8** | `query_recent_defects(line, type, window)` | Saba (Backend) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min |
+| 19 | ⏳ | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Saba (Backend) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics |
+| 20 | ⏳ | **E3-T4** | `query_repack_paths(sku, customer)` | Saba (Backend) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none |
+| 21 | ⏳ | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md` |
+| 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
+| 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
+| 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
+| 25 | ⏳ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons |
+| 26 | ⏳ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
+| 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
 **Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
 
@@ -120,22 +136,22 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 ### Wednesday May 27 — both flows + rehearsal
 
-| # | ID | Task | Owner | P | Deps | AC summary |
-|---|------|------|------|---|------|------------|
-| 28 | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA |
-| 29 | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, time_min, raw_material_check, cost, recommended}` |
-| 30 | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Mahyar + Elham (**pair**) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
-| 31 | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace |
-| 32 | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach |
-| 33 | **E4-T8** | Recovery Planner agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` with DRAFT badge |
-| 34 | **E4-T9** | SSE streaming wrapper | Mahyar + Elham (**pair**) | P0 | E4-T6 | `/api/agent/process-defect/stream` emits `tool_call_start`/`_result`, `agent_thinking`, `decision_made`, `batch_updated`, `recovery_proposed`, `draft_ready`, `done` over SSE |
-| 35 | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
-| 36 | **E5-T5** | Batch ledger live view | Matin (FE) | P0 | E4-T7 | Per-batch row: customer, SKU, units/target, fulfillment %, SLA marker; bar green → amber → red |
-| 37 | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
-| 38 | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role |
-| 39 | **E5-T7** | Draft queue (account manager) | Matin (FE) | P1 | E5-T6 | Inbox list of drafts; opening shows full draft with "Mark as sent" (logs review, doesn't send) |
-| 40 | **E6-T1** | Demo script v0 | Pitch (TBD) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
-| 41 | **E6-T2** | Wed EOD rehearsal | Pitch (everyone) | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
+| # | Status | ID | Task | Owner | P | Deps | AC summary |
+|---|--------|------|------|------|---|------|------------|
+| 28 | ⏳ | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA |
+| 29 | ⏳ | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, time_min, raw_material_check, cost, recommended}` |
+| 30 | ⏳ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Mahyar + Elham (**pair**) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
+| 31 | ⏳ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace |
+| 32 | ⏳ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach |
+| 33 | ⏳ | **E4-T8** | Recovery Planner agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` with DRAFT badge |
+| 34 | ⏳ | **E4-T9** | SSE streaming wrapper | Mahyar + Elham (**pair**) | P0 | E4-T6 | `/api/agent/process-defect/stream` emits `tool_call_start`/`_result`, `agent_thinking`, `decision_made`, `batch_updated`, `recovery_proposed`, `draft_ready`, `done` over SSE |
+| 35 | ⏳ | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
+| 36 | ⏳ | **E5-T5** | Batch ledger live view | Matin (FE) | P0 | E4-T7 | Per-batch row: customer, SKU, units/target, fulfillment %, SLA marker; bar green → amber → red |
+| 37 | ⏳ | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
+| 38 | ⏳ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role |
+| 39 | ⏳ | **E5-T7** | Draft queue (account manager) | Matin (FE) | P1 | E5-T6 | Inbox list of drafts; opening shows full draft with "Mark as sent" (logs review, doesn't send) |
+| 40 | ⏳ | **E6-T1** | Demo script v0 | Pitch (TBD) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
+| 41 | ⏳ | **E6-T2** | Wed EOD rehearsal | Pitch (everyone) | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
 
 **Wed gate:** Both flows + EOD rehearsal. **No new features after Wed noon.** Miss = cut Recovery Planner, demo defect-decision only.
 
@@ -143,13 +159,13 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 ### Thursday May 28 — polish + submit by 2pm
 
-| # | ID | Task | Owner | P | Deps | AC summary |
-|---|------|------|------|---|------|------------|
-| 42 | **E6-T3** | Edge case + fallback handling | Pitch + Mahyar | P0 | E6-T2 | Tool timeout → graceful retry; malformed tool call → agent retries once; API down → FE shows local fixture trace |
-| 43 | **E5-T8** | Aggregate analytics dashboard | Matin (FE) | P0 | E3-T12 | Cards: total decisions, % by action, $ recovery vs blanket discard, % overridden, patterns detected, batches recovered |
-| 44 | **E5-T9** | Override capture UI | Matin (FE) | P1 | E5-T4 | Forced reason (3 presets + free text); persists with original reasoning side-by-side; visible in audit view |
-| 45 | **E5-T10** | Polish pass | Matin (FE) | P1 | all FE | Loading skeletons; one-line empty states; 150–200ms transitions; no layout shift on first paint |
-| 46 | **E6-T4** | Submission package | Pitch | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
+| # | Status | ID | Task | Owner | P | Deps | AC summary |
+|---|--------|------|------|------|---|------|------------|
+| 42 | ⏳ | **E6-T3** | Edge case + fallback handling | Pitch + Mahyar | P0 | E6-T2 | Tool timeout → graceful retry; malformed tool call → agent retries once; API down → FE shows local fixture trace |
+| 43 | ⏳ | **E5-T8** | Aggregate analytics dashboard | Matin (FE) | P0 | E3-T12 | Cards: total decisions, % by action, $ recovery vs blanket discard, % overridden, patterns detected, batches recovered |
+| 44 | ⏳ | **E5-T9** | Override capture UI | Matin (FE) | P1 | E5-T4 | Forced reason (3 presets + free text); persists with original reasoning side-by-side; visible in audit view |
+| 45 | ⏳ | **E5-T10** | Polish pass | Matin (FE) | P1 | all FE | Loading skeletons; one-line empty states; 150–200ms transitions; no layout shift on first paint |
+| 46 | ⏳ | **E6-T4** | Submission package | Pitch | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
 
 **Thu gate:** Submitted by 2pm. Polish + fallbacks done. Miss = submit at deadline regardless, fix Fri AM.
 
@@ -157,9 +173,9 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 ### Friday May 29 — demo at Wisedocs
 
-| # | ID | Task | Owner | P | Deps | AC summary |
-|---|------|------|------|---|------|------------|
-| 47 | **E6-T5** | Friday demo | Pitch (lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
+| # | Status | ID | Task | Owner | P | Deps | AC summary |
+|---|--------|------|------|------|---|------|------------|
+| 47 | ⏳ | **E6-T5** | Friday demo | Pitch (lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
 
 ---
 
@@ -167,14 +183,14 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 Not MVP. Touch only when polish is fully green.
 
-| ID | Task | One-liner |
-|----|------|-----------|
-| S1 | Override learning | Feed override patterns into Scorer agent as few-shot examples |
-| S2 | Multi-line view | All 3 lines in parallel with batch progress |
-| S3 | Defect heatmap | Frequency by line × time-of-day |
-| S4 | Mock CV preview | Video pane with bounding boxes appearing on defects |
-| S5 | Customer history | 30-day fulfillment perf per customer |
-| S6 | Spec admin panel | UI for QA Manager to edit specs (MVP is read-only) |
+| Status | ID | Task | One-liner |
+|--------|----|------|-----------|
+| ⏳ | S1 | Override learning | Feed override patterns into Scorer agent as few-shot examples |
+| ⏳ | S2 | Multi-line view | All 3 lines in parallel with batch progress |
+| ⏳ | S3 | Defect heatmap | Frequency by line × time-of-day |
+| ⏳ | S4 | Mock CV preview | Video pane with bounding boxes appearing on defects |
+| ⏳ | S5 | Customer history | 30-day fulfillment perf per customer |
+| ⏳ | S6 | Spec admin panel | UI for QA Manager to edit specs (MVP is read-only) |
 
 ---
 
