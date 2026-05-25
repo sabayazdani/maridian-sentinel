@@ -27,6 +27,8 @@ Each cell is the BACKLOG task ID that person is on that day, prefixed with statu
 
 When you finish a task: change ⏳/🟡 to ✅ in **both** this file and BACKLOG.md §4 in the same commit. Drift between these two files is how the team loses track.
 
+**Branch rule (see BACKLOG §1.5):** nobody pushes to `main`. Work on `<name>/<task-id>` (e.g. `bahar/E2-T1`), open a PR, 1 reviewer approval, then merge. Status flips ⏳→🟡 on your first commit, 🟡→✅ in the merging commit.
+
 | Day | Mahyar (Infra) | Bahar (Data) | Saba (Backend) | Elham (Agent) | Matin (Frontend) | Pitch (TBD) |
 |---|---|---|---|---|---|---|
 | **Mon May 25** | ✅ **E1-T1** scaffold · ✅ **E1-T4** contract · ⏳ **E1-T2** Vercel · ⏳ **E1-T3** Railway · 🚫 **E1-T5** hello-world · ⏳ **E4-T1** pair w/ Elham | ⏳ **E2-T1** SQLite schema · ⏳ **E2-T2** seed data | (pair w/ Bahar on E2 if needed) | ⏳ **E4-T1** Claude SDK loop (pair w/ Mahyar) | ⏳ **E5-T1** layout shell | _(no script Mon — moved to Wed)_ |
