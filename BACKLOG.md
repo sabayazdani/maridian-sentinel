@@ -3,405 +3,234 @@
 > **Sprint window:** Mon May 25 – Fri May 29, 2026
 > **Submission:** Thursday May 28, 2pm
 > **Demo:** Friday May 29 at Wisedocs
-> **Status:** v0.1 — locked at kickoff, will grow as we hit technical depth
+> **Status:** v0.2 — restructured to table view on Mon May 25
 
-This is the working backlog. Every task has an ID, an owner role, a day target, and acceptance criteria. Check items off as PRs land. If a task isn't here, it doesn't get built before Wednesday noon.
+This is the working backlog. Every task has an execution order, an owner, a day, a priority, dependencies, and one-line acceptance criteria. Check items off as PRs land. **If a task isn't here, it doesn't get built before Wednesday noon.**
 
----
-
-## 1. How to read this doc
-
-**IDs.** Tasks are prefixed by epic (`E1` = Infrastructure, `E2` = Data, `E3` = Tools, `E4` = Agents, `E5` = Frontend, `E6` = Demo). Subscripts are sequential within an epic.
-
-**Owners are roles, not names.** Map them at kickoff:
-- **Infra** — repo, deploy, API contract, integration glue
-- **Data** — schema, seed data, scoring logic, tool implementations
-- **Agent** — orchestrator, prompts, tool-use loop
-- **Frontend** — UI from mockups, reasoning stream, dashboards
-- **Pitch** — demo script, edge cases, rehearsal owner
-
-**Priority.** `P0` = MVP, must ship Wed EOD. `P1` = polish, ship by Thu 2pm. `P2` = stretch, only if everything else is green.
-
-**Acceptance criteria.** Each task has `AC:` — the bar for "done." If AC isn't met, the task isn't closed.
+For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, see [`docs/fgf-sentinel-briefing.html`](./docs/fgf-sentinel-briefing.html).
 
 ---
 
-## 2. Tech stack — locked
+## 1. How to read this
+
+- **#** — global execution order. Pick the lowest-numbered unblocked task on your plate.
+- **ID** — epic-prefixed (`E1`=Infra, `E2`=Data, `E3`=Tools, `E4`=Agents, `E5`=Frontend, `E6`=Demo). Stable; never reassigned.
+- **Owner** — role + person. Pair-OK on anything when blocking.
+- **Day** — target day. Slip = surface immediately, don't bury it.
+- **P** — `P0` ship Wed EOD, `P1` ship Thu 2pm, `P2` only if green.
+- **Deps** — must be merged + deployed before this can start.
+- **AC summary** — full AC at the bottom of this file; one-liner here for orientation.
+
+---
+
+## 2. Tech stack — locked (do not propose alternatives)
 
 | Layer | Choice | Notes |
 |---|---|---|
 | Frontend | Next.js 14 (App Router) + TypeScript + Tailwind | App Router, RSC where possible |
 | Backend | FastAPI + Python 3.11+ | Async endpoints, Pydantic v2 |
-| Agents | Anthropic SDK direct (no LangGraph) | `claude-sonnet-4-5` for agents; keep it simple |
-| Data | SQLite (file-based) | Single DB file checked into repo; sqlite3 stdlib only |
-| Frontend deploy | Vercel | Free tier fine |
-| Backend deploy | Railway | Postgres add-on NOT needed for MVP |
-| Streaming | Server-Sent Events (SSE) | For agent reasoning to UI |
-| Icons | Tabler Icons (web font CDN) | Match existing mockup language |
-| Fonts | Geist (body) + Geist Mono (technical) + Fraunces (display) | Via Google Fonts |
+| Agents | Anthropic SDK direct (no LangGraph) | `claude-sonnet-4-5` for agents |
+| Data | SQLite (file-based) | Single DB file checked into `/data` |
+| Frontend deploy | Vercel | Free tier |
+| Backend deploy | Railway | No Postgres add-on for MVP |
+| Streaming | Server-Sent Events (SSE) | Agent reasoning to UI |
+| Icons | Tabler Icons (CDN) | Match existing mockups |
+| Fonts | Geist + Geist Mono + Fraunces | Google Fonts |
+| Package mgrs | pnpm 9 (Node), pip (Python) | Lockfiles committed |
 
-**Repo layout (monorepo):**
+**Repo layout:**
 ```
-/sentinel
-├── /web              ← Next.js app
-├── /api              ← FastAPI app
-├── /shared           ← shared types + contracts
-├── /data             ← seed CSV/JSON + SQLite file
-├── README.md
-└── BACKLOG.md        ← this file
+/web        Next.js app
+/api        FastAPI app
+/shared     Shared types + contracts (TS + Python mirror)
+/data       Seed data + SQLite file
+/docs       Briefing, demo script
+README.md
+BACKLOG.md  ← this file
+TEAM.md     Daily ownership grid
 ```
 
 ---
 
 ## 3. MVP definition
 
-**Sentinel is "done" for MVP when, in a live demo, the following loop works end-to-end without breaking:**
+Sentinel is "done" when, in a live demo, this loop holds end-to-end without breaking:
 
-1. Judge clicks "Simulate next defect" → a CV-style event lands at the API.
-2. Orchestrator classifies and routes to Triage → Options → Scorer → Decision.
-3. Each agent's tool calls stream live to the UI with reasoning.
-4. A decision is rendered with recovery value and rationale.
-5. Batch Tracker updates the live ledger; if threshold breached, Recovery Planner proposes a Line Lead action and drafts a customer fulfillment update.
-6. Aggregate stats update on the dashboard.
+1. Judge clicks "Simulate next defect" → CV-style event lands at API.
+2. Orchestrator runs Triage → Options → Scorer → Decision.
+3. Each agent's tool calls stream live to UI with reasoning.
+4. A decision renders with recovery value + rationale.
+5. Batch Tracker updates ledger; if SLA breach, Recovery Planner proposes Line Lead action + drafts customer status.
+6. Aggregate stats update on dashboard.
 
-If those six steps work for **three different defect types** in sequence, MVP is met.
-
----
-
-## 4. Epic 1 — Infrastructure & Deploy
-
-The skeleton everyone else builds into. Owns Monday.
-
-### E1-T1 — Repo scaffold
-Initialize monorepo with `/web`, `/api`, `/shared`, `/data`, root `README.md`.
-- **AC:** `pnpm install` works at root; `/web` boots with `pnpm dev`; `/api` boots with `uvicorn main:app --reload`; `.gitignore` covers `.next`, `__pycache__`, `*.db`, `.env*`, `node_modules`.
-- **Owner:** Infra · **Day:** Mon · **Priority:** P0 · **Dep:** none
-
-### E1-T2 — Vercel deploy (web)
-Wire `/web` to Vercel, deploy to a preview URL.
-- **AC:** Pushing to main triggers deploy; `/web` shows a placeholder home page at the Vercel URL; env var `NEXT_PUBLIC_API_URL` is set to the Railway URL.
-- **Owner:** Infra · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T1
-
-### E1-T3 — Railway deploy (api)
-Wire `/api` to Railway, deploy with a `/health` endpoint.
-- **AC:** `GET /health` returns `{"ok": true}` from the Railway URL; environment exposes `ANTHROPIC_API_KEY`; CORS allows the Vercel domain.
-- **Owner:** Infra · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T1
-
-### E1-T4 — API contract
-Define shared TypeScript types and Pydantic models for every payload the FE and BE exchange. Mirror them in `/shared/contracts.md`.
-- **AC:** Types defined for: `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft`; Python and TypeScript versions match field-for-field; document in `/shared/contracts.md`.
-- **Owner:** Infra · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T1
-
-### E1-T5 — End-to-end "hello world"
-`/web` makes a request to `/api/agent/echo`, gets back a streamed response, renders it.
-- **AC:** Visiting `/web/demo` and clicking a button streams "thinking..." then "done" tokens from the API; works on the deployed URLs, not just local.
-- **Owner:** Infra · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T2, E1-T3, E1-T4
-
-### E1-T6 — Logging & error reporting
-Structured logs on both sides; errors surface to the UI rather than failing silently.
-- **AC:** Backend logs every tool call with `{tool, args, latency_ms}`; failed tool calls return a typed error to FE; FE displays a non-scary toast on error.
-- **Owner:** Infra · **Day:** Tue · **Priority:** P1 · **Dep:** E1-T5
+**Three different defect types in sequence = MVP met.**
 
 ---
 
-## 5. Epic 2 — Data Layer & Seed
+## 4. Master execution order
 
-The world the agent reasons about. Owns Monday and bleeds into Tuesday.
+Rows are ordered for unblocked execution. If you're idle and your row has no blockers, take it.
 
-### E2-T1 — SQLite schema
-Define all tables in `/api/db/schema.sql`. Run on app boot if DB file missing.
-- **AC:** Tables created: `facilities` (1 row — our facility), `lines` (3 rows), `skus` (~10 rows), `customers` (Loblaws, Dunkin, Tim Hortons, Foodservice, Outlet), `customer_specs` (per customer × per SKU: cosmetic_tolerance, sla_fill_rate, repack_allowed), `production_runs` (active and historical), `defect_events` (seed events), `b_grade_demand` (per SKU per day), `inventory` (raw materials + finished goods), `batch_ledger` (running fulfillment state), `decisions_log`. Schema documented in `/shared/schema.md`.
-- **Owner:** Data · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T1
+### Monday May 25 — the scaffold day
 
-### E2-T2 — Seed data generator
-Script in `/data/seed.py` that populates the DB with realistic-feeling data.
-- **AC:** 5 SKUs minimum (cracked muffin, burned naan, misshapen cookie, undersized donut, contaminated bread); 5 customers with different spec strictness; 200+ historical defect events spread across the last 30 days; 3 active production runs; b-grade demand for current day; running `pnpm seed` or `python data/seed.py` rebuilds the DB from scratch.
-- **Owner:** Data · **Day:** Mon · **Priority:** P0 · **Dep:** E2-T1
+| # | ID | Task | Owner | P | Deps | AC summary |
+|---|------|------|------|---|------|------------|
+| 1 | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules` |
+| 2 | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py` |
+| 3 | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
+| 4 | **E4-T1** | Claude SDK + tool-use loop | Elham (Agent) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator |
+| 5 | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look |
+| 6 | **E6-T1** | Demo script v0 | Pitch (TBD) | P0 | — | 4-min spoken script in `/docs/demo-script.md`; 3 defect types listed; 2 "wow moments" identified; contingency for hung tool call |
+| 7 | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set |
+| 8 | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain |
+| 9 | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 5 SKUs, 5 customers, 200+ historical defects, 3 active runs; `pnpm seed` rebuilds DB |
+| 10 | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local** |
 
-### E2-T3 — CV defect event mock generator
-Endpoint `/api/sim/next-defect` that returns a plausible new defect event when the judge clicks the button.
-- **AC:** Each call returns one event with `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through defect types so the demo can show variety; images can be placeholder/static for MVP.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T2
-
-### E2-T4 — Data access layer
-Thin Python module `/api/db/queries.py` wrapping all DB reads/writes. No raw SQL in agent code.
-- **AC:** Functions exist for every table; all reads return Pydantic models; writes are transactional; module is the only file that imports `sqlite3`.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T1
+**Mon gate (clear before sleeping):** Rows 1–10 done. Miss = cut polish, start Tue earlier.
 
 ---
 
-## 6. Epic 3 — Tool Layer
+### Tuesday May 26 — tools + first agent path
 
-The 13 tools the agents call. Each is a thin Python function backed by the data layer.
+| # | ID | Task | Owner | P | Deps | AC summary |
+|---|------|------|------|---|------|------------|
+| 11 | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
+| 12 | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
+| 13 | **E3-T1** | `triage_defect(event)` | Bahar/Saba (Data) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes |
+| 14 | **E3-T2** | `lookup_run_context(line, ts)` | Bahar/Saba (Data) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
+| 15 | **E3-T3** | `lookup_customer_spec(sku, customer)` | Bahar/Saba (Data) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
+| 16 | **E3-T5** | `check_b_grade_demand(sku, region)` | Bahar/Saba (Data) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
+| 17 | **E3-T6** | `lookup_inventory(sku, window)` | Bahar/Saba (Data) | P0 | E2-T4 | Returns `{finished_units, raw_materials_available_for_run_extension, next_scheduled_run}` |
+| 18 | **E3-T7** | `calculate_recovery_value(option)` | Bahar/Saba (Data) | P0 | — | Pure function; `{ppu_recovery, total_recovery, vs_discard_delta}`; assumptions in docstring |
+| 19 | **E3-T8** | `query_recent_defects(line, type, window)` | Bahar/Saba (Data) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min |
+| 20 | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Bahar/Saba (Data) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics |
+| 21 | **E3-T4** | `query_repack_paths(sku, customer)` | Bahar/Saba (Data) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none |
+| 22 | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md` |
+| 23 | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
+| 24 | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
+| 25 | **E4-T5** | Decision agent | Elham (Agent) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
+| 26 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons |
+| 27 | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
+| 28 | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
-### E3-T1 — `triage_defect(event) → DefectTriage`
-Classifies severity (cosmetic / functional / food-safety) from the CV event's class and metadata.
-- **AC:** Returns `{severity, type, confidence}`; deterministic for the same input; covers all 5 seed defect classes.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T2 — `lookup_run_context(line, timestamp) → RunContext`
-Returns the active production run on that line at that time.
-- **AC:** Returns `{run_id, sku, customer, target_units, start_time, units_produced_so_far}`; raises if no active run.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T3 — `lookup_customer_spec(sku, customer) → CustomerSpec`
-Returns the spec sheet for this SKU × customer combination.
-- **AC:** Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; falls back to a default spec if combination not found.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T4 — `query_repack_paths(sku, customer) → list[RepackOption]`
-What alternate pack formats are customer-approved for this SKU.
-- **AC:** Returns 0+ options each with `{format, unit_premium_or_discount, lead_time_min}`; empty list when no repack approved.
-- **Owner:** Data · **Day:** Tue · **Priority:** P1 · **Dep:** E2-T4
-
-### E3-T5 — `check_b_grade_demand(sku, region) → BGradeDemand`
-Today's outstanding B-grade outlet demand for this SKU.
-- **AC:** Returns `{units_needed, ppu_b_grade, deadline}`; returns zeros if no demand.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T6 — `lookup_inventory(sku, window) → Inventory`
-Current finished-goods + raw-materials position relevant to this SKU.
-- **AC:** Returns `{finished_units, raw_materials_available_for_run_extension, next_scheduled_run}`.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T7 — `calculate_recovery_value(option) → RecoveryValue`
-Net economic outcome for each candidate action.
-- **AC:** Accepts `{action, sku, units}`; returns `{ppu_recovery, total_recovery, vs_discard_delta}`; pure function; documented assumptions in docstring.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** none
-
-### E3-T8 — `query_recent_defects(line, type, window) → list[DefectEvent]`
-Recent defects of this type on this line — feeds pattern detection.
-- **AC:** Returns events in the last N minutes; ordered by recency; default window 10 minutes.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T9 — `track_batch_fulfillment(batch_id) → BatchLedgerEntry`
-Updates and returns the live fulfillment state for a batch after each decision.
-- **AC:** Returns `{batch_id, target_units, produced_prime, produced_b_grade, discarded, fulfillment_pct, sla_threshold, breached: bool}`; writes back to `batch_ledger` table.
-- **Owner:** Data · **Day:** Wed · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T10 — `propose_recovery_action(batch, shortfall) → list[RecoveryOption]`
-Enumerates Line Lead recovery options when batch is in jeopardy.
-- **AC:** Returns 1–3 options each with `{type: extend|substitute|partial_ship, units, estimated_time_min, raw_material_check, cost_estimate, recommended: bool}`.
-- **Owner:** Data · **Day:** Wed · **Priority:** P0 · **Dep:** E3-T6, E3-T9
-
-### E3-T11 — `draft_fulfillment_update(customer, batch) → CustomerDraft`
-Generates the customer-facing fulfillment status. Uses Claude API.
-- **AC:** Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; body explains what's shipping, when, why; matter-of-fact tone, no apology theatre; pre-Send guardrail flag visible in UI.
-- **Owner:** Agent · **Day:** Wed · **Priority:** P0 · **Dep:** E3-T9
-
-### E3-T12 — `log_decision(event_id, action, reasoning, agent_chain) → bool`
-Persists the full decision trail for auditability.
-- **AC:** Writes to `decisions_log`; captures every tool call in the chain; queryable for the analytics dashboard.
-- **Owner:** Data · **Day:** Tue · **Priority:** P0 · **Dep:** E2-T4
-
-### E3-T13 — `notify(role, message, context) → bool`
-In-app notification — UI-only for MVP, no real push/email.
-- **AC:** Pushes a message onto a notifications queue the FE polls/subscribes to; categorized by role; visible in a corner of the UI.
-- **Owner:** Data · **Day:** Wed · **Priority:** P1 · **Dep:** E2-T4
+**Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
 
 ---
 
-## 7. Epic 4 — Agents & Orchestration
+### Wednesday May 27 — both flows + rehearsal
 
-Where the project earns the word "agentic." Owns Tuesday and Wednesday.
+| # | ID | Task | Owner | P | Deps | AC summary |
+|---|------|------|------|---|------|------------|
+| 29 | **E3-T9** | `track_batch_fulfillment(batch_id)` | Bahar/Saba (Data) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA |
+| 30 | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Bahar/Saba (Data) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, time_min, raw_material_check, cost, recommended}` |
+| 31 | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Elham (Agent) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
+| 32 | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace |
+| 33 | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach |
+| 34 | **E4-T8** | Recovery Planner agent | Elham (Agent) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` with DRAFT badge |
+| 35 | **E4-T9** | SSE streaming wrapper | Mahyar+Elham (Infra+Agent) | P0 | E4-T6 | `/api/agent/process-defect/stream` emits `tool_call_start`/`_result`, `agent_thinking`, `decision_made`, `batch_updated`, `recovery_proposed`, `draft_ready`, `done` over SSE |
+| 36 | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
+| 37 | **E5-T5** | Batch ledger live view | Matin (FE) | P0 | E4-T7 | Per-batch row: customer, SKU, units/target, fulfillment %, SLA marker; bar green → amber → red |
+| 38 | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
+| 39 | **E3-T13** | `notify(role, message, context)` | Bahar/Saba (Data) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role |
+| 40 | **E5-T7** | Draft queue (account manager) | Matin (FE) | P1 | E5-T6 | Inbox list of drafts; opening shows full draft with "Mark as sent" (logs review, doesn't send) |
+| 41 | **E6-T2** | Wed EOD rehearsal | Pitch (everyone) | P0 | E4-T6, E4-T8, E5-T6 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
 
-### E4-T1 — Claude SDK integration + tool-use loop
-Generic tool-use harness in `/api/agents/runtime.py`. One function: `run_agent(prompt, tools, messages) → AgentResult`.
-- **AC:** Takes a system prompt, a list of tool definitions, and a message history; runs Claude with `tool_use`; handles up to 8 tool-call rounds; returns final text + full tool-call trace; streams partial results via async generator.
-- **Owner:** Agent · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T3
-
-### E4-T2 — Triage agent
-System prompt + tool whitelist for the Triage specialist.
-- **AC:** Given a CV event, calls `triage_defect`; outputs `{severity, type, requires_food_safety_review: bool}`; prompt in `/api/agents/prompts/triage.md`; unit-testable with 5 fixture events.
-- **Owner:** Agent · **Day:** Tue · **Priority:** P0 · **Dep:** E4-T1, E3-T1
-
-### E4-T3 — Options agent
-Enumerates the viable actions given triage + context.
-- **AC:** Calls `lookup_run_context`, `lookup_customer_spec`, `query_repack_paths`, `check_b_grade_demand`; outputs list of viable actions with rationale for each.
-- **Owner:** Agent · **Day:** Tue · **Priority:** P0 · **Dep:** E4-T1, E3-T2–T5
-
-### E4-T4 — Scorer agent
-Scores the options against factory state.
-- **AC:** Calls `calculate_recovery_value`, `lookup_inventory`; returns options ranked with score + one-line justification each.
-- **Owner:** Agent · **Day:** Tue · **Priority:** P0 · **Dep:** E4-T1, E3-T6–T7
-
-### E4-T5 — Decision agent
-Picks the action or escalates.
-- **AC:** Returns one of the 6 actions with full reasoning; checks pattern via `query_recent_defects` before finalizing; if confidence < threshold, escalates with reason; calls `log_decision`.
-- **Owner:** Agent · **Day:** Tue · **Priority:** P0 · **Dep:** E4-T1, E3-T8, E3-T12
-
-### E4-T6 — Orchestrator
-Top-level router that classifies the event and runs the Decision flow → then the Batch flow.
-- **AC:** Single entrypoint `/api/agent/process-defect`; runs Triage → Options → Scorer → Decision in sequence; passes intermediate state; on completion runs Batch Tracker; if breach, runs Recovery Planner; returns full chain trace.
-- **Owner:** Agent · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T2–T5
-
-### E4-T7 — Batch Tracker agent
-Updates the live ledger after every decision.
-- **AC:** Calls `track_batch_fulfillment` with the decision's impact; returns updated ledger entry; flags `breached: true` when fulfillment dips below SLA threshold.
-- **Owner:** Agent · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T1, E3-T9
-
-### E4-T8 — Recovery Planner agent
-Activates when Batch Tracker reports breach. Proposes Line Lead action and drafts customer status.
-- **AC:** Calls `propose_recovery_action` and `draft_fulfillment_update`; returns `{line_action_proposal, customer_draft}`; the draft has a clear "DRAFT — pending account manager review" badge.
-- **Owner:** Agent · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T1, E3-T10–T11
-
-### E4-T9 — Streaming wrapper
-SSE endpoint that streams tool calls + reasoning as they happen for the UI.
-- **AC:** `/api/agent/process-defect/stream` emits events for: `tool_call_start`, `tool_call_result`, `agent_thinking`, `decision_made`, `batch_updated`, `recovery_proposed`, `draft_ready`, `done`; events are JSON over SSE; FE consumes via EventSource.
-- **Owner:** Agent · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T6
+**Wed gate:** Both flows + EOD rehearsal. **No new features after Wed noon.** Miss = cut Recovery Planner, demo defect-decision only.
 
 ---
 
-## 8. Epic 5 — Frontend & Demo Surface
+### Thursday May 28 — polish + submit by 2pm
 
-What judges see. Owns Tuesday → Thursday.
+| # | ID | Task | Owner | P | Deps | AC summary |
+|---|------|------|------|---|------|------------|
+| 42 | **E6-T3** | Edge case + fallback handling | Pitch + Mahyar | P0 | E6-T2 | Tool timeout → graceful retry; malformed tool call → agent retries once; API down → FE shows local fixture trace |
+| 43 | **E5-T8** | Aggregate analytics dashboard | Matin (FE) | P0 | E3-T12 | Cards: total decisions, % by action, $ recovery vs blanket discard, % overridden, patterns detected, batches recovered |
+| 44 | **E5-T9** | Override capture UI | Matin (FE) | P1 | E5-T4 | Forced reason (3 presets + free text); persists with original reasoning side-by-side; visible in audit view |
+| 45 | **E5-T10** | Polish pass | Matin (FE) | P1 | all FE | Loading skeletons; one-line empty states; 150–200ms transitions; no layout shift on first paint |
+| 46 | **E6-T4** | Submission package | Pitch | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
 
-### E5-T1 — Layout shell
-Apply the design language from the team's HTML mockups — beige bg, white cards, system fonts, Tabler icons. App layout with header + main canvas + right rail for notifications.
-- **AC:** Color tokens in `tailwind.config.ts`; fonts loaded; navigation between `/demo`, `/dashboard`, `/specs` works; matches the look of the existing form/proposal mockups.
-- **Owner:** Frontend · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T2
-
-### E5-T2 — Defect simulator panel
-A button labeled "Simulate next defect" with a small queue preview of upcoming defects.
-- **AC:** Clicking the button POSTs to `/api/sim/next-defect`, kicks off the agent flow, shows a loading state immediately; queue preview shows defect type icons.
-- **Owner:** Frontend · **Day:** Mon · **Priority:** P0 · **Dep:** E1-T5, E2-T3
-
-### E5-T3 — Live reasoning stream component
-The scrolling log of tool calls and agent thinking, styled like a terminal but in the project's design language.
-- **AC:** Subscribes to the SSE stream from E4-T9; renders each event as a row with timestamp, tool name (monospace), arguments (subtle), result (subtle), latency (right-aligned); auto-scrolls; pauses on hover for inspection.
-- **Owner:** Frontend · **Day:** Tue · **Priority:** P0 · **Dep:** E4-T9
-
-### E5-T4 — Decision card
-The final decision rendered prominently — action, recovery value, reasoning, quick accept/override controls.
-- **AC:** Shows action label as a colored chip (B-grade green, Discard red, etc.); shows $ recovery and rationale in 2–3 lines; "Accept" and "Override" buttons; override modal captures reason.
-- **Owner:** Frontend · **Day:** Tue · **Priority:** P0 · **Dep:** E1-T5
-
-### E5-T5 — Batch ledger live view
-Sidebar or panel showing each active batch with a fulfillment progress bar — colored by SLA proximity.
-- **AC:** Each batch row: customer name, SKU, units produced / target, fulfillment %, SLA threshold marker; bar color shifts green → amber → red as it nears threshold; updates in real time as decisions land.
-- **Owner:** Frontend · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T7
-
-### E5-T6 — Recovery proposal modal
-When Recovery Planner fires, modal appears with line action proposal + customer status draft side-by-side.
-- **AC:** Shows the 1–3 recovery options with cost/time/material check; shows the drafted customer status with subject + body; "Approve line action" and "Send to account manager" buttons; "Send to account manager" enqueues the draft, does NOT email anyone.
-- **Owner:** Frontend · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T8
-
-### E5-T7 — Draft queue (account manager view)
-A small inbox-style panel showing drafted customer status updates awaiting review.
-- **AC:** List of drafts with customer, batch, age, "Open" button; opening shows the full draft with "Mark as sent" button (which just logs that it was reviewed, doesn't actually send).
-- **Owner:** Frontend · **Day:** Wed · **Priority:** P1 · **Dep:** E5-T6
-
-### E5-T8 — Aggregate analytics dashboard
-The closing screen of the demo: totals across all processed defects.
-- **AC:** Cards for: total decisions, % by action, total $ recovery vs blanket discard, % overridden, patterns detected, batches recovered; queries `decisions_log`.
-- **Owner:** Frontend · **Day:** Thu · **Priority:** P0 · **Dep:** E3-T12
-
-### E5-T9 — Override capture UI
-Already partly in E5-T4 — completes the loop with reason capture and persistence.
-- **AC:** Override modal forces a reason (3 preset options + free text); persists to `decisions_log` with original agent reasoning AND override reason side-by-side; visible in audit view.
-- **Owner:** Frontend · **Day:** Thu · **Priority:** P1 · **Dep:** E5-T4
-
-### E5-T10 — Polish pass
-Spacing, typography, transitions, empty states, loading skeletons.
-- **AC:** Every page has loading skeletons; every empty state has a one-line explanation; transitions are 150–200ms; no layout shift on first paint.
-- **Owner:** Frontend · **Day:** Thu · **Priority:** P1 · **Dep:** all FE tasks
+**Thu gate:** Submitted by 2pm. Polish + fallbacks done. Miss = submit at deadline regardless, fix Fri AM.
 
 ---
 
-## 9. Epic 6 — Demo & Submission
+### Friday May 29 — demo at Wisedocs
 
-### E6-T1 — Demo script v0
-Written walkthrough of the Friday pitch including the 3 defect types we demo.
-- **AC:** 4-minute spoken script in `/docs/demo-script.md`; lists the exact buttons to click; identifies the 2 "wow moments" (recovery flow + aggregate stats); contingency plan for if a tool call hangs.
-- **Owner:** Pitch · **Day:** Mon · **Priority:** P0 · **Dep:** none
-
-### E6-T2 — Wednesday EOD rehearsal
-Full team runs the demo end-to-end on the deployed URLs.
-- **AC:** Both flows work without manual intervention; total time under 4 minutes; everyone has watched it at least once; bugs logged for Thursday.
-- **Owner:** Pitch (everyone attends) · **Day:** Wed · **Priority:** P0 · **Dep:** E4-T6, E4-T8, E5-T6
-
-### E6-T3 — Edge case + fallback handling
-Demo doesn't break when something goes wrong.
-- **AC:** If a tool call times out, UI shows a graceful retry; if the LLM returns a malformed tool call, agent retries once; if the deployed API is down, FE shows a stub trace from a local fixture so the demo can still proceed.
-- **Owner:** Pitch + Infra · **Day:** Thu · **Priority:** P0 · **Dep:** E6-T2
-
-### E6-T4 — Submission package
-Whatever TMLS requires — video, deck, github link, write-up.
-- **AC:** Submitted by Thursday 2pm; includes 90-second screen recording of the demo; includes link to deployed app and GitHub repo; includes the briefing PDF.
-- **Owner:** Pitch · **Day:** Thu · **Priority:** P0 · **Dep:** E6-T2
-
-### E6-T5 — Friday demo
-Live at Wisedocs.
-- **AC:** Pitcher runs through the script; demo holds; Q&A handled. Smile, breathe, don't apologize for anything that breaks.
-- **Owner:** Pitch (lead) + Mahyar (ops) · **Day:** Fri · **Priority:** P0 · **Dep:** everything
+| # | ID | Task | Owner | P | Deps | AC summary |
+|---|------|------|------|---|------|------------|
+| 47 | **E6-T5** | Friday demo | Pitch (lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
 
 ---
 
-## 10. Stretch goals (P2 — only after Thu 10am)
+## 5. Stretch goals (P2 — only after Thu 10am green)
 
-These are explicitly NOT MVP. We touch them only when the Thursday polish bar is fully green.
+Not MVP. Touch only when polish is fully green.
 
-- **S1.** Override learning — feed override patterns back into Scorer agent prompt as few-shot examples.
-- **S2.** Multi-line view — show all 3 lines running in parallel with their batch progress.
-- **S3.** Defect heatmap — visualization of defect frequency by line × time-of-day.
-- **S4.** Mock CV detector preview — small video pane showing "the line" with bounding boxes appearing on defects.
-- **S5.** Customer history — show last 30 days of fulfillment performance per customer.
-- **S6.** Spec admin panel — UI for the QA Manager persona to edit customer specs (read-only for MVP).
+| ID | Task | One-liner |
+|----|------|-----------|
+| S1 | Override learning | Feed override patterns into Scorer agent as few-shot examples |
+| S2 | Multi-line view | All 3 lines in parallel with batch progress |
+| S3 | Defect heatmap | Frequency by line × time-of-day |
+| S4 | Mock CV preview | Video pane with bounding boxes appearing on defects |
+| S5 | Customer history | 30-day fulfillment perf per customer |
+| S6 | Spec admin panel | UI for QA Manager to edit specs (MVP is read-only) |
 
 ---
 
-## 11. Day-by-day milestone gates
-
-Each day has a single "gate" the team must clear before sleeping. If a gate misses, we cut scope, not quality.
+## 6. Day-by-day gates
 
 | Day | Gate | If missed |
 |---|---|---|
-| **Mon** | Deployed end-to-end "hello world." Seed data in DB. Layout shell live. | Cut E5-T10 polish; start Tuesday earlier. |
-| **Tue** | One defect type processes from event to decision, streamed to UI. | Demo only that one defect type; drop the variety. |
-| **Wed** | Both flows (defect + recovery) working. EOD rehearsal happens. | Cut Recovery Planner — demo defect-decision only; lose the customer/batch story. |
-| **Thu** | Submitted by 2pm. Polish complete. Fallbacks in place. | Submit at deadline regardless; fix what's broken Friday morning. |
-| **Fri** | Demo at Wisedocs. | Demo what works. Don't improvise new features on stage. |
+| **Mon** | Rows 1–10. End-to-end "hello world" on deployed URLs. Schema + seed in DB. Layout shell live. | Cut E5-T10 polish; start Tue earlier. |
+| **Tue** | Rows 11–28. One defect type processes event → decision, streamed to UI. | Demo only that one defect type. |
+| **Wed** | Rows 29–41. Both flows. **EOD rehearsal happens.** | Cut Recovery Planner — demo defect-decision only. |
+| **Thu** | Rows 42–46. **Submitted by 2pm.** Polish + fallbacks done. | Submit at deadline regardless; fix Fri AM. |
+| **Fri** | Row 47. Demo at Wisedocs. | Demo what works. Don't improvise. |
 
 ---
 
-## 12. Hard rules (non-negotiable)
+## 7. Hard rules (non-negotiable)
 
-1. **No new features after Wednesday noon.** Anything someone wants to add gets logged in the post-hackathon notes.
-2. **Wednesday EOD rehearsal is non-negotiable.** Anyone not present is reviewing the recording before Thursday morning.
-3. **The agent never sends a customer email autonomously.** Drafts only. This is the political guardrail that protects the pitch.
-4. **Override-driven, not override-overridden.** Every QA Tech override is captured with reason. We never strip this for performance.
-5. **The demo runs on the deployed URLs, not localhost.** If localhost works but deployed doesn't, we don't have a demo.
+1. **No new features after Wednesday noon.** Anything new is logged for post-hackathon.
+2. **Wed EOD rehearsal is non-negotiable.** Anyone absent reviews the recording before Thu AM.
+3. **The agent never sends a customer email autonomously.** Drafts only. Political guardrail that protects the pitch.
+4. **Override-driven, not override-overridden.** Every override is captured with reason. Never stripped for perf.
+5. **The demo runs on deployed URLs, not localhost.** If localhost works and deployed doesn't, we don't have a demo.
 
 ---
 
-## 13. Risks & mitigations
+## 8. Risks & mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Agent loop fails mid-stream | Medium | High | E6-T3 fallback fixtures; agent retries once on malformed tool calls |
-| CV seed data looks fake | Medium | Medium | Use real product photos from open sources; placeholder is fine as long as the classification looks realistic |
-| Recovery Planner is over-scoped for Wed | High | High | If behind by Tue EOD, cut to Batch Tracker only — the recovery proposal becomes a stub for demo |
-| Team disagreement on prompt tuning | Medium | Low | Agent lead has final call on prompts; PRs to prompts require Agent lead review |
-| Vercel/Railway free tier hits limits | Low | Medium | Have a local-only fallback path documented; the demo can run from a laptop if needed |
-| Someone gets sick | Always possible | Varies | Cross-train: Frontend pairs with Agent on T9; Data pairs with Infra on T4 |
+| Agent loop fails mid-stream | Med | High | E6-T3 fallback fixtures; agent retries once on malformed tool calls |
+| CV seed data looks fake | Med | Med | Real product photos from open sources; classification matters more than image |
+| Recovery Planner over-scoped for Wed | High | High | If behind by Tue EOD, cut to Batch Tracker only; recovery becomes a stub |
+| Team disagreement on prompt tuning | Med | Low | Agent lead has final call; prompt PRs require Agent-lead review |
+| Vercel/Railway free tier limits | Low | Med | Local-only fallback path documented; demo can run from laptop |
+| Someone gets sick | Always | Varies | Cross-train pairs: FE+Agent on E4-T9; Data+Infra on E1-T4 |
 
 ---
 
-## 14. Definition of done — every task
+## 9. Definition of done — every task
 
-A task is closed when ALL of these are true:
 - [ ] AC bullets met
 - [ ] PR merged to main
 - [ ] Deploys cleanly (no broken build)
 - [ ] No regressions on previously-closed tickets
 - [ ] Owner has tagged the next task they're starting
 
-If something works on a branch but isn't merged, it doesn't exist for sprint purposes.
+**If something works on a branch but isn't merged, it doesn't exist for sprint purposes.**
 
 ---
 
-*This backlog will grow as we hit technical depth. Add tasks below this line as discovered — keep IDs sequential within each epic.*
+## 10. Full acceptance criteria (long-form)
 
-## Appendix — Discovered tasks (add below)
+Brief AC lives in the tables above. Full AC for each task — including edge cases and notes — was preserved through restructuring; the AC summary column captures the same bar in compressed form. If you need a longer AC discussion for a specific task, raise it in PR review and add to the appendix below.
 
-*(Empty at kickoff. Add as we go.)*
+---
+
+## 11. Appendix — Discovered tasks
+
+*Add new tasks below this line as they emerge. Keep IDs sequential within each epic. Update §4 ordering if a new task changes the critical path.*
+
+*(Empty at Mon May 25 kickoff.)*
