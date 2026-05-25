@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FGF Sentinel — Specification & Briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,30..100,0..1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #f5f5f3;
+    --bg-elevated: #ffffff;
+    --bg-subtle: #ebeae4;
+    --text: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --text-quaternary: #b4b2a9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.16);
+    --rule: rgba(0,0,0,0.12);
+
+    --accent: #8b3a1a;
+    --accent-bg: #f3e7df;
+
+    --blue-bg: #e6f1fb;
+    --blue-text: #0c447c;
+    --blue-border: #85b7eb;
+
+    --green-bg: #eaf3de;
+    --green-text: #27500a;
+    --green-border: #97c459;
+
+    --amber-bg: #faeeda;
+    --amber-text: #633806;
+    --amber-border: #ef9f27;
+
+    --red-bg: #fcebeb;
+    --red-text: #a32d2d;
+    --red-border: #f09595;
+
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Geist Mono', 'SF Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Document container */
+  .doc {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 56px;
+  }
+
+  /* ============ COVER ============ */
+  .cover {
+    min-height: 100vh;
+    padding: 80px 56px 64px;
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    page-break-after: always;
+  }
+
+  .cover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+  }
+
+  .cover-header .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin-right: 8px;
+    transform: translateY(-1px);
+  }
+
+  .cover-hero {
+    margin: auto 0;
+  }
+
+  .cover-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cover-eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .cover-title {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(64px, 11vw, 132px);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    margin-bottom: 32px;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    font-weight: 320;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+    color: var(--accent);
+  }
+
+  .cover-subtitle {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(20px, 2.4vw, 28px);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: var(--text-secondary);
+    max-width: 620px;
+    font-variation-settings: 'opsz' 36;
+  }
+
+  .cover-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cover-meta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+  }
+
+  .cover-meta-value {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ============ SECTIONS ============ */
+  section {
+    padding: 88px 0 16px;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-tertiary);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label .num {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(36px, 4.5vw, 52px);
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    margin-bottom: 28px;
+    font-variation-settings: 'opsz' 72, 'SOFT' 30;
+  }
+
+  h2 em {
+    font-style: italic;
+    font-weight: 320;
+    color: var(--accent);
+    font-variation-settings: 'opsz' 72, 'SOFT' 80, 'WONK' 1;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-bottom: 14px;
+    font-variation-settings: 'opsz' 32;
+  }
+
+  p {
+    margin-bottom: 18px;
+    max-width: 68ch;
+  }
+
+  p.lede {
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    max-width: 60ch;
+    font-variation-settings: 'opsz' 28;
+  }
+
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+
+  code, .mono {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ============ STATS BANNER ============ */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin: 8px 0 32px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stat {
+    padding: 24px 20px;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: 42px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-variation-settings: 'opsz' 60;
+  }
+
+  .stat-value .unit {
+    font-size: 18px;
+    color: var(--text-tertiary);
+    font-weight: 350;
+    margin-left: 2px;
+  }
+
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    line-height: 1.4;
+  }
+
+  /* ============ PULL QUOTE ============ */
+  .pullquote {
+    margin: 40px 0;
+    padding: 32px 36px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+  }
+
+  .pullquote-text {
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: 22px;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    font-variation-settings: 'opsz' 32;
+  }
+
+  .pullquote-text em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .pullquote-attr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-top: 16px;
+  }
+
+  /* ============ CALLOUT BOX ============ */
+  .callout {
+    margin: 28px 0;
+    padding: 22px 26px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .callout-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .callout-title i {
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .callout p { margin-bottom: 0; }
+  .callout p + p { margin-top: 12px; }
+
+  .callout.example { border-left: 3px solid var(--blue-border); }
+  .callout.example .callout-title i { color: var(--blue-text); }
+
+  .callout.warning { border-left: 3px solid var(--amber-border); }
+  .callout.warning .callout-title i { color: var(--amber-text); }
+
+  /* ============ ARCHITECTURE DIAGRAM ============ */
+  .arch-diagram {
+    margin: 32px 0 40px;
+    padding: 36px 28px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .arch-svg {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+  }
+
+  /* ============ ORG CHART ============ */
+  .org-chart {
+    margin: 28px 0 40px;
+  }
+
+  .role-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .role-row:last-child { border-bottom: none; }
+
+  .role-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .role-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.1em;
+  }
+
+  .role-name {
+    font-family: var(--font-display);
+    font-weight: 480;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    font-variation-settings: 'opsz' 24;
+  }
+
+  .role-scope {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+  }
+
+  .role-desc {
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ============ NUMBERED LIST ============ */
+  .questions {
+    margin: 24px 0 36px;
+    counter-reset: q;
+  }
+
+  .question {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+    counter-increment: q;
+  }
+
+  .question:last-child { border-bottom: none; }
+
+  .question::before {
+    content: counter(q, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .question-text {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    margin-bottom: 4px;
+    font-variation-settings: 'opsz' 24;
+  }
+
+  .question-detail {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* ============ TABLES ============ */
+  .table-wrap {
+    margin: 24px 0 36px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elevated);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    background: var(--bg-subtle);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody td:first-child {
+    font-weight: 500;
+    color: var(--text);
+    width: 28%;
+  }
+
+  td .mono-inline {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--accent);
+    background: var(--accent-bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* ============ BEFORE / AFTER ============ */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 28px 0 36px;
+  }
+
+  .compare-card {
+    padding: 28px 26px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .compare-card.before {
+    border-top: 3px solid var(--amber-border);
+  }
+
+  .compare-card.after {
+    border-top: 3px solid var(--green-border);
+  }
+
+  .compare-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compare-card.before .compare-label { color: var(--amber-text); }
+  .compare-card.after .compare-label { color: var(--green-text); }
+
+  .compare-headline {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    margin-bottom: 14px;
+    font-variation-settings: 'opsz' 28;
+  }
+
+  .compare-body {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .compare-body p { margin-bottom: 10px; max-width: none; }
+  .compare-body p:last-child { margin-bottom: 0; }
+
+  .compare-body .figure {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ============ SCOPE LISTS ============ */
+  .scope {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0 32px;
+  }
+
+  .scope-block {
+    padding: 24px 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .scope-block.in { border-left: 3px solid var(--green-border); }
+  .scope-block.out { border-left: 3px solid var(--red-border); }
+
+  .scope-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scope-block.in .scope-label { color: var(--green-text); }
+  .scope-block.out .scope-label { color: var(--red-text); }
+
+  .scope-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .scope-list li {
+    padding: 7px 0 7px 22px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .scope-list li::before {
+    position: absolute;
+    left: 0;
+    top: 9px;
+    font-family: 'tabler-icons';
+    font-size: 14px;
+  }
+
+  .scope-block.in .scope-list li::before {
+    content: '\ea5e';
+    color: var(--green-text);
+  }
+
+  .scope-block.out .scope-list li::before {
+    content: '\eb55';
+    color: var(--red-text);
+  }
+
+  /* ============ SPRINT TIMELINE ============ */
+  .sprint {
+    margin: 28px 0 36px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .day {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 16px;
+    position: relative;
+  }
+
+  .day-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-bottom: 4px;
+  }
+
+  .day-name {
+    font-family: var(--font-display);
+    font-weight: 480;
+    font-size: 18px;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'opsz' 24;
+  }
+
+  .day-content {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .day.milestone {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+  }
+
+  .day.milestone .day-label { color: var(--accent); }
+
+  /* ============ FOOTER ============ */
+  footer {
+    margin-top: 96px;
+    padding: 48px 0 64px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 32px;
+    align-items: end;
+  }
+
+  .footer-mark {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 48;
+  }
+
+  .footer-mark em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .footer-meta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    margin-bottom: 4px;
+  }
+
+  .footer-meta-value {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* ============ HARD RULES BLOCK ============ */
+  .rules {
+    margin: 24px 0;
+    padding: 28px 32px;
+    background: var(--text);
+    color: var(--bg);
+    border-radius: 6px;
+  }
+
+  .rules-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--text-quaternary);
+    margin-bottom: 14px;
+  }
+
+  .rules h3 {
+    color: var(--bg);
+    margin-bottom: 12px;
+    font-weight: 380;
+  }
+
+  .rules p {
+    color: rgba(255,255,255,0.78);
+    margin-bottom: 0;
+    max-width: 60ch;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 768px) {
+    .doc, .cover { padding-left: 24px; padding-right: 24px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--rule); }
+    .compare, .scope { grid-template-columns: 1fr; }
+    .sprint { grid-template-columns: 1fr; }
+    .role-row { grid-template-columns: 1fr; gap: 12px; }
+    .cover-footer { grid-template-columns: 1fr; gap: 16px; }
+    .footer-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============ PRINT ============ */
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .doc, .cover { padding-left: 0; padding-right: 0; }
+    .cover { min-height: 100vh; page-break-after: always; }
+    section { page-break-inside: avoid; padding: 48px 0 8px; }
+    h2 { page-break-after: avoid; }
+    .pullquote, .arch-diagram, .compare, .scope, .table-wrap, .sprint, .rules { page-break-inside: avoid; }
+    .stats { page-break-inside: avoid; }
+    a { color: var(--text); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <header class="cover-header">
+    <span><span class="dot"></span>FGF Brands × TMLS Agentic Hackathon 2026</span>
+    <span>Specification & Briefing</span>
+  </header>
+
+  <div class="cover-hero">
+    <div class="cover-eyebrow">v0.1 · Internal · For team review</div>
+    <h1 class="cover-title">FGF <em>Sentinel</em></h1>
+    <p class="cover-subtitle">An agentic decision layer for in-factory defect handling. Computer vision sees the defect. The agent decides what happens next.</p>
+  </div>
+
+  <div class="cover-footer">
+    <div>
+      <div class="cover-meta-label">Project</div>
+      <div class="cover-meta-value">FGF Sentinel — MVP</div>
+    </div>
+    <div>
+      <div class="cover-meta-label">Build window</div>
+      <div class="cover-meta-value">May 25 – 29, 2026</div>
+    </div>
+    <div>
+      <div class="cover-meta-label">Demo</div>
+      <div class="cover-meta-value">Friday · Wisedocs</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EXECUTIVE SUMMARY ============ -->
+<div class="doc">
+
+  <section>
+    <div class="section-label"><span class="num">01</span> Executive summary</div>
+    <h2>One agent. One decision. <em>Two seconds.</em></h2>
+    <p class="lede">When computer vision flags a defect on the production line, a human currently decides what happens to it — discard it, route it to B-grade, repackage it, stop the line, or escalate. Every decision is manual. Every decision adds latency. We replace that decision with an agent.</p>
+    <p>FGF Sentinel receives a defect event from CV, queries factory state — inventory, customer specs, B-grade demand, line status — scores the viable options against current context, and either acts on the recommendation or escalates with full reasoning. After every decision the system updates a live batch ledger, tracking cumulative impact against each customer's fulfillment target. When a threshold is crossed, the agent proposes a Line Lead recovery action (extend the run, substitute, or partial-ship) and drafts a customer fulfillment update — ready for an account manager to send, never sent autonomously.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">5–15<span class="unit">%</span></div>
+        <div class="stat-label">Industry cosmetic defect rate per production run</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">540<span class="unit">/day</span></div>
+        <div class="stat-label">Manual micro-decisions per facility per day</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">~13<span class="unit">h</span></div>
+        <div class="stat-label">Daily QA labour lost to defect calls per facility</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">2<span class="unit">sec</span></div>
+        <div class="stat-label">Sentinel time from CV event to logged decision</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE PROBLEM ============ -->
+  <section>
+    <div class="section-label"><span class="num">02</span> The problem</div>
+    <h2>The defect is fast. The decision is slow.</h2>
+    <p>Modern bakery lines move fast, and computer vision can already flag defects at line speed. But what happens <em>after</em> the flag is still a manual chain — a QA technician pulls the unit, classifies it, checks specs, phones a coordinator, calculates recovery value, and picks an outcome. The detection is automated. The decision is not.</p>
+    <p>The cost compounds quietly. The bakery industry rejects 5–15% of production for cosmetic defects, and a significant share of those rejections are still edible. FGF's stance on clean ingredients — no chemical preservatives across the product line — makes every cosmetic decision economically tighter, because the shelf-life window for re-routing is shorter than competitors who can preserve their way out of the problem.</p>
+
+    <div class="pullquote">
+      <div class="pullquote-text">The detection is automated. <em>The decision is not.</em> Every defect today still waits on a human to walk through nine questions before product moves.</div>
+      <div class="pullquote-attr">Sentinel — Problem statement</div>
+    </div>
+  </section>
+
+  <!-- ============ THE PRODUCT ============ -->
+  <section>
+    <div class="section-label"><span class="num">03</span> The product</div>
+    <h2>A reasoning agent — not a classifier with a dashboard.</h2>
+    <p>Sentinel is a multi-agent system that lives between the CV layer and the line. An orchestrator classifies each incoming defect event and routes it to a chain of specialist agents. Each agent calls real tools, examines real factory state, and produces a reasoned decision the QA technician can accept or override with one click.</p>
+
+    <div class="callout example">
+      <div class="callout-title"><i class="ti ti-bulb"></i>Worked example</div>
+      <p>CV flags a cracked-top muffin on Line 3. The agent checks: today's run is for Loblaws batch #4521, whose spec rejects cosmetic flaws — the unit cannot ship as prime. The B-grade outlet has demand for 200 units of this SKU today. B-grade margin recovery beats discard cost by $0.13 per unit. The agent routes the muffin to the B-grade tote, logs the decision, and notifies the line lead. End-to-end time: under two seconds.</p>
+      <p>The Batch Tracker then updates the ledger — Loblaws #4521 was targeting 1,000 units; this is the 47th unit routed off the prime stream, putting fulfillment at 953 / 1,000. Loblaws' SLA tolerates a 2% shortfall — we are now 0.7% under, still inside the threshold but trending. No recovery action yet, but the trend line is now visible to the Line Lead in real time.</p>
+      <p>If the 50th unit comes off two minutes later, the threshold breaches. The Recovery Planner activates: checks raw-material inventory, proposes a 12-minute line extension to produce 50 additional units, calculates the cost-benefit, and drafts a fulfillment status update — <em>"Batch #4521 will ship complete with a 12-minute delay"</em> — ready for the account manager to send. The Line Lead approves the extension with one click. The customer never wonders what they're getting.</p>
+    </div>
+  </section>
+
+  <!-- ============ ARCHITECTURE ============ -->
+  <section>
+    <div class="section-label"><span class="num">04</span> Architecture</div>
+    <h2>Two flows. <em>One shared brain.</em></h2>
+    <p>The system runs two intertwined flows. The <strong>defect-decision flow</strong> handles each CV event in isolation — Triage, Options, Scorer, Decision. The <strong>batch-recovery flow</strong> activates whenever a decision pushes a customer batch past its fulfillment threshold — the Batch Tracker watches the cumulative state, and the Recovery Planner proposes a Line Lead action and drafts the customer status update. Agents share a tool layer and a data layer; they decide which tools to call based on what they learn. That planning behaviour is what makes Sentinel agentic rather than a fixed pipeline.</p>
+
+    <div class="arch-diagram">
+      <svg class="arch-svg" viewBox="0 0 760 600" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#888780"/>
+          </marker>
+          <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b3a1a"/>
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef9f27"/>
+          </marker>
+        </defs>
+
+        <!-- Input -->
+        <g>
+          <rect x="280" y="14" width="200" height="44" rx="6" fill="#e6f1fb" stroke="#85b7eb" stroke-width="1"/>
+          <text x="380" y="36" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#0c447c" letter-spacing="1">CV DEFECT EVENT</text>
+          <text x="380" y="50" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#0c447c" opacity="0.7">image · class · line · timestamp</text>
+        </g>
+
+        <line x1="380" y1="58" x2="380" y2="86" stroke="#8b3a1a" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+
+        <!-- Orchestrator -->
+        <g>
+          <rect x="240" y="94" width="280" height="56" rx="6" fill="#f3e7df" stroke="#8b3a1a" stroke-width="1.5"/>
+          <text x="380" y="118" text-anchor="middle" font-family="Fraunces, serif" font-size="16" fill="#1a1a18" font-weight="500" font-style="italic">Orchestrator</text>
+          <text x="380" y="136" text-anchor="middle" font-family="Geist, sans-serif" font-size="11" fill="#5f5e5a">classifies the event · routes to specialists</text>
+        </g>
+
+        <!-- Flow label: Defect decision -->
+        <text x="20" y="178" font-family="Geist Mono, monospace" font-size="9" fill="#888780" letter-spacing="1.5">FLOW 1 — DEFECT DECISION</text>
+        <line x1="200" y1="174" x2="740" y2="174" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+
+        <!-- Lines to specialists -->
+        <path d="M 380 150 L 380 188 L 100 188 L 100 200" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M 380 150 L 380 188 L 260 188 L 260 200" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M 380 150 L 380 188 L 420 188 L 420 200" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+        <path d="M 380 150 L 380 188 L 580 188 L 580 200" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+
+        <!-- Defect-decision specialists -->
+        <g>
+          <rect x="20" y="200" width="160" height="56" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="100" y="223" text-anchor="middle" font-family="Fraunces, serif" font-size="14" fill="#1a1a18" font-weight="500">Triage</text>
+          <text x="100" y="240" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#888780">severity + type</text>
+        </g>
+        <g>
+          <rect x="180" y="200" width="160" height="56" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="260" y="223" text-anchor="middle" font-family="Fraunces, serif" font-size="14" fill="#1a1a18" font-weight="500">Options</text>
+          <text x="260" y="240" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#888780">enumerate actions</text>
+        </g>
+        <g>
+          <rect x="340" y="200" width="160" height="56" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="420" y="223" text-anchor="middle" font-family="Fraunces, serif" font-size="14" fill="#1a1a18" font-weight="500">Scorer</text>
+          <text x="420" y="240" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#888780">score against state</text>
+        </g>
+        <g>
+          <rect x="500" y="200" width="160" height="56" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="580" y="223" text-anchor="middle" font-family="Fraunces, serif" font-size="14" fill="#1a1a18" font-weight="500">Decision</text>
+          <text x="580" y="240" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#888780">execute or escalate</text>
+        </g>
+
+        <!-- Vertical handoff to batch flow -->
+        <line x1="380" y1="256" x2="380" y2="290" stroke="#8b3a1a" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+        <text x="394" y="278" font-family="Geist Mono, monospace" font-size="10" fill="#8b3a1a">decision logged</text>
+
+        <!-- Flow label: Batch recovery -->
+        <text x="20" y="312" font-family="Geist Mono, monospace" font-size="9" fill="#888780" letter-spacing="1.5">FLOW 2 — BATCH RECOVERY</text>
+        <line x1="200" y1="308" x2="740" y2="308" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+
+        <!-- Batch Tracker -->
+        <g>
+          <rect x="120" y="324" width="220" height="60" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="230" y="348" text-anchor="middle" font-family="Fraunces, serif" font-size="15" fill="#1a1a18" font-weight="500">Batch Tracker</text>
+          <text x="230" y="366" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#888780">updates batch ledger · watches thresholds</text>
+        </g>
+
+        <!-- Arrow Batch Tracker -> Recovery Planner -->
+        <line x1="340" y1="354" x2="416" y2="354" stroke="#ef9f27" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrow-amber)"/>
+        <text x="346" y="346" font-family="Geist Mono, monospace" font-size="9" fill="#633806">threshold breached</text>
+
+        <!-- Recovery Planner -->
+        <g>
+          <rect x="420" y="324" width="220" height="60" rx="6" fill="#faeeda" stroke="#ef9f27" stroke-width="1"/>
+          <text x="530" y="348" text-anchor="middle" font-family="Fraunces, serif" font-size="15" fill="#1a1a18" font-weight="500">Recovery Planner</text>
+          <text x="530" y="366" text-anchor="middle" font-family="Geist, sans-serif" font-size="10" fill="#633806">proposes Line Lead action · drafts customer status</text>
+        </g>
+
+        <!-- Outputs from batch recovery -->
+        <line x1="530" y1="384" x2="530" y2="406" stroke="#888780" stroke-width="1"/>
+        <line x1="380" y1="406" x2="680" y2="406" stroke="#888780" stroke-width="1"/>
+        <line x1="380" y1="406" x2="380" y2="422" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+        <line x1="680" y1="406" x2="680" y2="422" stroke="#888780" stroke-width="1" marker-end="url(#arrow)"/>
+
+        <g>
+          <rect x="280" y="430" width="200" height="50" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="380" y="451" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="#888780" letter-spacing="1">LINE LEAD</text>
+          <text x="380" y="467" text-anchor="middle" font-family="Geist, sans-serif" font-size="11" fill="#1a1a18">approve extend / sub / partial-ship</text>
+        </g>
+
+        <g>
+          <rect x="580" y="430" width="200" height="50" rx="6" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="680" y="451" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="#888780" letter-spacing="1">ACCOUNT MANAGER</text>
+          <text x="680" y="467" text-anchor="middle" font-family="Geist, sans-serif" font-size="11" fill="#1a1a18">review &amp; send to customer</text>
+        </g>
+
+        <!-- Tool layer divider -->
+        <line x1="20" y1="500" x2="740" y2="500" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+
+        <!-- Tool layer -->
+        <g>
+          <rect x="20" y="510" width="720" height="50" rx="6" fill="#ebeae4" stroke="rgba(0,0,0,0.12)" stroke-width="1"/>
+          <text x="380" y="530" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="#888780" letter-spacing="1.5">SHARED TOOL LAYER</text>
+          <text x="380" y="548" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10.5" fill="#8b3a1a">lookup_customer_spec · check_b_grade_demand · lookup_inventory · calculate_recovery_value · track_batch_fulfillment · propose_recovery_action · draft_fulfillment_update · log_decision</text>
+        </g>
+
+        <!-- Data layer -->
+        <g>
+          <rect x="20" y="570" width="720" height="20" rx="4" fill="#ffffff" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+          <text x="380" y="584" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9.5" fill="#888780" letter-spacing="1">DATA · defect events · runs · skus · customer specs · b-grade demand · inventory · batch ledger · decisions log</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============ WHO WE REPLACE ============ -->
+  <section>
+    <div class="section-label"><span class="num">05</span> The defect decision chain</div>
+    <h2>Six roles. <em>One bottleneck, one blind spot.</em></h2>
+    <p>Every defect on the line moves through a chain of human decisions before product flows again. Titles vary across plants, but the roles are universal in food manufacturing. The bottleneck is the QA Technician at the front of the chain. The blind spot is the Account Manager at the back — they're the one explaining to the customer after the fact, often from incomplete information. Sentinel intercepts at the first step, watches the batch ledger continuously, and gives both ends of the chain a clean reasoned narrative instead of a binder, a phone call, and a spreadsheet.</p>
+
+    <div class="org-chart">
+      <div class="role-row">
+        <div class="role-header">
+          <span class="role-num">01 · FRONTLINE</span>
+          <span class="role-name">QA Technician</span>
+          <span class="role-scope">1–2 per line per shift</span>
+        </div>
+        <div class="role-desc">Physically pulls the defect off the line, classifies it visually, makes the first-call decision. A facility runs 6–10 QA techs per shift handling 20–50 defect events each. Decisions take 30 seconds to 2 minutes. Quality varies by experience — junior techs over-discard.</div>
+      </div>
+      <div class="role-row">
+        <div class="role-header">
+          <span class="role-num">02 · LINE</span>
+          <span class="role-name">Line Lead</span>
+          <span class="role-scope">One per line</span>
+        </div>
+        <div class="role-desc">Runs the production line. QA tech's escalation point. Decides whether to stop the line, slow it, or adjust upstream — oven temperature, dough hydration, fryer time. Owns line uptime metrics.</div>
+      </div>
+      <div class="role-row">
+        <div class="role-header">
+          <span class="role-num">03 · SHIFT</span>
+          <span class="role-name">Shift Supervisor</span>
+          <span class="role-scope">One per shift</span>
+        </div>
+        <div class="role-desc">Oversees multiple lines on a shift. Escalation point for batch-level decisions — reject a full pallet, hold for QA Manager review, route to rework.</div>
+      </div>
+      <div class="role-row">
+        <div class="role-header">
+          <span class="role-num">04 · FACILITY</span>
+          <span class="role-name">B-Grade Coordinator</span>
+          <span class="role-scope">One per facility</span>
+        </div>
+        <div class="role-desc">Routes non-prime product to outlet stores, secondary buyers, food banks. Currently reached by phone or Slack — "hey, you guys need 200 cracked muffins today?" Processes ~50 ping-pong messages a day.</div>
+      </div>
+      <div class="role-row">
+        <div class="role-header">
+          <span class="role-num">05 · POLICY</span>
+          <span class="role-name">QA Manager</span>
+          <span class="role-scope">One per facility</span>
+        </div>
+        <div class="role-desc">Sets defect policy. Owns the customer spec database. Approves systemic actions and process changes. Reviews daily and weekly defect data trends.</div>
+      </div>
+      <div class="role-row">
+        <div class="role-header">
+          <span class="role-num">06 · CUSTOMER</span>
+          <span class="role-name">Account Manager</span>
+          <span class="role-scope">One per major customer</span>
+        </div>
+        <div class="role-desc">Owns the customer relationship — Loblaws, Dunkin', Tim Hortons, foodservice accounts. Currently learns about batch shortfalls hours after the fact, from a shift report or a customer complaint. With Sentinel, receives a drafted fulfillment status the moment a batch is in jeopardy — what's shipping, when, why — ready to send through their existing customer channel.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE 9 QUESTIONS ============ -->
+  <section>
+    <div class="section-label"><span class="num">06</span> The twelve questions, today</div>
+    <h2>Every defect runs the same gauntlet.</h2>
+    <p>Whether the defect is a cracked muffin or a burned naan, the human chain answers the same twelve questions in roughly the same order. Sentinel runs them in parallel — the first nine on every defect, the last three when the batch ledger says the customer's order is now in jeopardy.</p>
+
+    <div class="questions">
+      <div class="question">
+        <div>
+          <div class="question-text">What is it?</div>
+          <div class="question-detail">Cosmetic crack · burn mark · shape · size · contamination · structural failure.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">How bad?</div>
+          <div class="question-detail">Cosmetic-only · functional · food-safety. Severity drives the rest.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">What is this batch for?</div>
+          <div class="question-detail">Which customer, which SKU, which spec sheet applies.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">Does the spec allow it?</div>
+          <div class="question-detail">Premium retail rejects cosmetic. Outlet and foodservice are forgiving. The spec is the line.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">Can we repackage?</div>
+          <div class="question-detail">Loose-pack · multi-pack · bagged instead of clamshell. Only if customer-approved.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">Is there B-grade demand right now?</div>
+          <div class="question-detail">Phone the outlet coordinator. Hope they pick up.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">What is the recovery value?</div>
+          <div class="question-detail">B-grade margin · discard cost · rework labour. Compare and pick the highest.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">Is it a pattern?</div>
+          <div class="question-detail">Three of the same defect in a row means a line problem — not a product problem.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">Who needs to know?</div>
+          <div class="question-detail">Log it. Notify the line lead if a pattern is forming. Escalate if ambiguous.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">What does this do to the batch fulfillment?</div>
+          <div class="question-detail">The customer's batch was 1,000 units. After this decision, it's 999. Are we still inside the customer's SLA tolerance?</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">Does the Line Lead need to recover?</div>
+          <div class="question-detail">If we've breached tolerance — extend the run, substitute SKU, or accept a partial ship. Each option has a different cost, time, and inventory implication.</div>
+        </div>
+      </div>
+      <div class="question">
+        <div>
+          <div class="question-text">What does the customer need to hear?</div>
+          <div class="question-detail">A clean fulfillment status — what's shipping, when, why. Drafted by the agent. Sent by a human.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ THE FIVE ACTIONS ============ -->
+  <section>
+    <div class="section-label"><span class="num">07</span> The decision matrix</div>
+    <h2>Six outcomes. <em>One decision per defect, one decision per batch.</em></h2>
+    <p>Every defect ends in one of five immediate actions. When the batch ledger crosses a customer SLA threshold, a sixth — <em>recovery</em> — fires in parallel. The agent's job is to pick the right action in context, and to learn from every override.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Who decides today</th>
+            <th>When it is chosen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Route to B-grade outlet</td>
+            <td>QA Tech + Coordinator</td>
+            <td>Cosmetic-only defect, outlet demand exists, recovery beats discard.</td>
+          </tr>
+          <tr>
+            <td>Discard</td>
+            <td>QA Tech alone</td>
+            <td>No B-grade demand, or defect is functional or food-safety.</td>
+          </tr>
+          <tr>
+            <td>Repackage</td>
+            <td>QA Tech + Line Lead</td>
+            <td>Cosmetic, and an alternate pack format is customer-approved.</td>
+          </tr>
+          <tr>
+            <td>Escalate to Supervisor</td>
+            <td>QA Tech</td>
+            <td>Pattern detected, spec is ambiguous, or a batch-level call is needed.</td>
+          </tr>
+          <tr>
+            <td>Trigger line action</td>
+            <td>Line Lead (only)</td>
+            <td>Three or more identical defects in a window — stop, slow, or adjust upstream.</td>
+          </tr>
+          <tr>
+            <td>Recover the batch</td>
+            <td>Line Lead + Account Manager</td>
+            <td>Cumulative defects breach a customer SLA. Extend the run, substitute, or partial-ship — customer status drafted for human send.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ HOW THE AGENT MAPS ============ -->
+  <section>
+    <div class="section-label"><span class="num">08</span> How the agent maps</div>
+    <h2>Every human question becomes a tool call.</h2>
+    <p>The agent's behaviour is not a black box. Each question in the chain corresponds to a single tool the agent invokes — visible, auditable, and replayable. This is the architecture that makes Sentinel feel agentic in a live demo: judges watch the agent reason and call tools, not just predict a label.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Human question</th>
+            <th>Agent tool</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>What is it?</td>
+            <td><span class="mono-inline">CV event payload</span> — pre-classified upstream</td>
+          </tr>
+          <tr>
+            <td>How bad?</td>
+            <td><span class="mono-inline">triage_defect(event)</span></td>
+          </tr>
+          <tr>
+            <td>What batch for?</td>
+            <td><span class="mono-inline">lookup_run_context(line, timestamp)</span></td>
+          </tr>
+          <tr>
+            <td>Spec allow?</td>
+            <td><span class="mono-inline">lookup_customer_spec(sku, customer)</span></td>
+          </tr>
+          <tr>
+            <td>Repackage option?</td>
+            <td><span class="mono-inline">query_repack_paths(sku, customer)</span></td>
+          </tr>
+          <tr>
+            <td>B-grade demand?</td>
+            <td><span class="mono-inline">check_b_grade_demand(sku, region)</span></td>
+          </tr>
+          <tr>
+            <td>Recovery value?</td>
+            <td><span class="mono-inline">calculate_recovery_value(option)</span></td>
+          </tr>
+          <tr>
+            <td>Pattern?</td>
+            <td><span class="mono-inline">query_recent_defects(line, type, window)</span></td>
+          </tr>
+          <tr>
+            <td>Notify whom?</td>
+            <td><span class="mono-inline">log_decision()</span> + <span class="mono-inline">notify(role)</span></td>
+          </tr>
+          <tr>
+            <td>Batch impact?</td>
+            <td><span class="mono-inline">track_batch_fulfillment(batch_id)</span></td>
+          </tr>
+          <tr>
+            <td>Recovery needed?</td>
+            <td><span class="mono-inline">propose_recovery_action(batch, shortfall)</span></td>
+          </tr>
+          <tr>
+            <td>Customer status?</td>
+            <td><span class="mono-inline">draft_fulfillment_update(customer, batch)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The agent answers the first nine in under two seconds and outputs one of five immediate actions with full reasoning. When the tenth, eleventh, and twelfth fire — because the batch is in jeopardy — the Recovery Planner proposes a Line Lead action and drafts a customer-facing status update. The Line Lead executes the line action with one click. The account manager reviews the drafted status update and sends it through their existing customer channel. The QA Technician accepts or overrides any decision in the chain, and every override feeds back as training signal.</p>
+  </section>
+
+  <!-- ============ BEFORE / AFTER ============ -->
+  <section>
+    <div class="section-label"><span class="num">09</span> Before & after</div>
+    <h2>The shift that disappears.</h2>
+    <p>Estimated impact on a single FGF-sized facility — the maths is conservative and the per-facility number multiplies across the network.</p>
+
+    <div class="compare">
+      <div class="compare-card before">
+        <div class="compare-label"><i class="ti ti-clock-hour-7"></i>TODAY</div>
+        <div class="compare-headline">540 manual decisions. The customer finds out later.</div>
+        <div class="compare-body">
+          <p>Roughly <span class="figure">30 defect decisions per shift × 6 QA techs × 3 shifts</span> — that is <span class="figure">~540 manual calls</span> per facility per day.</p>
+          <p>At a 1.5-minute average per decision, that is approximately <span class="figure">13 person-hours per facility per day</span> on micro-decisions. Decision quality varies by experience.</p>
+          <p>Batch fulfillment is reconciled <span class="figure">at end of shift</span> at the earliest. The Account Manager learns about shortfalls hours later, often from a customer complaint. The Line Lead's recovery decision (extend, sub, partial-ship) happens on instinct.</p>
+        </div>
+      </div>
+      <div class="compare-card after">
+        <div class="compare-label"><i class="ti ti-bolt"></i>WITH SENTINEL</div>
+        <div class="compare-headline">540 reviewed decisions. 13 reclaimed hours. Zero blind spots.</div>
+        <div class="compare-body">
+          <p>Agent makes each decision in <span class="figure">~2 seconds</span>. QA Technician becomes a reviewer and approver, auditing edge cases and feeding overrides back.</p>
+          <p>Batch ledger updates <span class="figure">in real time</span>. When a customer's fulfillment crosses the SLA threshold, the Line Lead gets an instant recovery proposal — extend the run, substitute, or partial-ship — with cost-benefit attached.</p>
+          <p>The Account Manager receives a <span class="figure">drafted fulfillment status</span> the moment the batch is in jeopardy — what's shipping, when, why. They send it. The customer hears from us first, not last.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT WE DO NOT REPLACE ============ -->
+  <section>
+    <div class="section-label"><span class="num">10</span> What Sentinel does not replace</div>
+    <h2>The agent recommends. <em>The human acts.</em></h2>
+    <p>Sentinel is built to augment judgement, not to take it. The agent automates the spreadsheet, the phone call, and the binder — not the people who own policy, line authority, or regulatory liaison. That distinction matters when FGF asks whether we are trying to replace their QA team. The answer is no.</p>
+
+    <ul class="scope-list" style="padding-left: 4px; margin-top: 18px;">
+      <li><strong>QA Manager</strong> — policy, customer spec ownership, regulatory liaison. Sentinel reads their database; it does not write to it.</li>
+      <li><strong>Shift Supervisor</strong> — people management, batch-level approvals, daily review.</li>
+      <li><strong>Line Lead authority</strong> — Sentinel <em>recommends</em> a line action; only the Line Lead <em>executes</em> stop, slow, or upstream adjustment.</li>
+      <li><strong>Account Manager</strong> — owns the customer relationship. Sentinel <em>drafts</em> fulfillment status updates with context, options, and rationale; the Account Manager <em>reviews and sends</em> through their existing channel. The customer never receives an autonomous machine message.</li>
+    </ul>
+  </section>
+
+  <!-- ============ MVP SCOPE ============ -->
+  <section>
+    <div class="section-label"><span class="num">11</span> MVP scope</div>
+    <h2>Inside the factory. <em>Nothing else.</em></h2>
+    <p>The strength of a 5-day demo is a hard scope line. Sentinel handles in-factory defect decisions and nothing downstream. We are not building a recall system, a customer comms tool, or a regulatory filer.</p>
+
+    <div class="scope">
+      <div class="scope-block in">
+        <div class="scope-label"><i class="ti ti-check"></i>IN SCOPE</div>
+        <ul class="scope-list">
+          <li>CV-flagged defect events from seed data</li>
+          <li>Factory-internal decisions — discard, B-grade, repackage, line action, escalate</li>
+          <li>Customer spec lookups and B-grade demand checks</li>
+          <li>Inventory + run context + live batch ledger</li>
+          <li>Recovery proposals — line extension, substitution, partial-ship</li>
+          <li>Drafting customer fulfillment status updates (for human review &amp; send)</li>
+          <li>Decision logging with full reasoning + override capture</li>
+          <li>Aggregate analytics dashboard</li>
+        </ul>
+      </div>
+      <div class="scope-block out">
+        <div class="scope-label"><i class="ti ti-x"></i>OUT OF SCOPE</div>
+        <ul class="scope-list">
+          <li>Autonomous customer communications — agent drafts, humans send</li>
+          <li>FDA filings or regulatory reports</li>
+          <li>Training the CV model itself</li>
+          <li>Multi-facility coordination</li>
+          <li>Downstream incident response (post-shipping recall logic)</li>
+          <li>Direct execution of line actions — Line Lead approves, agent recommends</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPRINT ============ -->
+  <section>
+    <div class="section-label"><span class="num">12</span> Build plan</div>
+    <h2>Five days. <em>One demo.</em></h2>
+
+    <div class="sprint">
+      <div class="day">
+        <div class="day-label">Day 1 · MON</div>
+        <div class="day-name">Setup</div>
+        <div class="day-content">Repo live, deploy targets ready, seed data wired, API contract locked, end-to-end "hello world" clickable.</div>
+      </div>
+      <div class="day">
+        <div class="day-label">Day 2 · TUE</div>
+        <div class="day-name">Tools</div>
+        <div class="day-content">All tools return real data from SQLite — spec lookups, b-grade demand, inventory, batch ledger, recovery proposals. Defect-decision flow working end-to-end on one defect type.</div>
+      </div>
+      <div class="day milestone">
+        <div class="day-label">Day 3 · WED</div>
+        <div class="day-name">Wire-up</div>
+        <div class="day-content">Orchestrator + all six specialists working. Batch-recovery flow triggers on threshold breach, drafts customer status. <strong>EOD rehearsal — non-negotiable.</strong></div>
+      </div>
+      <div class="day">
+        <div class="day-label">Day 4 · THU</div>
+        <div class="day-name">Polish</div>
+        <div class="day-content">UI refinement, reasoning streams cleanly, demo script tightened. Submit by 2pm.</div>
+      </div>
+      <div class="day">
+        <div class="day-label">Day 5 · FRI</div>
+        <div class="day-name">Demo</div>
+        <div class="day-content">Live demo at Wisedocs. Walk three defect types in sequence. Close with aggregate dashboard.</div>
+      </div>
+    </div>
+
+    <div class="rules">
+      <div class="rules-label">Hard rules</div>
+      <h3>No new features after Wednesday noon.</h3>
+      <p>Polish what works. The Wednesday end-of-day rehearsal catches integration bugs with 24 hours to fix, not two. Anyone who says "what if we also added" after Wednesday noon gets a no. This is the single decision that decides whether the Friday demo holds together.</p>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-mark">FGF <em>Sentinel</em></div>
+      <div>
+        <div class="footer-meta-label">Document</div>
+        <div class="footer-meta-value">Specification & briefing · v0.1</div>
+      </div>
+      <div>
+        <div class="footer-meta-label">Status</div>
+        <div class="footer-meta-value">For team review</div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>

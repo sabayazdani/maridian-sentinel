@@ -1,0 +1,53 @@
+"""FGF Sentinel API entrypoint. FastAPI app, deployed to Railway."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
+app = FastAPI(title="FGF Sentinel API", version="0.1.0")
+
+
+def _cors_origins() -> list[str]:
+    env = os.getenv("CORS_ORIGINS", "")
+    if env:
+        return [o.strip() for o in env.split(",") if o.strip()]
+    # Permissive default for local dev; tighten via CORS_ORIGINS env in prod.
+    return ["http://localhost:3000", "*"]
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins(),
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+async def health() -> dict[str, bool]:
+    return {"ok": True}
+
+
+class EchoRequest(BaseModel):
+    message: str
+
+
+@app.post("/agent/echo")
+async def agent_echo(req: EchoRequest) -> StreamingResponse:
+    """Hello-world SSE stream for E1-T5. Streams 'thinking...' then 'done'."""
+
+    async def gen():
+        yield "data: thinking...\n\n"
+        await asyncio.sleep(0.4)
+        yield f"data: echo:{req.message}\n\n"
+        await asyncio.sleep(0.2)
+        yield "data: done\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
