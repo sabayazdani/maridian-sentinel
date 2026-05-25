@@ -2,7 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  background: theme('colors.bg');
-  color: theme('colors.ink');
+html,
+body {
+  background: theme("colors.bg");
+  color: theme("colors.ink");
+}
+
+body {
+  font-family: theme("fontFamily.sans");
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
