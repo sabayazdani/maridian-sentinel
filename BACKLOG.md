@@ -16,9 +16,9 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
 | ✅ | Done (AC + merged + deployed) | 3 | 0 | 0 | 0 | 0 | **3 / 47** |
-| 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
+| 🟡 | In progress | 0 | 1 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 1 | 0 | 0 | 0 | 0 | **1** |
-| ⏳ | Not started | 5 | 18 | 14 | 5 | 1 | **43** |
+| ⏳ | Not started | 5 | 17 | 14 | 5 | 1 | **42** |
 
 ✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1, merge `613b1c3`).
 🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel + E1-T3 Railway, Mahyar-owned).
@@ -177,7 +177,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
 | 25 | ⏳ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons |
-| 26 | ⏳ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
+| 26 | 🟡 | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
 **Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
