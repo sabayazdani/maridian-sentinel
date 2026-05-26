@@ -15,14 +15,20 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 5 | 0 | 0 | 0 | 0 | **5 / 47** |
+| ✅ | Done (AC + merged + deployed) | 6 | 0 | 0 | 0 | 0 | **6 / 47** |
 | 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
-| 🚫 | Blocked | 1 | 0 | 0 | 0 | 0 | **1** |
+| 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
 | ⏳ | Not started | 2 | 18 | 14 | 5 | 1 | **40** |
 
-✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway deploy (`fgf-sentinel-api-production.up.railway.app`).
-🟡 in flight: E1-T2 Vercel deploy (Mahyar, 2/3 AC bullets met; auto-deploy pending Bahar's GitHub App fix — Path B in progress).
-🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel URL via Path B).
+**🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
+
+Deployed:
+- Frontend: https://fgf-sentinel-web.vercel.app
+- API: https://fgf-sentinel-api-production.up.railway.app
+
+✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
+🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround).
+⏳ remaining Mon: E2-T1 SQLite schema (Bahar), E2-T2 seed data (Bahar). Slip to Tue AM.
 
 ---
 
@@ -150,7 +156,7 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 | 6 | 🟡 | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set. _Project linked locally (`fgf-sentinel-web`); Bahar verifying something — flip to ✅ once verified + deployed._ |
 | 7 | ✅ | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain. Deployed: `https://fgf-sentinel-api-production.up.railway.app`. _Tue followup: tighten `CORS_ORIGINS=*` to exact Vercel URL._ |
 | 8 | ⏳ | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 5 SKUs, 5 customers, 200+ historical defects, 3 active runs; `pnpm seed` rebuilds DB |
-| 9 | 🚫 | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local**. _Blocked by E1-T2 + E1-T3._ |
+| 9 | ✅ | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local**. Verified at https://fgf-sentinel-web.vercel.app/demo streaming from Railway API. **🎯 Mon gate.** |
 
 **Mon gate (clear before sleeping):** Rows 1–9 all ✅. Miss = cut polish, start Tue earlier.
 
