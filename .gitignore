@@ -49,3 +49,4 @@ yarn-debug.log*
 # Personal / local-only (Mahyar)
 CLAUDE.md
 .claude/
+.vercel
