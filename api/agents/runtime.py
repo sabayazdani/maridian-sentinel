@@ -161,6 +161,8 @@ async def stream_agent(
     tool_specs: list[dict[str, Any]],
     tool_handlers: dict[str, Callable[..., Any]],
     messages: list[dict[str, Any]],
+    agent_name: str = "agent",
+    trace_id: str = "",
     max_rounds: int = MAX_ROUNDS,
 ) -> AsyncGenerator[StreamEvent, None]:
     """Stream agent events as they happen.
@@ -190,15 +192,12 @@ async def stream_agent(
 
         for block in response.content:
             if hasattr(block, "text") and block.text:
-                yield StreamEvent(type="agent_thinking", data={"text": block.text})
+                yield StreamEvent(type="agent_thinking", data={"agent": agent_name, "text": block.text})
 
         msgs.append({"role": "assistant", "content": response.content})
 
         if response.stop_reason != "tool_use":
-            yield StreamEvent(
-                type="done",
-                data={"rounds": round_num + 1, "tool_calls": total_tool_calls},
-            )
+            yield StreamEvent(type="done", data={"trace_id": trace_id})
             return
 
         tool_results = []
@@ -227,4 +226,4 @@ async def stream_agent(
 
         msgs.append({"role": "user", "content": tool_results})
 
-    yield StreamEvent(type="done", data={"rounds": max_rounds, "tool_calls": total_tool_calls})
+    yield StreamEvent(type="done", data={"trace_id": trace_id})

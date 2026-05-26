@@ -44,6 +44,8 @@ async def test_stream_agent() -> None:
         tool_specs=[TOOL_SPEC],
         tool_handlers={"get_current_time": get_current_time},
         messages=MESSAGES,
+        agent_name="test_agent",
+        trace_id="smoke-test-001",
     ):
         print(f"[{event.type}]  {event.data}")
 
