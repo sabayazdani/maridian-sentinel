@@ -15,13 +15,13 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 0 | 0 | 0 | 0 | 0 | **0 / 47** |
-| 🟡 | In progress | 2 | 0 | 0 | 0 | 0 | **2** |
+| ✅ | Done (AC + merged + deployed) | 3 | 0 | 0 | 0 | 0 | **3 / 47** |
+| 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
 | 🚫 | Blocked | 1 | 0 | 0 | 0 | 0 | **1** |
-| ⏳ | Not started | 6 | 18 | 14 | 5 | 1 | **44** |
+| ⏳ | Not started | 5 | 18 | 14 | 5 | 1 | **43** |
 
-🟡 in flight: E1-T1 scaffold, E1-T4 contract (both local-done, pending push).
-🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel + E1-T3 Railway).
+✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1, merge `613b1c3`).
+🚫 blocked: E1-T5 hello-world (waits on E1-T2 Vercel + E1-T3 Railway, Mahyar-owned).
 
 ---
 
@@ -36,6 +36,56 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 - **AC summary** — full AC at the bottom of this file; one-liner here for orientation.
 
 **A task is `✅` only when:** AC bullets met, PR merged to main, deploys cleanly, no regressions. Local-only doesn't count.
+
+---
+
+## 1.5 Branching & PR workflow (non-negotiable)
+
+**Nobody pushes directly to `main`.** Every task ships through a branch + PR.
+
+### Branch naming
+
+Format: `<name>/<task-id>` — lowercase name, exact task ID from BACKLOG.
+
+| Person | Examples |
+|---|---|
+| Mahyar | `mahyar/E1-T2`, `mahyar/E4-T9` |
+| Bahar | `bahar/E2-T1`, `bahar/E2-T4` |
+| Saba | `saba/E3-T1`, `saba/E3-T9` |
+| Elham | `elham/E4-T2`, `elham/E4-T6` |
+| Matin | `matin/E5-T1`, `matin/E5-T3` |
+
+For paired tasks, the driver's branch + the pair partner is the reviewer. Examples:
+- E4-T1 (Mahyar + Elham pair): Elham drives → branch `elham/E4-T1`, Mahyar reviews.
+- E4-T5 (Mahyar + Elham pair): Elham drives → `elham/E4-T5`, Mahyar reviews.
+- E4-T9 (Mahyar + Elham pair): Mahyar drives → `mahyar/E4-T9`, Elham reviews.
+
+### Workflow per task
+
+1. **Before starting** — pull main, branch off it:
+   ```bash
+   git checkout main && git pull origin main
+   git checkout -b <name>/<task-id>
+   ```
+2. **Update BACKLOG.md + TEAM.md** to mark the row `🟡 in progress` in your first commit on the branch.
+3. **Commit often.** Small commits beat one giant blob — easier to review and revert.
+4. **When AC met locally** — open a PR to `main`:
+   - **Title:** `<task-id>: <one-line what it does>` (e.g. `E2-T1: SQLite schema with all tables`)
+   - **Body:** check off each AC bullet; link related task IDs.
+5. **One reviewer approval required.** Reviewer assignment:
+   - **Infra / API contract / deploy config / BACKLOG-TEAM changes:** Mahyar reviews.
+   - **Paired tasks:** the pair partner reviews.
+   - **Everything else:** anyone on the team who's available — ping in chat.
+6. **Reviewer's job:** does it meet AC? Will it break the demo? Is it on deployed URLs? Don't bikeshed style.
+7. **After merge** — update BACKLOG.md + TEAM.md to `✅` (status counts too). Delete the branch.
+
+### Hot-fix exception
+If something is broken on `main` blocking the demo (esp. Wed-Fri), a same-day fix on a branch with **post-merge review** is acceptable. Tell the team in chat before you do it.
+
+### What about BACKLOG.md / TEAM.md edits?
+These are shared files. If two people edit them in parallel branches, merge conflicts. Convention:
+- **Status updates** (`⏳`→`🟡`→`✅` in your row only) go on your task branch — it's just your row.
+- **Structural changes** (adding rows, reassigning owners, changing rules) — Mahyar branch, fast review.
 
 ---
 
@@ -91,11 +141,11 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 1 | 🟡 | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. _Local ✅; pending push to main._ |
-| 2 | 🟡 | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. _Local ✅; pending push to main._ |
+| 1 | ✅ | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. Pushed to main in `dd3898a`. |
+| 2 | ✅ | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. Pushed to main in `dd3898a`. |
 | 3 | ⏳ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
 | 4 | ⏳ | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator |
-| 5 | ⏳ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look |
+| 5 | ✅ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look. Merged in `613b1c3` (PR #1). |
 | 6 | ⏳ | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set |
 | 7 | ⏳ | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain |
 | 8 | ⏳ | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 5 SKUs, 5 customers, 200+ historical defects, 3 active runs; `pnpm seed` rebuilds DB |
@@ -231,10 +281,13 @@ Not MVP. Touch only when polish is fully green.
 
 ## 9. Definition of done — every task
 
+- [ ] Work happened on a branch (`<name>/<task-id>`), not directly on `main` (see §1.5)
 - [ ] AC bullets met
-- [ ] PR merged to main
+- [ ] PR opened, reviewed by 1 person (pair partner for paired tasks, Mahyar for infra/contract/deploy)
+- [ ] PR merged to `main`
 - [ ] Deploys cleanly (no broken build)
 - [ ] No regressions on previously-closed tickets
+- [ ] BACKLOG.md + TEAM.md updated to `✅` in the merging commit
 - [ ] Owner has tagged the next task they're starting
 
 **If something works on a branch but isn't merged, it doesn't exist for sprint purposes.**
