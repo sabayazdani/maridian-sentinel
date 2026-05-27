@@ -117,3 +117,21 @@ Append-only. Every agent recommendation with full reasoning. Human overrides are
 | `reasoning` | TEXT | YES | Plain-language explanation for QA review. Example: `"Batch BATCH-003 has reached 4.0% defect rate against Loblaws spec of 3.0%. Two food_safety contamination events detected — immediate escalation required."` |
 | `status` | TEXT | YES | **Allowed:** `pending` · `accepted` · `overridden` · `expired` |
 | `created_at` | TEXT | YES | ISO 8601. Used for agent response-time metrics. |
+
+---
+
+## Severity × action reference
+
+How `qc_results.severity` and `qc_results.confidence_score` together influence `decision_log.recommended_action`.
+
+| Severity | Confidence | Default agent behaviour |
+|---|---|---|
+| `cosmetic` | any | Accumulate in batch count. Act only if `max_defect_pct` is breached. |
+| `functional` | ≥ 0.80 | Accumulate. Flag to supervisor if 3+ same type in 10 minutes. |
+| `functional` | < 0.80 | Log and flag for human spot-check. Do not auto-act. |
+| `food_safety` | ≥ 0.85 | Immediate `escalate` — stop-line recommendation sent. |
+| `food_safety` | < 0.85 | Immediate `escalate` with note that confidence is low — human must verify. |
+
+---
+
+*Last updated: May 2026 · FGF Sentinel Hackathon Team — Bahar (Data)*
