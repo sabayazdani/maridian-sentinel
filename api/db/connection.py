@@ -1,9 +1,19 @@
-"""Database connection helpers for FGF Sentinel."""
+"""Database connection helpers for FGF Sentinel.
+
+Usage:
+    db = get_db()
+    row = db.execute("SELECT * FROM batches WHERE batch_id=?", (bid,)).fetchone()
+    close_db(db)
+
+Call init_db() once at app startup to ensure tables exist.
+"""
 
 from __future__ import annotations
 
 import os
 import sqlite3
+from typing import Generator
+from contextlib import contextmanager
 
 # Resolve path relative to repo root regardless of working directory
 _HERE = os.path.dirname(__file__)
