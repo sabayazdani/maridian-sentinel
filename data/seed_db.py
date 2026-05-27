@@ -68,3 +68,15 @@ CREATE TABLE IF NOT EXISTS decision_log (
     created_at         TEXT NOT NULL
 );
 """)
+
+# ── SEED: PRODUCTS ───────────────────────────────────────────────────────────
+
+products = [
+    ("SKU-001", "Classic English Muffin",     "muffin",    "round",       57.0, 3.0,  "6-pack"),
+    ("SKU-002", "Whole Wheat English Muffin",  "muffin",    "round",       59.0, 3.0,  "6-pack"),
+    ("SKU-003", "Garlic Naan Large",           "naan",      "oval",        90.0, 5.0,  "bulk-tray"),
+    ("SKU-004", "Mini Sesame Bagel",           "bagel",     "round",       45.0, 2.5,  "12-pack"),
+    ("SKU-005", "Sourdough Flatbread",         "flatbread", "rectangular", 80.0, 4.0,  "24-pack"),
+    ("SKU-006", "Brioche Slider Bun",          "bun",       "round",       40.0, 2.0,  "12-pack"),
+]
+cur.executemany("INSERT OR IGNORE INTO products VALUES (?,?,?,?,?,?,?)", products)
