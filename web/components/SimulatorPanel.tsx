@@ -33,18 +33,6 @@ const DEFECT_LABELS: Record<DefectClass, string> = {
   underbaked: "Underbaked",
 };
 
-// Defect-class glyphs. Marked aria-hidden everywhere they appear so NVDA
-// reads the human label instead of "cupcake emoji".
-const DEFECT_ICONS: Record<DefectClass, string> = {
-  crack: "🧁",
-  burn_mark: "🫓",
-  shape_variance: "🍪",
-  size_out_of_spec: "🍩",
-  contamination: "🍞",
-  missing_topping: "🥯",
-  underbaked: "🥖",
-};
-
 interface SeverityMeta {
   label: string;
   chipClass: string;
@@ -64,6 +52,53 @@ const SEVERITY_META: Record<DefectSeverity, SeverityMeta> = {
     chipClass: "bg-red-50 text-red-700 border-red-300",
   },
 };
+
+// Queue swatch when image_url is a text-heavy placeholder (placehold.co).
+// Colours come from API severity_hint; monogram from API defect_class.
+const SEVERITY_SWATCH: Record<DefectSeverity, string> = {
+  cosmetic: "bg-blue-100 border-blue-300 text-blue-800",
+  functional: "bg-amber-100 border-amber-300 text-amber-900",
+  food_safety: "bg-red-100 border-red-300 text-red-800",
+};
+
+function isPlaceholderImage(url: string): boolean {
+  try {
+    return new URL(url).hostname.includes("placehold.co");
+  } catch {
+    return true;
+  }
+}
+
+/** Two-letter hint from defect_class (e.g. burn_mark → BM). */
+function defectMonogram(defectClass: string): string {
+  const parts = defectClass.split("_").filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return defectClass.slice(0, 2).toUpperCase();
+}
+
+function DefectThumbnail({ defect }: { defect: DefectEvent }) {
+  if (!isPlaceholderImage(defect.image_url)) {
+    return (
+      <img
+        src={defect.image_url}
+        alt=""
+        className="w-10 h-10 rounded-sm object-cover shrink-0 border border-line bg-bg-subtle"
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      title={DEFECT_LABELS[defect.defect_class]}
+      className={`w-10 h-10 rounded-sm shrink-0 border flex items-center justify-center text-[11px] font-mono font-semibold tracking-wide ${SEVERITY_SWATCH[defect.severity_hint]}`}
+    >
+      {defectMonogram(defect.defect_class)}
+    </div>
+  );
+}
 
 // Soft cap so React state doesn't grow forever during a long demo session.
 // 50 is plenty — judges click 3–5 times, and operators in real use refresh.
@@ -215,18 +250,14 @@ export function SimulatorPanel() {
             >
               {queue.map((entry) => {
                 const sev = SEVERITY_META[entry.defect.severity_hint];
+                const label = DEFECT_LABELS[entry.defect.defect_class];
                 return (
                   <li
                     key={entry.defect.event_id}
                     className="flex items-center justify-between gap-3 border border-line rounded-sm px-3 py-2"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="text-base shrink-0 leading-none"
-                      >
-                        {DEFECT_ICONS[entry.defect.defect_class]}
-                      </span>
+                      <DefectThumbnail defect={entry.defect} />
                       <span
                         className={`inline-flex items-center px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider border rounded-sm shrink-0 ${sev.chipClass}`}
                       >
