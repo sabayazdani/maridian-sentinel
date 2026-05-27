@@ -35,3 +35,15 @@ One row per SKU. Read-only during a shift.
 | `weight_target_g` | REAL | Intended unit weight in grams |
 | `weight_tolerance_g` | REAL | Acceptable ± deviation in grams |
 | `pack_format` | TEXT | `6-pack` · `12-pack` · `24-pack` · `bulk-tray` · `single` |
+
+---
+
+## `customers`
+
+One row per customer account. Quality contract detail lives in `customer_specs`.
+
+| Column | Type | Description |
+|---|---|---|
+| `customer_id` | TEXT PK | `CUST-001` … `CUST-006` |
+| `name` | TEXT | `Loblaws` · `Tim Hortons` · `Metro` · `Sobeys` · `Bulk Barn` · `Second Harvest` |
+| `type` | TEXT | `retail` · `foodservice` · `wholesale` |
