@@ -13,6 +13,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from db.connection import init_db
+from sim.router import router as sim_router
 
 _log = logging.getLogger("sentinel")
 
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="FGF Sentinel API", version="0.1.0", lifespan=lifespan)
+app.include_router(sim_router)
 
 
 def _cors_origins() -> list[str]:
