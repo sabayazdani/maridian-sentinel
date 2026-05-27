@@ -50,3 +50,15 @@ CREATE TABLE IF NOT EXISTS batches (
     started_at          TEXT NOT NULL,             -- ISO 8601
     expected_completion TEXT NOT NULL              -- ISO 8601
 );
+
+-- ── qc_results ───────────────────────────────────────────────────────────────
+-- Append-only. One row per defect event from the CV camera. Never updated.
+CREATE TABLE IF NOT EXISTS qc_results (
+    result_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id         TEXT NOT NULL REFERENCES batches(batch_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),  -- denormalised for fast per-SKU queries
+    timestamp        TEXT NOT NULL,               -- ISO 8601
+    defect_type      TEXT NOT NULL,               -- crack | burn_mark | shape_variance | size_out_of_spec | contamination | missing_topping | underbaked
+    severity         TEXT NOT NULL,               -- cosmetic | functional | food_safety
+    confidence_score REAL NOT NULL                -- 0.0–1.0 CV model confidence
+);
