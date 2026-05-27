@@ -155,7 +155,7 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 |---|--------|------|------|------|---|------|------------|
 | 1 | ✅ | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. Pushed to main in `dd3898a`. |
 | 2 | ✅ | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. Pushed to main in `dd3898a`. |
-| 3 | ⏳ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
+| 3 | 🟡 | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
 | 4 | ✅ | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator. Merged via PR #2. |
 | 5 | ✅ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look. Merged in `613b1c3` (PR #1). |
 | 6 | 🟡 | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set. _Project linked locally (`fgf-sentinel-web`); Bahar verifying something — flip to ✅ once verified + deployed._ |
