@@ -15,20 +15,23 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 9 | 11 | 3 | 0 | 0 | **23 / 47** |
+| ✅ | Merged to main (⚠️ some not yet live — Railway stale) | 9 | 13 | 3 | 0 | 0 | **25 / 47** |
 | 🟡 | In progress | 0 | 1 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
 | ⏳ | Not started | 0 | 0 | 11 | 5 | 1 | **16** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
+**🚨 DEPLOY BLOCKER (Wed PM):** Railway API is serving a STALE Mon build — only `/health` + `/agent/echo` are live. None of the 12 tools, the `/sim/next-defect` endpoint, or any Tue/Wed merges are deployed. Root cause: Railway was not reconnected to `mahyar-jbr` repo after Tue repo move (only Vercel was). **Demo runs on deployed URLs (hard rule #5) — until Railway redeploys from current main, the backend demo does not work.** FIX: Railway → Settings → reconnect to `mahyar-jbr/TMLS_hacketon-` (root `api`) → manual redeploy. Owner: Mahyar.
+
 Deployed:
-- Frontend: https://fgf-sentinel-web.vercel.app
-- API: https://fgf-sentinel-api-production.up.railway.app
+- Frontend: https://fgf-sentinel-web.vercel.app (current — Vercel auto-deploy works)
+- API: https://fgf-sentinel-api-production.up.railway.app (⚠️ STALE — Mon build, needs redeploy)
 
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
 ✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
+✅ merged Wed (⚠️ on main but NOT live — Railway stale): all 12 tools (PR #9 Saba), E2-T3 sim endpoint + E2-T4 data layer (PR #11 Bahar). Code is correct + on main; will be live once Railway redeploys.
 🟡 in flight:
 - E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
 
@@ -174,8 +177,8 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 10 | ⏳ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
-| 11 | ⏳ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
+| 10 | ✅ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` returns typed Pydantic models; only `connection.py` imports `sqlite3`. PR #11. _Note: Saba's 7 tools still use raw `get_db_conn` — not routed through `queries.py` yet. Don't refactor pre-rehearsal._ |
+| 11 | ✅ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns contract-valid `DefectEvent`, cycles all 7 classes, uses `placehold.co` URLs. PR #11. **⚠️ live only after Railway redeploys (currently stale).** |
 | 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4, realigned in PR #8) | P0 | E2-T4 | Returns `{severity, type, confidence, severity_overridden}`; deterministic; covers all 7 defect classes from the realigned contract (`crack`, `burn_mark`, `shape_variance`, `size_out_of_spec`, `contamination`, `missing_topping`, `underbaked`). `severity_overridden` flag lets agent trust canonical table over CV hints. **TESTING_detailed.md still references old class names — update needed.** |
 | 13 | ✅ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}`. PR #9, `run_context.py`, executes against seeded DB. |
 | 14 | ✅ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback. PR #9, `customer_spec.py`. |
@@ -204,7 +207,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 28 | ✅ | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA. PR #9, `batch_fulfillment.py`. |
 | 29 | ✅ | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, estimated_time_min, raw_material_ok, cost_estimate_usd, recommended}` (field names per locked `RecoveryProposal` contract). PR #9, `recovery_action.py` — verified field-for-field against contract. |
 | 30 | ⏳ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Mahyar + Elham (**pair**) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
-| 31 | ⏳ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace. **⚠️ KNOWN ISSUE: line-ID format mismatch — Saba's tools expect one format, Matin's simulator emits another (`LINE-1` vs `L1`). Needs a mapping layer in the orchestrator or events won't resolve to runs.** |
+| 31 | ⏳ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace. ✅ line-ID mismatch RESOLVED in PR #11 (sim + tools both use `LINE-1`). **All backend deps now exist — fully unblocked. This is the keystone for the demo loop.** |
 | 32 | ⏳ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach |
 | 33 | ⏳ | **E4-T8** | Recovery Planner agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` with DRAFT badge |
 | 34 | ⏳ | **E4-T9** | SSE streaming wrapper | Mahyar + Elham (**pair**) | P0 | E4-T6 | `/api/agent/process-defect/stream` emits `tool_call_start`/`_result`, `agent_thinking`, `decision_made`, `batch_updated`, `recovery_proposed`, `draft_ready`, `done` over SSE |

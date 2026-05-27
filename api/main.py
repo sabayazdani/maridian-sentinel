@@ -18,6 +18,7 @@ import json
 from agents.orchestrator import stream_orchestrator
 from agents.runtime import StreamEvent
 from db.connection import init_db
+from sim.router import router as sim_router
 from tools.notify import get_notifications, mark_read
 
 _log = logging.getLogger("sentinel")
@@ -25,15 +26,17 @@ _log = logging.getLogger("sentinel")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # init_db() is resilient (logs, never raises). Keep startup non-fatal so a
+    # DB issue can't take the whole API down mid-demo — /health stays up.
     try:
         init_db()
-    except Exception as exc:
-        _log.error("DB init failed: %s", exc)
-        raise
+    except Exception as exc:  # defense-in-depth; init_db already swallows
+        _log.error("DB init failed (continuing): %s", exc)
     yield
 
 
 app = FastAPI(title="FGF Sentinel API", version="0.1.0", lifespan=lifespan)
+app.include_router(sim_router)
 
 
 def _cors_origins() -> list[str]:

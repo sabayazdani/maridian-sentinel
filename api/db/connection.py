@@ -10,18 +10,47 @@ Call init_db() once at app startup to ensure tables exist.
 
 from __future__ import annotations
 
+import logging
 import os
 import sqlite3
 from typing import Generator
 from contextlib import contextmanager
 
-# Resolve path relative to repo root regardless of working directory
+_log = logging.getLogger("sentinel.db")
+
 _HERE = os.path.dirname(__file__)
-DB_PATH = os.path.normpath(os.path.join(_HERE, "..", "..", "data", "sentinel.db"))
+
+# DB path resolution, in priority order:
+#   1. SENTINEL_DB_PATH env var (explicit override; documented in .env.example)
+#   2. api/data/sentinel.db — seeded DB shipped inside the API deploy. Railway
+#      deploys with Root Directory = /api, so the repo-root /data dir is NOT in
+#      the container. The seeded DB is committed here too so production can read it.
+#   3. repo-root data/sentinel.db — local dev convenience (full repo present).
+_API_DB = os.path.normpath(os.path.join(_HERE, "..", "data", "sentinel.db"))
+_REPO_DB = os.path.normpath(os.path.join(_HERE, "..", "..", "data", "sentinel.db"))
+
+
+def _resolve_db_path() -> str:
+    env = os.getenv("SENTINEL_DB_PATH")
+    if env:
+        return env
+    if os.path.exists(_API_DB):
+        return _API_DB
+    if os.path.exists(_REPO_DB):
+        return _REPO_DB
+    # Neither exists yet: prefer the API-local path so init_db() seeds schema
+    # into a location that works under Railway's /api root.
+    return _API_DB
+
+
+DB_PATH = _resolve_db_path()
 
 
 def get_db() -> sqlite3.Connection:
     """Open a connection with row_factory set so columns are accessible by name."""
+    parent = os.path.dirname(DB_PATH)
+    if parent and not os.path.isdir(parent):
+        os.makedirs(parent, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -33,12 +62,21 @@ _SCHEMA_PATH = os.path.join(_HERE, "schema.sql")
 
 
 def init_db() -> None:
-    """Create all tables if they don't exist. Safe to call on every startup."""
-    conn = get_db()
-    with open(_SCHEMA_PATH) as f:
-        conn.executescript(f.read())
-    conn.commit()
-    conn.close()
+    """Ensure tables exist. Idempotent — safe to call on every startup.
+
+    Resilient by design: a DB hiccup here must not hard-crash the API mid-demo.
+    Logs and returns rather than raising; routes that need the DB will surface
+    their own errors, but /health and /agent/echo stay up regardless.
+    """
+    try:
+        conn = get_db()
+        with open(_SCHEMA_PATH) as f:
+            conn.executescript(f.read())
+        conn.commit()
+        conn.close()
+        _log.info("DB ready at %s", DB_PATH)
+    except Exception as exc:  # noqa: BLE001 — startup must not crash on DB issues
+        _log.error("init_db failed (continuing in degraded mode): %s", exc)
 
 
 def close_db(conn: sqlite3.Connection) -> None:
@@ -57,55 +95,3 @@ def get_db_conn() -> Generator[sqlite3.Connection, None, None]:
     finally:
         conn.close()
 
-
-# ---------------------------------------------------------------------------
-# Convenience queries — used by the tool layer and E2-T4 data access layer
-# ---------------------------------------------------------------------------
-
-def fetch_batch(batch_id: str) -> sqlite3.Row | None:
-    """Return a single batch row joined with product and customer names."""
-    with get_db_conn() as conn:
-        return conn.execute(
-            """
-            SELECT b.*, p.name AS product_name, c.name AS customer_name
-            FROM batches b
-            JOIN products  p ON b.sku_id      = p.sku_id
-            JOIN customers c ON b.customer_id = c.customer_id
-            WHERE b.batch_id = ?
-            """,
-            (batch_id,),
-        ).fetchone()
-
-
-def fetch_customer_spec(customer_id: str, sku_id: str) -> sqlite3.Row | None:
-    """Return the spec row for a given customer + SKU pair."""
-    with get_db_conn() as conn:
-        return conn.execute(
-            """
-            SELECT cs.*, c.name AS customer_name, p.name AS product_name
-            FROM customer_specs cs
-            JOIN customers c ON cs.customer_id = c.customer_id
-            JOIN products  p ON cs.sku_id      = p.sku_id
-            WHERE cs.customer_id = ? AND cs.sku_id = ?
-            """,
-            (customer_id, sku_id),
-        ).fetchone()
-
-
-def fetch_active_batches() -> list[sqlite3.Row]:
-    """Return all in-progress batches ordered by defect rate descending."""
-    with get_db_conn() as conn:
-        return conn.execute(
-            """
-            SELECT b.*, p.name AS product_name, c.name AS customer_name,
-                   ROUND(100.0 * b.defect_qty / NULLIF(b.produced_qty, 0), 2) AS defect_pct,
-                   ROUND(cs.max_defect_pct * 100, 2) AS sla_threshold_pct
-            FROM batches b
-            JOIN products      p  ON b.sku_id      = p.sku_id
-            JOIN customers     c  ON b.customer_id = c.customer_id
-            JOIN customer_specs cs ON cs.customer_id = b.customer_id
-                                  AND cs.sku_id      = b.sku_id
-            WHERE b.status = 'in_progress'
-            ORDER BY defect_pct DESC
-            """,
-        ).fetchall()
