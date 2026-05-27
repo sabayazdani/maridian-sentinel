@@ -126,3 +126,16 @@ Append-only. Every agent recommendation with full reasoning. Human overrides are
 | `functional` | < 0.80 | Log and flag for human spot-check. |
 | `food_safety` | ≥ 0.85 | Immediate `escalate` — stop-line recommendation. |
 | `food_safety` | < 0.85 | Immediate `escalate` with low-confidence note — human must verify. |
+
+---
+
+## Relationships
+
+| Relationship | Cardinality |
+|---|---|
+| `products` → `customer_specs` | 1:N (one SKU, many customer contracts) |
+| `customers` → `customer_specs` | 1:N (one customer, many SKU contracts) |
+| `products` → `batches` | 1:N |
+| `customers` → `batches` | 1:N |
+| `batches` → `qc_results` | 1:N (one batch, many defect events) |
+| `batches` → `decision_log` | 1:N (one batch, many agent decisions) |
