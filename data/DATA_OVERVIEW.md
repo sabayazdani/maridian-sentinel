@@ -21,3 +21,24 @@ Sentinel's agents can't make decisions without data to look up. When a defect hi
 | `batches` | **Live ledger** | One row per active production run. Tracks `produced_qty` and `defect_qty` in real time. When `defect_qty / produced_qty >= max_defect_pct`, the recovery flow fires. |
 | `qc_results` | Audit | Append-only. One row per defect event from the CV camera. Records `defect_type`, `severity` (cosmetic / functional / food_safety), and confidence score. |
 | `decision_log` | Audit | Append-only. Every agent recommendation — action chosen, full reasoning, and whether a human accepted or overrode it. Never edited, only appended. |
+
+---
+
+## Data flow
+
+```
+CV system flags defect
+        │
+        ▼
+qc_results  ◄── one row inserted per defect detected
+        │
+        ▼
+batches  ◄── defect_qty increments; ratio = defect_qty / produced_qty
+        │
+        ├── ratio < customer_specs.max_defect_pct  →  continue production
+        │
+        └── ratio ≥ customer_specs.max_defect_pct  →  agent triggers recovery
+                                                              │
+                                                              ▼
+                                                       decision_log
+```
