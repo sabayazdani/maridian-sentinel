@@ -139,3 +139,28 @@ Append-only. Every agent recommendation with full reasoning. Human overrides are
 | `customers` → `batches` | 1:N |
 | `batches` → `qc_results` | 1:N (one batch, many defect events) |
 | `batches` → `decision_log` | 1:N (one batch, many agent decisions) |
+
+---
+
+## Common query patterns
+
+```python
+# 1 — Check if a batch has breached its SLA
+db.execute("""
+    SELECT CASE WHEN (1.0 * b.defect_qty / b.produced_qty) >= cs.max_defect_pct
+                THEN 1 ELSE 0 END AS sla_breached
+    FROM batches b
+    JOIN customer_specs cs ON cs.customer_id = b.customer_id AND cs.sku_id = b.sku_id
+    WHERE b.batch_id = ?
+""", (batch_id,)).fetchone()
+
+# 2 — Recent defect pattern (last 10 min)
+db.execute("""
+    SELECT defect_type, COUNT(*) AS n
+    FROM qc_results
+    WHERE batch_id = ? AND timestamp >= datetime('now', '-10 minutes')
+    GROUP BY defect_type ORDER BY n DESC
+""", (batch_id,)).fetchall()
+```
+
+See `/data/queries.sql` for the full set of 11 named queries.
