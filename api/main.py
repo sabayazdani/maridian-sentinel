@@ -21,11 +21,12 @@ _log = logging.getLogger("sentinel")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # init_db() is resilient (logs, never raises). Keep startup non-fatal so a
+    # DB issue can't take the whole API down mid-demo — /health stays up.
     try:
         init_db()
-    except Exception as exc:
-        _log.error("DB init failed: %s", exc)
-        raise
+    except Exception as exc:  # defense-in-depth; init_db already swallows
+        _log.error("DB init failed (continuing): %s", exc)
     yield
 
 
