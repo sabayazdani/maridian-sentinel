@@ -12,6 +12,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+import itertools
+import json
+
+from agents.orchestrator import stream_orchestrator
+from agents.runtime import StreamEvent
 from db.connection import init_db
 from tools.notify import get_notifications, mark_read
 
@@ -67,6 +72,53 @@ async def agent_echo(req: EchoRequest) -> StreamingResponse:
         yield f"data: echo:{req.message}\n\n"
         await asyncio.sleep(0.2)
         yield "data: done\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+# ── CV defect simulator (E2-T3) ──────────────────────────────────────────────
+
+_DEFECT_SCENARIOS = [
+    {"event_id": "evt-001", "image_url": "https://placehold.co/400x300?text=crack", "defect_class": "cracked_muffin", "severity_hint": "functional", "line": "LINE-1", "run_id": "BATCH-001", "timestamp": "2026-05-27T07:30:00"},
+    {"event_id": "evt-002", "image_url": "https://placehold.co/400x300?text=burn", "defect_class": "burned_naan", "severity_hint": "functional", "line": "LINE-2", "run_id": "BATCH-002", "timestamp": "2026-05-27T08:15:00"},
+    {"event_id": "evt-003", "image_url": "https://placehold.co/400x300?text=contamination", "defect_class": "contaminated_bread", "severity_hint": "food_safety", "line": "LINE-3", "run_id": "BATCH-003", "timestamp": "2026-05-27T09:00:00"},
+]
+_scenario_cycle = itertools.cycle(_DEFECT_SCENARIOS)
+
+
+@app.get("/sim/next-defect")
+async def sim_next_defect() -> dict:
+    """Return the next mock defect event, rotating through 3 scenarios."""
+    return next(_scenario_cycle)
+
+
+# ── Agent pipeline SSE endpoint (E4-T6 + E4-T9) ──────────────────────────────
+
+class ProcessDefectRequest(BaseModel):
+    event_id: str
+    image_url: str
+    defect_class: str
+    severity_hint: str
+    line: str
+    run_id: str
+    timestamp: str
+
+
+def _sse(evt: StreamEvent) -> str:
+    return f"event: {evt.type}\ndata: {json.dumps(evt.data)}\n\n"
+
+
+@app.post("/agent/process-defect/stream")
+async def process_defect_stream(req: ProcessDefectRequest) -> StreamingResponse:
+    """Run the full agent pipeline and stream SSE events to the UI."""
+    event = req.model_dump()
+
+    async def gen():
+        try:
+            async for evt in stream_orchestrator(event):
+                yield _sse(evt)
+        except Exception as exc:
+            yield _sse(StreamEvent("error", {"message": str(exc)}))
 
     return StreamingResponse(gen(), media_type="text/event-stream")
 
