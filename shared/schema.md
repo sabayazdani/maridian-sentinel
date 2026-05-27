@@ -99,3 +99,18 @@ Append-only. One row per defect event. Sentinel reads this; the CV system writes
 | `defect_type` | TEXT | `crack` · `burn_mark` · `shape_variance` · `size_out_of_spec` · `contamination` · `missing_topping` · `underbaked` |
 | `severity` | TEXT | `cosmetic` · `functional` · `food_safety` |
 | `confidence_score` | REAL | 0.0–1.0. Controls auto-act vs escalate logic. |
+
+---
+
+## `decision_log`
+
+Append-only. Every agent recommendation with full reasoning. Human overrides are new rows, never edits.
+
+| Column | Type | Description |
+|---|---|---|
+| `decision_id` | INTEGER PK | Auto-increment |
+| `batch_id` | TEXT FK | → `batches.batch_id` |
+| `recommended_action` | TEXT | `continue` · `warn` · `repack` · `route_b_grade` · `extend_run` · `escalate` · `scrap` |
+| `reasoning` | TEXT | Plain-language explanation for QA review |
+| `status` | TEXT | `pending` · `accepted` · `overridden` · `expired` |
+| `created_at` | TEXT | ISO 8601 |
