@@ -106,6 +106,12 @@ SET    status = :new_status   -- 'accepted' | 'overridden' | 'expired'
 WHERE  decision_id = :decision_id;
 
 
+-- 7b. Update batch status
+UPDATE batches
+SET    status = :new_status   -- 'at_risk' | 'in_recovery' | 'completed' | 'failed'
+WHERE  batch_id = :batch_id;
+
+
 -- 8. Log a new defect event and update the batch counter in one transaction
 -- (run both statements together)
 INSERT INTO qc_results (batch_id, sku_id, timestamp, defect_type, severity, confidence_score)
