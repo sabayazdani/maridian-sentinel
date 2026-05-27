@@ -34,3 +34,19 @@ CREATE TABLE IF NOT EXISTS customer_specs (
     b_grade_approved INTEGER NOT NULL DEFAULT 0,  -- 1 = B-grade routing allowed
     UNIQUE(customer_id, sku_id)
 );
+
+-- ── batches ──────────────────────────────────────────────────────────────────
+-- Live ledger. One row per active production run. Updates every CV event.
+-- Core metric: defect_qty / produced_qty vs customer_specs.max_defect_pct
+CREATE TABLE IF NOT EXISTS batches (
+    batch_id            TEXT PRIMARY KEY,          -- e.g. BATCH-001
+    sku_id              TEXT NOT NULL REFERENCES products(sku_id),
+    customer_id         TEXT NOT NULL REFERENCES customers(customer_id),
+    line_id             TEXT NOT NULL,             -- LINE-1 | LINE-2 | LINE-3
+    target_qty          INTEGER NOT NULL,
+    produced_qty        INTEGER NOT NULL DEFAULT 0,
+    defect_qty          INTEGER NOT NULL DEFAULT 0,
+    status              TEXT NOT NULL DEFAULT 'in_progress',  -- in_progress | at_risk | in_recovery | completed | failed
+    started_at          TEXT NOT NULL,             -- ISO 8601
+    expected_completion TEXT NOT NULL              -- ISO 8601
+);
