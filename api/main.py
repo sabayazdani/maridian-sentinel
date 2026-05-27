@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,18 +14,20 @@ from pydantic import BaseModel
 
 from db.connection import init_db
 
-app = FastAPI(title="FGF Sentinel API", version="0.1.0")
+_log = logging.getLogger("sentinel")
 
 
-@app.on_event("startup")
-def startup_event() -> None:
-    """Create DB tables if sentinel.db doesn't exist yet."""
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     try:
         init_db()
     except Exception as exc:
-        import logging
-        logging.getLogger("sentinel").error("DB init failed: %s", exc)
+        _log.error("DB init failed: %s", exc)
         raise
+    yield
+
+
+app = FastAPI(title="FGF Sentinel API", version="0.1.0", lifespan=lifespan)
 
 
 def _cors_origins() -> list[str]:
