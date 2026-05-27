@@ -121,3 +121,39 @@ cur.executemany(
     "INSERT OR IGNORE INTO customer_specs(customer_id,sku_id,max_defect_pct,repack_approved,b_grade_approved) VALUES (?,?,?,?,?)",
     specs,
 )
+
+# ── SEED: BATCHES + QC RESULTS + DECISIONS ────────────────────────────────────
+
+import random
+from datetime import datetime, timedelta
+
+random.seed(42)  # fixed seed = deterministic DB every run
+base_time = datetime(2026, 5, 27, 6, 0, 0)  # 6am shift start
+
+def fmt(dt):
+    return dt.isoformat(sep="T", timespec="seconds")
+
+severity_map = {
+    "crack":            "functional",
+    "burn_mark":        "functional",
+    "shape_variance":   "cosmetic",
+    "size_out_of_spec": "cosmetic",
+    "contamination":    "food_safety",
+    "missing_topping":  "cosmetic",
+    "underbaked":       "functional",
+}
+
+# --- Scenario 1: NORMAL shift on Line 1 (Loblaws English Muffins) ---
+# Defect rate 3.4% — under the 4.0% SLA. Agent monitoring, no action needed.
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-001','SKU-001','CUST-001','LINE-1',
+    2400,2100,72,'in_progress',?,?)""",
+    (fmt(base_time), fmt(base_time + timedelta(hours=4))))
+
+for i in range(72):
+    t = base_time + timedelta(minutes=random.randint(1, 130))
+    dt = random.choices(["shape_variance", "size_out_of_spec", "crack"], weights=[50, 35, 15])[0]
+    cur.execute(
+        "INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-001", "SKU-001", fmt(t), dt, severity_map[dt], round(random.uniform(0.78, 0.97), 2)),
+    )
