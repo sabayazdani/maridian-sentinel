@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 6 | 0 | 0 | 0 | 0 | **6 / 47** |
+| ✅ | Done (AC + merged + deployed) | 6 | 2 | 0 | 0 | 0 | **8 / 47** |
 | 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 18 | 14 | 5 | 1 | **40** |
+| ⏳ | Not started | 2 | 16 | 14 | 5 | 1 | **38** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -26,7 +26,7 @@ Deployed:
 - Frontend: https://fgf-sentinel-web.vercel.app
 - API: https://fgf-sentinel-api-production.up.railway.app
 
-✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
+✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world, E3-T1 triage_defect tool (PR #4, shipped by Elham), E4-T2 Triage agent (PR #4).
 🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround).
 ⏳ remaining Mon: E2-T1 SQLite schema (Bahar), E2-T2 seed data (Bahar). Slip to Tue AM.
 
@@ -170,7 +170,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 |---|--------|------|------|------|---|------|------------|
 | 10 | ⏳ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
 | 11 | ⏳ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
-| 12 | ⏳ | **E3-T1** | `triage_defect(event)` | Saba (Backend) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes |
+| 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes. Severity map: `burned_naan`/`cracked_muffin`=functional, `misshapen_cookie`/`undersized_donut`=cosmetic. **Verify against demo script in E6-T1.** |
 | 13 | ⏳ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
 | 14 | ⏳ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
 | 15 | ⏳ | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
@@ -179,7 +179,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 18 | ⏳ | **E3-T8** | `query_recent_defects(line, type, window)` | Saba (Backend) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min |
 | 19 | ⏳ | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Saba (Backend) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics |
 | 20 | ⏳ | **E3-T4** | `query_repack_paths(sku, customer)` | Saba (Backend) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none |
-| 21 | ⏳ | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md` |
+| 21 | ✅ | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md`. Merged in PR #4 (bundled w/ E3-T1). |
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
