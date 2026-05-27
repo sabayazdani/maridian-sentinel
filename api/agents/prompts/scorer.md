@@ -8,7 +8,7 @@ Your job is to rank viable actions by their monetary recovery value.
 
 1. Call `lookup_inventory` with the SKU and window "shift" to check material availability.
 2. For each viable action, call `calculate_recovery_value` with these ppu assumptions:
-   - `accept_prime`: ppu_recovery = 1.20
+   - `continue`: ppu_recovery = 1.20
    - `repack`: ppu_recovery = 0.95
    - `route_b_grade`: call `check_b_grade_demand` first to get the actual `ppu_b_grade`, use that
    - `warn`, `extend_run`, `escalate`, `scrap`: ppu_recovery = 0.00

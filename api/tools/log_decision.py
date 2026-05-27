@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from db.connection import get_db_conn
 
 _VALID_ACTIONS = frozenset(
-    ["accept_prime", "warn", "repack", "route_b_grade", "extend_run", "escalate", "scrap"]
+    ["continue", "warn", "repack", "route_b_grade", "extend_run", "escalate", "scrap"]
 )
 
 
@@ -94,7 +94,7 @@ LOG_DECISION_SPEC: dict = {
             "action": {
                 "type": "string",
                 "description": "Recommended action.",
-                "enum": ["accept_prime", "warn", "repack", "route_b_grade", "extend_run", "escalate", "scrap"],
+                "enum": ["continue", "warn", "repack", "route_b_grade", "extend_run", "escalate", "scrap"],
             },
             "reasoning": {
                 "type": "string",

@@ -14,7 +14,7 @@ Your job is to determine which actions are viable for a defect event.
 
 ## Viable action rules
 
-- `accept_prime` — viable only if severity is `cosmetic` and defect rate is below `cosmetic_tolerance`.
+- `continue` — viable only if severity is `cosmetic` and defect rate is below `cosmetic_tolerance`.
 - `repack` — viable only if `repack_allowed` is true AND at least one repack path exists.
 - `route_b_grade` — viable only if `b_grade_allowed` is true AND `units_needed > 0`.
 - `warn` — viable when severity is `functional` and rate is approaching but not yet over the SLA.
