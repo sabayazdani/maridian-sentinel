@@ -55,3 +55,16 @@ The database isn't filled with random data. It tells a scripted story across fou
 | `BATCH-002` | LINE-2 / Tim Hortons | ⚠️ Pattern | Burn marks climbing to 9% toward the 10% SLA. Agent has flagged the supervisor. Shows the early-warning detection path. |
 | `BATCH-003` | LINE-3 / Loblaws | 🚨 Critical | 2 food_safety contamination events + overall defect rate over Loblaws' 3% SLA. Agent triggered immediate escalation. Shows the critical path. |
 | `BATCH-004` | LINE-1 / Metro | ✓ Completed | Finished at 5.2% over Metro's 5% SLA. Agent recommended repack; human accepted. Shows the full audit trail. |
+
+---
+
+## What the agent actually queries
+
+Every tool the agent calls maps to one SQL query. The four most important ones:
+
+| Agent tool | What it queries |
+|---|---|
+| `lookup_customer_spec()` | Reads `customer_specs` for this customer × SKU pair. Returns `max_defect_pct`, `repack_approved`, `b_grade_approved`. |
+| `track_batch_fulfillment()` | Computes live `defect_qty / produced_qty` and compares to `max_defect_pct`. Returns `sla_breached = 1` if the recovery flow should fire. |
+| `query_recent_defects()` | Counts defect events by type in the last N minutes. Three identical defect types in 10 minutes = line problem signal. |
+| `log_decision()` | Inserts a new row into `decision_log` with the recommended action, full reasoning text, and `created_at` timestamp. |
