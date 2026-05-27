@@ -225,3 +225,15 @@ cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,st
     'BATCH-004','repack',
     'BATCH-004 completed with 5.2% defect rate, exceeding CUST-003 Metro SLA threshold of 5.0% by a small margin. Defects are cosmetic only (shape variance). Metro spec allows repack. Recommend segregating 62 non-conforming units for repack before shipment.',
     'accepted',?)""", (fmt(base_time - timedelta(hours=1)),))
+
+db.commit()
+db.close()
+print("✅ sentinel.db created successfully")
+
+# ── SANITY CHECK ─────────────────────────────────────────────────────────────
+db2 = sqlite3.connect(DB_PATH)
+db2.row_factory = sqlite3.Row
+for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log"]:
+    count = db2.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    print(f"  {table:<20} {count:>3} rows")
+db2.close()
