@@ -15,3 +15,27 @@ The database has two jobs:
 - **Capture every output** the agent produces — defect events, decisions, overrides — so the dashboard and audit trail stay live.
 
 The database engine is **SQLite** — a single file at `/data/sentinel.db`, checked into the repository. No server, no credentials, no migrations. The seed script rebuilds the file from scratch in under two seconds.
+
+---
+
+## 2. Schema design
+
+Six tables across four roles:
+
+```
+products ──────────────────┐
+                           ├──── customer_specs ◄──── customers
+                           │
+                           └──── batches ──────────── qc_results
+                                     │
+                                     └──────────────── decision_log
+```
+
+| Table | Role | Mutates during shift? |
+|---|---|---|
+| `products` | Reference | No |
+| `customers` | Reference | No |
+| `customer_specs` | Contract — primary agent reference | No |
+| `batches` | Live ledger — updates every CV event | Yes |
+| `qc_results` | Append-only audit | Append only |
+| `decision_log` | Append-only audit | Append only |
