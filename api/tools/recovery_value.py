@@ -29,7 +29,7 @@ def calculate_recovery_value(
         sku: SKU ID (informational only).
 
     Returns:
-        {ppu_recovery, total_recovery, vs_discard_delta}
+        {ppu_recovery, recovery_value_usd, vs_discard_delta_usd}
     """
     total_recovery = round(units * ppu_recovery, 2)
     discard_cost = round(units * _DISPOSAL_COST_PER_UNIT, 2)
@@ -37,8 +37,8 @@ def calculate_recovery_value(
 
     return {
         "ppu_recovery": ppu_recovery,
-        "total_recovery": total_recovery,
-        "vs_discard_delta": vs_discard_delta,
+        "recovery_value_usd": total_recovery,
+        "vs_discard_delta_usd": vs_discard_delta,
         "units": units,
         "action": action,
     }
@@ -48,8 +48,8 @@ CALCULATE_RECOVERY_VALUE_SPEC: dict = {
     "name": "calculate_recovery_value",
     "description": (
         "Pure function. Calculate the monetary recovery value for defective units "
-        "versus discarding them. Returns ppu_recovery, total_recovery, and "
-        "vs_discard_delta (recovery gain over full discard including disposal cost)."
+        "versus discarding them. Returns ppu_recovery, recovery_value_usd, and "
+        "vs_discard_delta_usd (recovery gain over full discard including disposal cost)."
     ),
     "input_schema": {
         "type": "object",

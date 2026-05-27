@@ -166,16 +166,16 @@ def get_defect_rate(batch_id: str) -> DefectRateRow | None:
 def get_recent_defects(
     batch_id: str,
     window_minutes: int = 10,
-    defect_type: str | None = None,
+    defect_class: str | None = None,
 ) -> list[QcResultRow]:
     """Return defect events within the last window_minutes, newest first.
 
-    Optionally filter to a single defect_type.
+    Optionally filter to a single defect_class.
     Used by E3-T8 query_recent_defects tool.
     """
     window = f"-{window_minutes} minutes"
     with get_db_conn() as conn:
-        if defect_type:
+        if defect_class:
             rows = conn.execute(
                 """
                 SELECT * FROM qc_results
@@ -184,7 +184,7 @@ def get_recent_defects(
                   AND timestamp  >= datetime('now', ?)
                 ORDER BY timestamp DESC
                 """,
-                (batch_id, defect_type, window),
+                (batch_id, defect_class, window),
             ).fetchall()
         else:
             rows = conn.execute(

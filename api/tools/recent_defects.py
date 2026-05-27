@@ -14,14 +14,14 @@ from db.connection import get_db_conn
 
 def query_recent_defects(
     line: str,
-    defect_type: str | None = None,
+    defect_class: str | None = None,
     window: int = 10,
 ) -> dict:
     """Return defect events on a line in the last `window` minutes.
 
     Args:
         line: Production line ID, e.g. 'LINE-1'.
-        defect_type: Filter to a specific defect class (None = all types).
+        defect_class: Filter to a specific defect class (None = all types).
         window: Look-back window in minutes (default 10).
 
     Returns:
@@ -46,7 +46,7 @@ def query_recent_defects(
 
         latest_ts = ref["latest_ts"]
 
-        if defect_type:
+        if defect_class:
             rows = conn.execute(
                 """
                 SELECT q.result_id, q.batch_id, q.sku_id, q.timestamp,
@@ -59,7 +59,7 @@ def query_recent_defects(
                   AND q.timestamp >= datetime(?, ?)
                 ORDER BY q.timestamp DESC
                 """,
-                (line, defect_type, latest_ts, window_str),
+                (line, defect_class, latest_ts, window_str),
             ).fetchall()
         else:
             rows = conn.execute(
@@ -100,7 +100,7 @@ QUERY_RECENT_DEFECTS_SPEC: dict = {
                 "type": "string",
                 "description": "Production line ID, e.g. 'LINE-1', 'LINE-2', 'LINE-3'.",
             },
-            "defect_type": {
+            "defect_class": {
                 "type": "string",
                 "description": "Filter to a specific defect class. Omit to return all types.",
                 "enum": [
