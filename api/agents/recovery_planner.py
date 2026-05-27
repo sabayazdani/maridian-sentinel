@@ -29,7 +29,7 @@ def _messages(batch_ledger: dict[str, Any]) -> list[dict[str, Any]]:
                 f"  target_units: {batch_ledger.get('target_units')}\n"
                 f"  produced_prime: {batch_ledger.get('produced_prime')}\n"
                 f"  discarded: {batch_ledger.get('discarded')}\n"
-                f"  fulfillment_pct: {batch_ledger.get('fulfillment_pct'):.1%}\n"
+                f"  fulfillment_pct: {batch_ledger.get('fulfillment_pct'):.1f}%\n"
                 f"  sla_threshold: {batch_ledger.get('sla_threshold'):.1%}\n"
                 f"  shortfall: {shortfall} units"
             ),

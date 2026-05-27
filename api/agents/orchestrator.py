@@ -37,7 +37,8 @@ async def _collect(
     events: list[StreamEvent] = []
     last_thinking = ""
     async for evt in gen:
-        events.append(evt)
+        if evt.type != "done":
+            events.append(evt)
         if evt.type == "agent_thinking":
             last_thinking = evt.data.get("text", "")
     return events, last_thinking
