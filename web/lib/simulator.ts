@@ -25,34 +25,46 @@ interface DefectTemplate {
 
 const DEFECT_ROTATION: DefectTemplate[] = [
   {
-    defect_class: "cracked_muffin",
-    severity_hint: "cosmetic",
-    line: "L1",
-    image_url: "/mock/defects/cracked-muffin.jpg",
-  },
-  {
-    defect_class: "burned_naan",
+    defect_class: "crack",
     severity_hint: "functional",
-    line: "L3",
-    image_url: "/mock/defects/burned-naan.jpg",
+    line: "LINE-1",
+    image_url: "https://placehold.co/640x400/8b3a1a/ffffff?text=crack",
   },
   {
-    defect_class: "misshapen_cookie",
-    severity_hint: "cosmetic",
-    line: "L2",
-    image_url: "/mock/defects/misshapen-cookie.jpg",
-  },
-  {
-    defect_class: "undersized_donut",
+    defect_class: "burn_mark",
     severity_hint: "functional",
-    line: "L1",
-    image_url: "/mock/defects/undersized-donut.jpg",
+    line: "LINE-3",
+    image_url: "https://placehold.co/640x400/633806/ffffff?text=burn+mark",
   },
   {
-    defect_class: "contaminated_bread",
+    defect_class: "shape_variance",
+    severity_hint: "cosmetic",
+    line: "LINE-2",
+    image_url: "https://placehold.co/640x400/27500a/ffffff?text=shape+variance",
+  },
+  {
+    defect_class: "size_out_of_spec",
+    severity_hint: "cosmetic",
+    line: "LINE-1",
+    image_url: "https://placehold.co/640x400/0c447c/ffffff?text=size+out+of+spec",
+  },
+  {
+    defect_class: "contamination",
     severity_hint: "food_safety",
-    line: "L2",
-    image_url: "/mock/defects/contaminated-bread.jpg",
+    line: "LINE-2",
+    image_url: "https://placehold.co/640x400/a32d2d/ffffff?text=contamination",
+  },
+  {
+    defect_class: "missing_topping",
+    severity_hint: "cosmetic",
+    line: "LINE-3",
+    image_url: "https://placehold.co/640x400/5f5e5a/ffffff?text=missing+topping",
+  },
+  {
+    defect_class: "underbaked",
+    severity_hint: "functional",
+    line: "LINE-1",
+    image_url: "https://placehold.co/640x400/633806/ffffff?text=underbaked",
   },
 ];
 
