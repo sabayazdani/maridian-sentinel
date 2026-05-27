@@ -28,3 +28,9 @@ def init_db() -> None:
         conn.executescript(f.read())
     conn.commit()
     conn.close()
+
+
+def close_db(conn: sqlite3.Connection) -> None:
+    """Commit and close a connection."""
+    conn.commit()
+    conn.close()
