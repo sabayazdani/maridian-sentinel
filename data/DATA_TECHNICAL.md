@@ -212,4 +212,17 @@ with get_db_conn() as db:
 
 ---
 
+### Indexes
+
+Four indexes are created by `schema.sql` to speed up the most common queries:
+
+| Index | Covers |
+|---|---|
+| `idx_qc_batch_ts` | `qc_results(batch_id, timestamp)` — pattern detection window queries |
+| `idx_qc_severity` | `qc_results(severity, timestamp)` — food safety sweep |
+| `idx_batch_status` | `batches(status)` — dashboard feed filter |
+| `idx_decision_batch` | `decision_log(batch_id, created_at)` — audit timeline |
+
+---
+
 *FGF Sentinel Hackathon · Sprint May 25–29, 2026 · Data role — Bahar*
