@@ -22,3 +22,15 @@ CREATE TABLE IF NOT EXISTS customers (
     name          TEXT NOT NULL,
     type          TEXT NOT NULL                   -- retail | foodservice | wholesale
 );
+
+-- ── customer_specs ───────────────────────────────────────────────────────────
+-- Contract table. One row per customer × SKU. Most important table for agent decisions.
+CREATE TABLE IF NOT EXISTS customer_specs (
+    spec_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id      TEXT NOT NULL REFERENCES customers(customer_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),
+    max_defect_pct   REAL NOT NULL,               -- e.g. 0.05 = 5% SLA threshold
+    repack_approved  INTEGER NOT NULL DEFAULT 0,  -- 1 = repack into alt format allowed
+    b_grade_approved INTEGER NOT NULL DEFAULT 0,  -- 1 = B-grade routing allowed
+    UNIQUE(customer_id, sku_id)
+);
