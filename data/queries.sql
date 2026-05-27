@@ -159,3 +159,31 @@ FROM qc_results q
 JOIN batches b ON q.batch_id = b.batch_id
 WHERE q.severity = 'food_safety'
 ORDER BY q.timestamp DESC;
+
+
+-- ── ANALYTICS ────────────────────────────────────────────────────────────────
+
+-- 12. Override rate — how often humans override agent decisions
+SELECT
+    recommended_action,
+    COUNT(*)                                        AS total_decisions,
+    SUM(CASE WHEN status = 'overridden' THEN 1 ELSE 0 END) AS overrides,
+    ROUND(100.0 * SUM(CASE WHEN status = 'overridden' THEN 1 ELSE 0 END) / COUNT(*), 1) AS override_pct
+FROM decision_log
+GROUP BY recommended_action
+ORDER BY total_decisions DESC;
+
+
+-- 13. Defect frequency by type + SKU (last 7 days)
+SELECT
+    q.sku_id,
+    p.name    AS product,
+    q.defect_type,
+    q.severity,
+    COUNT(*)  AS total,
+    ROUND(AVG(q.confidence_score), 2) AS avg_confidence
+FROM qc_results q
+JOIN products p ON q.sku_id = p.sku_id
+WHERE q.timestamp >= datetime('now', '-7 days')
+GROUP BY q.sku_id, q.defect_type, q.severity
+ORDER BY total DESC;
