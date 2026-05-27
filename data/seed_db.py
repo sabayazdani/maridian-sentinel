@@ -177,3 +177,31 @@ cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,st
     'BATCH-002','warn',
     'Burn mark defect rate on LINE-2 has climbed to 8.9% over the last 45 min, approaching CUST-002 SLA threshold of 10.0%. Pattern suggests oven temperature drift. Recommend supervisor inspection of oven zone 2.',
     'pending',?)""", (fmt(base_time + timedelta(hours=2, minutes=15)),))
+
+# --- Scenario 3: BATCH IN JEOPARDY on Line 3 (Loblaws Mini Bagels) ---
+# 2 food_safety contamination events + overall defect rate over Loblaws 3% SLA.
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-003','SKU-004','CUST-001','LINE-3',
+    3000,1400,56,'in_progress',?,?)""",
+    (fmt(base_time + timedelta(hours=2)), fmt(base_time + timedelta(hours=6))))
+
+for i in range(56):
+    t = base_time + timedelta(hours=2, minutes=random.randint(1, 80))
+    dt = random.choices(["size_out_of_spec", "shape_variance", "crack", "burn_mark"], weights=[40, 30, 20, 10])[0]
+    cur.execute(
+        "INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-003", "SKU-004", fmt(t), dt, severity_map[dt], round(random.uniform(0.80, 0.98), 2)),
+    )
+
+# 2 food_safety hits — triggers immediate escalation
+for i in range(2):
+    t = base_time + timedelta(hours=2, minutes=random.randint(40, 80))
+    cur.execute(
+        "INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-003", "SKU-004", fmt(t), "contamination", "food_safety", round(random.uniform(0.88, 0.97), 2)),
+    )
+
+cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,status,created_at) VALUES (
+    'BATCH-003','escalate',
+    'CRITICAL: 2 food_safety contamination events detected on BATCH-003 (LINE-3, SKU-004 for CUST-001 Loblaws) within the last 40 min. Overall defect rate is 4.0%, exceeding Loblaws 3.0% SLA limit. Contamination requires immediate line stop and supervisor review.',
+    'accepted',?)""", (fmt(base_time + timedelta(hours=3, minutes=5)),))
