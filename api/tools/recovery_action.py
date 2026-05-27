@@ -1,7 +1,7 @@
 """E3-T10 — propose_recovery_action tool.
 
 Given a breached batch and unit shortfall, propose 1–3 recovery options.
-Options are ordered: extend_run (if raw materials allow) → substitute → partial_ship.
+Options are ordered: extend (if raw materials allow) → substitute → partial_ship.
 partial_ship is always included as the last-resort option.
 
 Depends on inventory.py (E3-T6) for raw material check.
@@ -26,7 +26,7 @@ def propose_recovery_action(batch: dict, shortfall: int) -> list:
         shortfall: Units short of target (target_units - produced_prime).
 
     Returns:
-        List of 1–3 {type, units, time_min, raw_material_check, cost_estimate_usd, recommended}.
+        List of 1–3 {type, units, estimated_time_min, raw_material_ok, cost_estimate_usd, recommended}.
         Ordered best → last-resort. Always non-empty.
     """
     sku = batch.get("sku", "")
@@ -46,10 +46,10 @@ def propose_recovery_action(batch: dict, shortfall: int) -> list:
 
     if raw_ok and shortfall > 0:
         options.append({
-            "type": "extend_run",
+            "type": "extend",
             "units": shortfall,
-            "time_min": max(30, shortfall // 10),  # ~10 units/min production estimate
-            "raw_material_check": True,
+            "estimated_time_min": max(30, shortfall // 10),  # ~10 units/min production estimate
+            "raw_material_ok": True,
             "cost_estimate_usd": round(shortfall * _EXTEND_COST_PER_UNIT, 2),
             "recommended": True,
             "rationale": (
@@ -62,10 +62,10 @@ def propose_recovery_action(batch: dict, shortfall: int) -> list:
         extendable = min(raw_units, shortfall) if raw_units > 0 else 0
         if extendable > 0:
             options.append({
-                "type": "extend_run",
+                "type": "extend",
                 "units": extendable,
-                "time_min": max(20, extendable // 10),
-                "raw_material_check": False,
+                "estimated_time_min": max(20, extendable // 10),
+                "raw_material_ok": False,
                 "cost_estimate_usd": round(extendable * _EXTEND_COST_PER_UNIT, 2),
                 "recommended": False,
                 "rationale": (
@@ -83,8 +83,8 @@ def propose_recovery_action(batch: dict, shortfall: int) -> list:
             options.append({
                 "type": "substitute",
                 "units": sub_units,
-                "time_min": 15,  # picking + relabelling
-                "raw_material_check": True,
+                "estimated_time_min": 15,  # picking + relabelling
+                "raw_material_ok": True,
                 "cost_estimate_usd": round(sub_units * _SUBSTITUTE_COST_PER_UNIT, 2),
                 "recommended": len(options) == 0,  # recommended only if extend not possible
                 "rationale": f"Use {sub_units} finished units of {sub_sku} as substitute.",
@@ -97,8 +97,8 @@ def propose_recovery_action(batch: dict, shortfall: int) -> list:
     options.append({
         "type": "partial_ship",
         "units": produced_prime,
-        "time_min": 10,
-        "raw_material_check": True,
+        "estimated_time_min": 10,
+        "raw_material_ok": True,
         "cost_estimate_usd": round(produced_prime * _PARTIAL_SHIP_COST_PER_UNIT, 2),
         "recommended": len(options) == 0,  # last resort
         "rationale": (
@@ -125,7 +125,7 @@ PROPOSE_RECOVERY_ACTION_SPEC: dict = {
     "name": "propose_recovery_action",
     "description": (
         "Propose 1–3 recovery options for a batch that is short of its target. "
-        "Options are: extend_run (if raw materials allow), substitute (nearest SKU), "
+        "Options are: extend (if raw materials allow), substitute (nearest SKU), "
         "and partial_ship (always available as last resort). "
         "Returns ranked options with cost estimates and rationale."
     ),
