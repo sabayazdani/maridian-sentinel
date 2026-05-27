@@ -200,7 +200,7 @@ ORDER BY total DESC;
 -- ── E2-T3 SIMULATION SUPPORT ─────────────────────────────────────────────────
 
 -- 14. Pick a random in-progress batch for the CV defect simulator
---     → E2-T3 /api/sim/defect-event calls this to get a valid context
+--     → E2-T3 POST /api/sim/next-defect calls this to get a valid context
 SELECT
     b.batch_id,
     b.sku_id,
