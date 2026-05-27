@@ -53,7 +53,7 @@ def triage_defect(
     """Return canonical triage result for a defect event.
 
     Args:
-        defect_class: One of the 7 known defect classes.
+        defect_class: One of the 5 known defect classes.
         severity_hint: CV model's severity suggestion (advisory only).
         line: Production line identifier.
         run_id: Active run identifier.
