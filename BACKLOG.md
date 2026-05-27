@@ -28,7 +28,9 @@ Deployed:
 
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
-🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround); E5-T2 defect simulator panel (Matin, mocking E2-T3 until Bahar's endpoint lands).
+🟡 in flight:
+- E1-T2 Vercel (2/3 AC; auto-deploy on push not wired. **Resolves after repo move to mahyar-jbr — Vercel reconnect pending.**).
+- E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
@@ -187,7 +189,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
-| 25 | 🟡 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5 as part of this task.** |
+| 25 | 🟡 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5.** PR #7 shipped the panel (4/5 AC met) with `SimulatorPanel.tsx`, mock fallback transparent-banner, real `/sim/next-defect` POST. **Outstanding before ✅:** (1) delete `/preview` + `_mocks.ts`; (2) add real placeholder JPGs at `public/mock/defects/` or fix image_url paths — current `/mock/defects/*.jpg` 404 when anything renders them. |
 | 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5. **Hard-rule "overrides captured with reason" satisfied at UI layer.** `/web/app/preview/` + `_mocks.ts` from this PR must be deleted as part of E5-T2. |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
