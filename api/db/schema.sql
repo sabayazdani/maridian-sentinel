@@ -14,3 +14,11 @@ CREATE TABLE IF NOT EXISTS products (
     weight_tolerance_g  REAL NOT NULL,
     pack_format         TEXT NOT NULL              -- 6-pack | 12-pack | 24-pack | bulk-tray | single
 );
+
+-- ── customers ────────────────────────────────────────────────────────────────
+-- Reference data. One row per customer account.
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id   TEXT PRIMARY KEY,               -- e.g. CUST-001
+    name          TEXT NOT NULL,
+    type          TEXT NOT NULL                   -- retail | foodservice | wholesale
+);
