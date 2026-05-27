@@ -124,3 +124,18 @@ Append-only. Every agent recommendation. Human overrides are new rows, never edi
 | `reasoning` | TEXT | | Plain-language explanation for QA review |
 | `status` | TEXT | | `pending` · `accepted` · `overridden` · `expired` |
 | `created_at` | TEXT | | ISO 8601 |
+
+---
+
+## 3. Seed data strategy
+
+The seed data is not random filler. It is a scripted story with four chapters, each demonstrating a specific agent behaviour.
+
+| Batch | Line / Customer / SKU | Defect rate | SLA | State | Demo moment |
+|---|---|---|---|---|---|
+| `BATCH-001` | LINE-1 · Loblaws · English Muffin | 3.4% | 4.0% | ✅ Normal | Baseline healthy state. Agent monitors, no action. |
+| `BATCH-002` | LINE-2 · Tim Hortons · Naan | 9.0% | 10.0% | ⚠️ Pattern | Burn marks climbing. Agent flagged supervisor before breach. |
+| `BATCH-003` | LINE-3 · Loblaws · Mini Bagel | 4.0% | 3.0% | 🚨 Over SLA + food_safety | 2 contamination events. Agent escalated immediately. |
+| `BATCH-004` | LINE-1 · Metro · Flatbread | 5.2% | 7.0% | ✓ Completed | Repack accepted. Full audit trail visible on dashboard. |
+
+`random.seed(42)` is set before any random calls — the same run always produces the same rows, the same defect rates, and the same demo story.
