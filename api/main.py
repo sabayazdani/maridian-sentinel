@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from db.connection import init_db
 from sim.router import router as sim_router
+from tools.notify import get_notifications, mark_read
 
 _log = logging.getLogger("sentinel")
 
@@ -70,3 +71,21 @@ async def agent_echo(req: EchoRequest) -> StreamingResponse:
         yield "data: done\n\n"
 
     return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+# ── E3-T13 notifications endpoints ───────────────────────────────────────────
+
+@app.get("/notifications")
+async def list_notifications(
+    role: str | None = None,
+    unread_only: bool = False,
+) -> list[dict]:
+    """Return queued notifications, optionally filtered by role."""
+    return get_notifications(role=role, unread_only=unread_only)
+
+
+@app.patch("/notifications/{notification_id}/read")
+async def read_notification(notification_id: int) -> dict:
+    """Mark a notification as read."""
+    found = mark_read(notification_id)
+    return {"notification_id": notification_id, "marked_read": found}

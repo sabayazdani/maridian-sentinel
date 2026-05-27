@@ -2,15 +2,15 @@ import type { AgentDecision } from "@shared/contracts";
 
 /**
  * Local-only fixtures so the DecisionCard can be reviewed across every
- * action variant before the real /agent/decide endpoint exists (E2-T3 / E3-T4).
- * Delete this file when the live SSE stream is wired in E5-T2.
+ * DecisionAction variant before the live decide endpoint is wired.
+ * Delete this file when /preview is removed (E5-T2 follow-up).
  */
 export const MOCK_DECISIONS: AgentDecision[] = [
   {
     event_id: "evt_3492",
-    action: "accept_prime",
+    action: "continue",
     reasoning:
-      "Muffin passes every Loblaws prime check: dome height 28mm, no surface cracks, color score 7.2. No recovery action needed — ship as prime against batch BCH-2026-0526-03.",
+      "Muffin passes every Loblaws prime check: dome height 28mm, no surface cracks, color score 7.2. No recovery action needed — continue the run and ship as prime against batch BCH-2026-0526-03.",
     recovery_value_usd: 1.25,
     vs_discard_delta_usd: 1.25,
     confidence: 0.94,
@@ -33,7 +33,7 @@ export const MOCK_DECISIONS: AgentDecision[] = [
     event_id: "evt_3491",
     action: "route_b_grade",
     reasoning:
-      "Cracked muffin fails Loblaws cosmetic spec (top fracture > 4mm). B-grade outlet has a 200-unit slot today at $0.84/unit. Recovery beats discard by $1.34/unit.",
+      "Cracked muffin fails Loblaws cosmetic spec (top fracture > 4mm). B-grade outlet has a 200-unit slot today at $0.84/unit. Recovery beats scrap by $1.34/unit.",
     recovery_value_usd: 0.84,
     vs_discard_delta_usd: 1.34,
     confidence: 0.87,
@@ -78,6 +78,29 @@ export const MOCK_DECISIONS: AgentDecision[] = [
     ],
   },
   {
+    event_id: "evt_3502",
+    action: "extend_run",
+    reasoning:
+      "Tim Hortons batch is 180 units short with 45 minutes left on the shift. Raw material on hand supports a 220-unit extension at $0.41 recovery per unit without breaching the 10% defect SLA.",
+    recovery_value_usd: 90.2,
+    vs_discard_delta_usd: 90.2,
+    confidence: 0.82,
+    escalated: false,
+    agent_chain: ["triage", "options", "scorer", "decision"],
+    tool_calls: [
+      {
+        tool: "lookup_inventory",
+        args: { sku: "NAAN-WHOLE-8PK", window: "current_shift" },
+        latency_ms: 55,
+      },
+      {
+        tool: "calculate_recovery_value",
+        args: { option: "extend_run", units: 220 },
+        latency_ms: 19,
+      },
+    ],
+  },
+  {
     event_id: "evt_3486",
     action: "escalate",
     reasoning:
@@ -98,7 +121,7 @@ export const MOCK_DECISIONS: AgentDecision[] = [
   },
   {
     event_id: "evt_3478",
-    action: "discard",
+    action: "scrap",
     reasoning:
       "Contaminated bread — food-safety class is non-recoverable per policy. No B-grade route exists. Marking the loss and raising a root-cause flag on Line 2 for QA follow-up.",
     recovery_value_usd: 0,
@@ -109,21 +132,21 @@ export const MOCK_DECISIONS: AgentDecision[] = [
     tool_calls: [
       {
         tool: "spec_check",
-        args: { class: "contaminated_bread" },
+        args: { class: "contamination" },
         latency_ms: 28,
       },
       {
         tool: "policy_check",
-        args: { policy: "food_safety_discard" },
+        args: { policy: "food_safety_scrap" },
         latency_ms: 8,
       },
     ],
   },
   {
     event_id: "evt_3501",
-    action: "trigger_line_action",
+    action: "warn",
     reasoning:
-      "Third consecutive burned naan on Line 3 inside a 90-second window. Pattern is consistent with oven temperature drift — recommending an immediate line pause and recalibration before more units are lost.",
+      "Third consecutive burn_mark on Line 3 inside a 90-second window. Pattern is consistent with oven temperature drift — warn the line lead before more units are lost; recommend recalibration.",
     recovery_value_usd: 0,
     vs_discard_delta_usd: 0,
     confidence: 0.91,
@@ -137,8 +160,8 @@ export const MOCK_DECISIONS: AgentDecision[] = [
       },
       { tool: "line_state", args: { line: "L3" }, latency_ms: 19 },
       {
-        tool: "trigger_pause",
-        args: { line: "L3", reason: "burn_streak" },
+        tool: "query_recent_defects",
+        args: { line: "L3", type: "burn_mark" },
         latency_ms: 7,
       },
     ],

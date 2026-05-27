@@ -11,14 +11,14 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 ## Status at a glance
 
-**Today: Tue May 26 — Day 2 of 5.**
+**Today: Wed May 27 — Day 3 of 5.** ⚠️ Rehearsal day. No new features after noon (rule §7.1).
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 9 | 3 | 0 | 0 | 0 | **12 / 47** |
+| ✅ | Done (AC + merged + deployed) | 9 | 11 | 3 | 0 | 0 | **23 / 47** |
 | 🟡 | In progress | 0 | 1 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 0 | 14 | 14 | 5 | 1 | **34** |
+| ⏳ | Not started | 0 | 0 | 11 | 5 | 1 | **16** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -177,14 +177,14 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 10 | ✅ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
 | 11 | ✅ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
 | 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4, realigned in PR #8) | P0 | E2-T4 | Returns `{severity, type, confidence, severity_overridden}`; deterministic; covers all 7 defect classes from the realigned contract (`crack`, `burn_mark`, `shape_variance`, `size_out_of_spec`, `contamination`, `missing_topping`, `underbaked`). `severity_overridden` flag lets agent trust canonical table over CV hints. **TESTING_detailed.md still references old class names — update needed.** |
-| 13 | ⏳ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
-| 14 | ⏳ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
-| 15 | ⏳ | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
-| 16 | ⏳ | **E3-T6** | `lookup_inventory(sku, window)` | Saba (Backend) | P0 | E2-T4 | Returns `{finished_units, raw_materials_available_for_run_extension, next_scheduled_run}` |
-| 17 | ⏳ | **E3-T7** | `calculate_recovery_value(option)` | Saba (Backend) | P0 | — | Pure function; `{ppu_recovery, total_recovery, vs_discard_delta}`; assumptions in docstring |
-| 18 | ⏳ | **E3-T8** | `query_recent_defects(line, type, window)` | Saba (Backend) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min |
-| 19 | ⏳ | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Saba (Backend) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics |
-| 20 | ⏳ | **E3-T4** | `query_repack_paths(sku, customer)` | Saba (Backend) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none |
+| 13 | ✅ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}`. PR #9, `run_context.py`, executes against seeded DB. |
+| 14 | ✅ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback. PR #9, `customer_spec.py`. |
+| 15 | ✅ | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand. PR #9, `b_grade_demand.py`. |
+| 16 | ✅ | **E3-T6** | `lookup_inventory(sku, window)` | Saba (Backend) | P0 | E2-T4 | Returns `{finished_units, raw_materials_available_for_run_extension, next_scheduled_run}`. PR #9, `inventory.py`. |
+| 17 | ✅ | **E3-T7** | `calculate_recovery_value(option)` | Saba (Backend) | P0 | — | Pure function; `{ppu_recovery, total_recovery, vs_discard_delta}`; assumptions in docstring. PR #9, `recovery_value.py`. |
+| 18 | ✅ | **E3-T8** | `query_recent_defects(line, type, window)` | Saba (Backend) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min. PR #9, `recent_defects.py`. |
+| 19 | ✅ | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Saba (Backend) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics. PR #9, `log_decision.py`. |
+| 20 | ✅ | **E3-T4** | `query_repack_paths(sku, customer)` | Saba (Backend) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none. PR #9, `repack_paths.py`. |
 | 21 | ✅ | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md`. Merged in PR #4 (bundled w/ E3-T1). |
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
@@ -201,17 +201,17 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 28 | ⏳ | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA |
-| 29 | ⏳ | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, time_min, raw_material_check, cost, recommended}` |
+| 28 | ✅ | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA. PR #9, `batch_fulfillment.py`. |
+| 29 | ✅ | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, estimated_time_min, raw_material_ok, cost_estimate_usd, recommended}` (field names per locked `RecoveryProposal` contract). PR #9, `recovery_action.py` — verified field-for-field against contract. |
 | 30 | ⏳ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Mahyar + Elham (**pair**) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
-| 31 | ⏳ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace |
+| 31 | ⏳ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | `/api/agent/process-defect` runs Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach); returns full chain trace. **⚠️ KNOWN ISSUE: line-ID format mismatch — Saba's tools expect one format, Matin's simulator emits another (`LINE-1` vs `L1`). Needs a mapping layer in the orchestrator or events won't resolve to runs.** |
 | 32 | ⏳ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach |
 | 33 | ⏳ | **E4-T8** | Recovery Planner agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` with DRAFT badge |
 | 34 | ⏳ | **E4-T9** | SSE streaming wrapper | Mahyar + Elham (**pair**) | P0 | E4-T6 | `/api/agent/process-defect/stream` emits `tool_call_start`/`_result`, `agent_thinking`, `decision_made`, `batch_updated`, `recovery_proposed`, `draft_ready`, `done` over SSE |
 | 35 | ⏳ | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
 | 36 | ⏳ | **E5-T5** | Batch ledger live view | Matin (FE) | P0 | E4-T7 | Per-batch row: customer, SKU, units/target, fulfillment %, SLA marker; bar green → amber → red |
 | 37 | ⏳ | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
-| 38 | ⏳ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role |
+| 38 | ✅ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role. PR #9, `notify.py`. |
 | 39 | ⏳ | **E5-T7** | Draft queue (account manager) | Matin (FE) | P1 | E5-T6 | Inbox list of drafts; opening shows full draft with "Mark as sent" (logs review, doesn't send) |
 | 40 | ⏳ | **E6-T1** | Demo script v0 | Pitch (TBD) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
 | 41 | ⏳ | **E6-T2** | Wed EOD rehearsal | Pitch (everyone) | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
