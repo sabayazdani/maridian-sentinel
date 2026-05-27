@@ -114,3 +114,15 @@ Append-only. Every agent recommendation with full reasoning. Human overrides are
 | `reasoning` | TEXT | Plain-language explanation for QA review |
 | `status` | TEXT | `pending` · `accepted` · `overridden` · `expired` |
 | `created_at` | TEXT | ISO 8601 |
+
+---
+
+## Severity × action reference
+
+| Severity | Confidence | Default agent behaviour |
+|---|---|---|
+| `cosmetic` | any | Accumulate. Act only if `max_defect_pct` is breached. |
+| `functional` | ≥ 0.80 | Accumulate. Flag supervisor if 3+ same type in 10 min. |
+| `functional` | < 0.80 | Log and flag for human spot-check. |
+| `food_safety` | ≥ 0.85 | Immediate `escalate` — stop-line recommendation. |
+| `food_safety` | < 0.85 | Immediate `escalate` with low-confidence note — human must verify. |
