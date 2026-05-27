@@ -68,3 +68,34 @@ Every tool the agent calls maps to one SQL query. The four most important ones:
 | `track_batch_fulfillment()` | Computes live `defect_qty / produced_qty` and compares to `max_defect_pct`. Returns `sla_breached = 1` if the recovery flow should fire. |
 | `query_recent_defects()` | Counts defect events by type in the last N minutes. Three identical defect types in 10 minutes = line problem signal. |
 | `log_decision()` | Inserts a new row into `decision_log` with the recommended action, full reasoning text, and `created_at` timestamp. |
+
+---
+
+## How to use it
+
+```bash
+# Reset the database to a clean seeded state
+python data/seed_db.py
+
+# Or via the package script
+pnpm seed
+```
+
+```python
+# Connect from Python (FastAPI)
+from db.connection import get_db
+
+db = get_db()
+row = db.execute(
+    "SELECT * FROM customer_specs WHERE customer_id=? AND sku_id=?",
+    (customer_id, sku_id)
+).fetchone()
+```
+
+The file lives at `/data/sentinel.db`. It is checked into git.
+
+For full column definitions, allowed values, and all 13 query patterns → [`DATA_TECHNICAL.md`](./DATA_TECHNICAL.md).
+
+---
+
+*FGF Sentinel Hackathon · Sprint May 25–29, 2026 · Data role — Bahar*
