@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 6 | 3 | 0 | 0 | 0 | **9 / 47** |
+| ✅ | Done (AC + merged + deployed) | 6 | 5 | 0 | 0 | 0 | **11 / 47** |
 | 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 15 | 14 | 5 | 1 | **37** |
+| ⏳ | Not started | 2 | 13 | 14 | 5 | 1 | **35** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
