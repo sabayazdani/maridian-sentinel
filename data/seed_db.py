@@ -157,3 +157,23 @@ for i in range(72):
         "INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
         ("BATCH-001", "SKU-001", fmt(t), dt, severity_map[dt], round(random.uniform(0.78, 0.97), 2)),
     )
+
+# --- Scenario 2: PATTERN EMERGING on Line 2 (Tim Hortons Naan) ---
+# Burn marks climbing to 9% toward the 10% SLA. Agent flags supervisor.
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-002','SKU-003','CUST-002','LINE-2',
+    1800,900,81,'in_progress',?,?)""",
+    (fmt(base_time + timedelta(hours=1)), fmt(base_time + timedelta(hours=5))))
+
+for i in range(81):
+    t = base_time + timedelta(hours=1, minutes=random.randint(1, 90))
+    dt = random.choices(["burn_mark", "shape_variance", "crack"], weights=[55, 30, 15])[0]
+    cur.execute(
+        "INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-002", "SKU-003", fmt(t), dt, severity_map[dt], round(random.uniform(0.72, 0.95), 2)),
+    )
+
+cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,status,created_at) VALUES (
+    'BATCH-002','warn',
+    'Burn mark defect rate on LINE-2 has climbed to 8.9% over the last 45 min, approaching CUST-002 SLA threshold of 10.0%. Pattern suggests oven temperature drift. Recommend supervisor inspection of oven zone 2.',
+    'pending',?)""", (fmt(base_time + timedelta(hours=2, minutes=15)),))
