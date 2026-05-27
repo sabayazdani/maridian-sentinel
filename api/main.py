@@ -10,7 +10,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from db.connection import init_db
+
 app = FastAPI(title="FGF Sentinel API", version="0.1.0")
+
+
+@app.on_event("startup")
+def startup_event() -> None:
+    """Create DB tables if sentinel.db doesn't exist yet."""
+    init_db()
 
 
 def _cors_origins() -> list[str]:
