@@ -86,3 +86,34 @@ One row per active production run. **The table the agent watches most closely.**
 | `status` | TEXT | YES | **Allowed:** `in_progress` · `at_risk` · `in_recovery` · `completed` · `failed` |
 | `started_at` | TEXT | YES | ISO 8601 datetime |
 | `expected_completion` | TEXT | YES | ISO 8601 datetime |
+
+---
+
+## 5. `qc_results`
+
+Append-only. One row per defect event detected by the CV system. **Sentinel does not do the detecting** — this table is the handoff point.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `result_id` | INTEGER | PK | Auto-increment |
+| `batch_id` | TEXT | FK | References `batches.batch_id` |
+| `sku_id` | TEXT | FK | Redundant with batch SKU — stored for faster per-SKU aggregates without joining through `batches` |
+| `timestamp` | TEXT | YES | ISO 8601. Used for pattern detection: three of the same defect type in 5 minutes = line signal. |
+| `defect_type` | TEXT | YES | **Allowed:** `crack` · `burn_mark` · `shape_variance` · `size_out_of_spec` · `contamination` · `missing_topping` · `underbaked` |
+| `severity` | TEXT | YES | **Allowed:** `cosmetic` (visually imperfect, saleable as B-grade) · `functional` (fails intended use) · `food_safety` (potential health risk — triggers immediate escalation) |
+| `confidence_score` | REAL | YES | CV model confidence, `0.0–1.0`. Controls auto-act vs escalate. `food_safety` at ≥ 0.85 = auto-escalate; < 0.85 = escalate with low-confidence note. |
+
+---
+
+## 6. `decision_log`
+
+Append-only. Every agent recommendation with full reasoning. Human overrides are **new rows**, never edits to existing rows.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `decision_id` | INTEGER | PK | Auto-increment |
+| `batch_id` | TEXT | FK | References `batches.batch_id` |
+| `recommended_action` | TEXT | YES | **Allowed:** `continue` · `warn` · `repack` · `route_b_grade` · `extend_run` · `escalate` · `scrap` |
+| `reasoning` | TEXT | YES | Plain-language explanation for QA review. Example: `"Batch BATCH-003 has reached 4.0% defect rate against Loblaws spec of 3.0%. Two food_safety contamination events detected — immediate escalation required."` |
+| `status` | TEXT | YES | **Allowed:** `pending` · `accepted` · `overridden` · `expired` |
+| `created_at` | TEXT | YES | ISO 8601. Used for agent response-time metrics. |
