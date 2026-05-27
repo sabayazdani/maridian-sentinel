@@ -186,7 +186,7 @@ for i in range(81):
     )
 
 cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,status,created_at) VALUES (
-    'BATCH-002','trigger_line_action',
+    'BATCH-002','extend_run',
     'Burn mark defect rate on LINE-2 has climbed to 8.9% over the last 45 min, approaching CUST-002 SLA threshold of 10.0%. Pattern suggests oven temperature drift. Triggering line action: supervisor inspection of oven zone 2.',
     'pending',?)""", (fmt(base_time + timedelta(hours=2, minutes=15)),))
 

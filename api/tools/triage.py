@@ -9,11 +9,13 @@ from __future__ import annotations
 from typing import Literal
 
 DefectClass = Literal[
-    "cracked_muffin",
-    "burned_naan",
-    "misshapen_cookie",
-    "undersized_donut",
-    "contaminated_bread",
+    "crack",
+    "burn_mark",
+    "shape_variance",
+    "size_out_of_spec",
+    "contamination",
+    "missing_topping",
+    "underbaked",
 ]
 
 DefectSeverity = Literal["cosmetic", "functional", "food_safety"]
@@ -21,20 +23,24 @@ DefectSeverity = Literal["cosmetic", "functional", "food_safety"]
 # Ground-truth severity per defect class.
 # severity_hint from the CV model is advisory; this table is authoritative.
 _SEVERITY: dict[str, DefectSeverity] = {
-    "contaminated_bread": "food_safety",
-    "burned_naan":        "functional",
-    "cracked_muffin":     "functional",
-    "misshapen_cookie":   "cosmetic",
-    "undersized_donut":   "cosmetic",
+    "contamination":   "food_safety",
+    "underbaked":      "functional",
+    "burn_mark":       "functional",
+    "crack":           "functional",
+    "shape_variance":  "cosmetic",
+    "size_out_of_spec": "cosmetic",
+    "missing_topping": "cosmetic",
 }
 
 # Confidence reflects how reliable CV detection is for each class.
 _CONFIDENCE: dict[str, float] = {
-    "contaminated_bread": 0.97,
-    "burned_naan":        0.93,
-    "cracked_muffin":     0.91,
-    "misshapen_cookie":   0.88,
-    "undersized_donut":   0.85,
+    "contamination":   0.97,
+    "burn_mark":       0.93,
+    "crack":           0.91,
+    "underbaked":      0.89,
+    "shape_variance":  0.88,
+    "missing_topping": 0.86,
+    "size_out_of_spec": 0.85,
 }
 
 
@@ -88,7 +94,7 @@ TRIAGE_DEFECT_SPEC: dict = {
         "properties": {
             "defect_class": {
                 "type": "string",
-                "description": "Defect class from the CV model.",
+                "description": "Defect type from the CV model.",
                 "enum": list(_SEVERITY.keys()),
             },
             "severity_hint": {

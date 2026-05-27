@@ -4,19 +4,22 @@
 export type DefectSeverity = "cosmetic" | "functional" | "food_safety";
 
 export type DefectClass =
-  | "cracked_muffin"
-  | "burned_naan"
-  | "misshapen_cookie"
-  | "undersized_donut"
-  | "contaminated_bread";
+  | "crack"
+  | "burn_mark"
+  | "shape_variance"
+  | "size_out_of_spec"
+  | "contamination"
+  | "missing_topping"
+  | "underbaked";
 
 export type DecisionAction =
-  | "discard"
-  | "route_b_grade"
+  | "continue"
+  | "warn"
   | "repack"
+  | "route_b_grade"
+  | "extend_run"
   | "escalate"
-  | "trigger_line_action"
-  | "accept_prime";
+  | "scrap";
 
 export interface DefectEvent {
   event_id: string;
