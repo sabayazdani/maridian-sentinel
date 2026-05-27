@@ -19,3 +19,19 @@ products ──────────────────┐
 | `batches` | Live ledger — tracks defect rate per run | Yes |
 | `qc_results` | Audit — one row per CV defect event | Append only |
 | `decision_log` | Audit — one row per agent decision | Append only |
+
+---
+
+## `products`
+
+One row per SKU. Read-only during a shift.
+
+| Column | Type | Description |
+|---|---|---|
+| `sku_id` | TEXT PK | `SKU-001` … `SKU-006` |
+| `name` | TEXT | Human-readable name, e.g. `"Classic English Muffin"` |
+| `category` | TEXT | `muffin` · `bagel` · `naan` · `flatbread` · `bun` |
+| `shape` | TEXT | `round` · `oval` · `rectangular` · `square` · `irregular` |
+| `weight_target_g` | REAL | Intended unit weight in grams |
+| `weight_tolerance_g` | REAL | Acceptable ± deviation in grams |
+| `pack_format` | TEXT | `6-pack` · `12-pack` · `24-pack` · `bulk-tray` · `single` |
