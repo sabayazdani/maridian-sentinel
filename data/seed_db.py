@@ -1,0 +1,70 @@
+import os
+import sqlite3
+
+DB_PATH = os.path.join(os.path.dirname(__file__), "sentinel.db")
+db = sqlite3.connect(DB_PATH)
+cur = db.cursor()
+
+# ── SCHEMA ──────────────────────────────────────────────────────────────────
+
+cur.executescript("""
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS products (
+    sku_id              TEXT PRIMARY KEY,
+    name                TEXT NOT NULL,
+    category            TEXT NOT NULL,
+    shape               TEXT NOT NULL,
+    weight_target_g     REAL NOT NULL,
+    weight_tolerance_g  REAL NOT NULL,
+    pack_format         TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id   TEXT PRIMARY KEY,
+    name          TEXT NOT NULL,
+    type          TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS customer_specs (
+    spec_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id      TEXT NOT NULL REFERENCES customers(customer_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),
+    max_defect_pct   REAL NOT NULL,
+    repack_approved  INTEGER NOT NULL DEFAULT 0,
+    b_grade_approved INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(customer_id, sku_id)
+);
+
+CREATE TABLE IF NOT EXISTS batches (
+    batch_id            TEXT PRIMARY KEY,
+    sku_id              TEXT NOT NULL REFERENCES products(sku_id),
+    customer_id         TEXT NOT NULL REFERENCES customers(customer_id),
+    line_id             TEXT NOT NULL,
+    target_qty          INTEGER NOT NULL,
+    produced_qty        INTEGER NOT NULL DEFAULT 0,
+    defect_qty          INTEGER NOT NULL DEFAULT 0,
+    status              TEXT NOT NULL DEFAULT 'in_progress',
+    started_at          TEXT NOT NULL,
+    expected_completion TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS qc_results (
+    result_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id         TEXT NOT NULL REFERENCES batches(batch_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),
+    timestamp        TEXT NOT NULL,
+    defect_type      TEXT NOT NULL,
+    severity         TEXT NOT NULL,
+    confidence_score REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS decision_log (
+    decision_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id           TEXT NOT NULL REFERENCES batches(batch_id),
+    recommended_action TEXT NOT NULL,
+    reasoning          TEXT NOT NULL,
+    status             TEXT NOT NULL DEFAULT 'pending',
+    created_at         TEXT NOT NULL
+);
+""")
