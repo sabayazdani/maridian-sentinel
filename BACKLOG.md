@@ -34,12 +34,10 @@ Deployed (both live + current):
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
 ✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
 ✅ merged Wed (⚠️ on main but NOT live — Railway stale): all 12 tools (PR #9 Saba), E2-T3 sim endpoint + E2-T4 data layer (PR #11 Bahar). Code is correct + on main; will be live once Railway redeploys.
-🟡 in flight:
-- E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
+✅ done E5-T2 (panel PR #7 on main; cleanup PR on `matin/E5-T2` pending merge): `SimulatorPanel` on `/demo`, live `POST /sim/next-defect` with mock fallback, `/preview` + `_mocks.ts` deleted, `placehold.co` image URLs in mock path.
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
-- `/web/app/preview/` route + `_mocks.ts` shipped in PR #5 are intentional — **delete as part of E5-T2** (live SSE simulator panel) so they don't leak to production.
 
 ---
 

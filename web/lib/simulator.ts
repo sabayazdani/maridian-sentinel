@@ -7,13 +7,9 @@ import type {
 /**
  * E5-T2 — Defect simulator client.
  *
- * Tries the live `/sim/next-defect` endpoint first. If it fails (404 while
- * Bahar's E2-T3 is in flight, network error, etc.), falls back to a local
- * mock generator that rotates through all defect classes.
- *
- * When E2-T3 lands and the endpoint returns 200, this transparently switches
- * to live data — no UI change needed. The mock generator can be deleted
- * once we're confident the live endpoint is stable.
+ * Tries the live `/sim/next-defect` endpoint first. On network error or
+ * non-OK response, falls back to a local mock generator. Keeps the demo
+ * usable if the API is temporarily unreachable.
  */
 
 interface DefectTemplate {
