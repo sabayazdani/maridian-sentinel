@@ -74,3 +74,10 @@ CREATE TABLE IF NOT EXISTS decision_log (
     status             TEXT NOT NULL DEFAULT 'pending',  -- pending | accepted | overridden | expired
     created_at         TEXT NOT NULL              -- ISO 8601
 );
+
+-- ── indexes ──────────────────────────────────────────────────────────────────
+-- Speed up the queries the agent and dashboard run most often.
+CREATE INDEX IF NOT EXISTS idx_qc_batch_ts    ON qc_results(batch_id, timestamp);
+CREATE INDEX IF NOT EXISTS idx_qc_severity    ON qc_results(severity, timestamp);
+CREATE INDEX IF NOT EXISTS idx_batch_status   ON batches(status);
+CREATE INDEX IF NOT EXISTS idx_decision_batch ON decision_log(batch_id, created_at);
