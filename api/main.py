@@ -79,14 +79,14 @@ async def agent_echo(req: EchoRequest) -> StreamingResponse:
 # ── CV defect simulator (E2-T3) ──────────────────────────────────────────────
 
 _DEFECT_SCENARIOS = [
-    {"event_id": "evt-001", "image_url": "https://placehold.co/400x300?text=crack", "defect_class": "cracked_muffin", "severity_hint": "functional", "line": "LINE-1", "run_id": "BATCH-001", "timestamp": "2026-05-27T07:30:00"},
-    {"event_id": "evt-002", "image_url": "https://placehold.co/400x300?text=burn", "defect_class": "burned_naan", "severity_hint": "functional", "line": "LINE-2", "run_id": "BATCH-002", "timestamp": "2026-05-27T08:15:00"},
-    {"event_id": "evt-003", "image_url": "https://placehold.co/400x300?text=contamination", "defect_class": "contaminated_bread", "severity_hint": "food_safety", "line": "LINE-3", "run_id": "BATCH-003", "timestamp": "2026-05-27T09:00:00"},
+    {"event_id": "evt-001", "image_url": "https://placehold.co/400x300?text=crack", "defect_class": "crack", "severity_hint": "functional", "line": "LINE-1", "run_id": "BATCH-001", "timestamp": "2026-05-27T07:30:00"},
+    {"event_id": "evt-002", "image_url": "https://placehold.co/400x300?text=burn+mark", "defect_class": "burn_mark", "severity_hint": "functional", "line": "LINE-2", "run_id": "BATCH-002", "timestamp": "2026-05-27T08:15:00"},
+    {"event_id": "evt-003", "image_url": "https://placehold.co/400x300?text=contamination", "defect_class": "contamination", "severity_hint": "food_safety", "line": "LINE-3", "run_id": "BATCH-003", "timestamp": "2026-05-27T09:00:00"},
 ]
 _scenario_cycle = itertools.cycle(_DEFECT_SCENARIOS)
 
 
-@app.get("/sim/next-defect")
+@app.post("/sim/next-defect")
 async def sim_next_defect() -> dict:
     """Return the next mock defect event, rotating through 3 scenarios."""
     return next(_scenario_cycle)
