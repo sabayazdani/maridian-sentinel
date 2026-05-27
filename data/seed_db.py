@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS decision_log (
 );
 """)
 
-# ── SEED: PRODUCTS ───────────────────────────────────────────────────────────
+# ── SEED: PRODUCTS (6 SKUs) ──────────────────────────────────────────────────
 
 products = [
     ("SKU-001", "Classic English Muffin",     "muffin",    "round",       57.0, 3.0,  "6-pack"),
@@ -89,7 +89,7 @@ products = [
 ]
 cur.executemany("INSERT OR IGNORE INTO products VALUES (?,?,?,?,?,?,?)", products)
 
-# ── SEED: CUSTOMERS ──────────────────────────────────────────────────────────
+# ── SEED: CUSTOMERS (6 accounts) ─────────────────────────────────────────────
 
 customers = [
     ("CUST-001", "Loblaws",        "retail"),
@@ -101,7 +101,7 @@ customers = [
 ]
 cur.executemany("INSERT OR IGNORE INTO customers VALUES (?,?,?)", customers)
 
-# ── SEED: CUSTOMER SPECS ──────────────────────────────────────────────────────
+# ── SEED: CUSTOMER SPECS (13 rows, one per customer×SKU) ─────────────────────
 # (customer_id, sku_id, max_defect_pct, repack_approved, b_grade_approved)
 
 specs = [
