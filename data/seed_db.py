@@ -80,3 +80,15 @@ products = [
     ("SKU-006", "Brioche Slider Bun",          "bun",       "round",       40.0, 2.0,  "12-pack"),
 ]
 cur.executemany("INSERT OR IGNORE INTO products VALUES (?,?,?,?,?,?,?)", products)
+
+# ── SEED: CUSTOMERS ──────────────────────────────────────────────────────────
+
+customers = [
+    ("CUST-001", "Loblaws",        "retail"),
+    ("CUST-002", "Tim Hortons",    "foodservice"),
+    ("CUST-003", "Metro",          "retail"),
+    ("CUST-004", "Sobeys",         "retail"),
+    ("CUST-005", "Bulk Barn",      "wholesale"),
+    ("CUST-006", "Second Harvest", "wholesale"),
+]
+cur.executemany("INSERT OR IGNORE INTO customers VALUES (?,?,?)", customers)
