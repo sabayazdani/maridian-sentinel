@@ -1,0 +1,155 @@
+"""E4-T6 — Orchestrator.
+
+Chains Triage → Options → Scorer → Decision → Batch Tracker → (Recovery Planner on breach).
+Yields StreamEvents for the SSE endpoint.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from typing import Any, AsyncGenerator
+
+from agents.batch_tracker import stream_batch_tracker
+from agents.decision import stream_decision
+from agents.options import stream_options
+from agents.recovery_planner import stream_recovery_planner
+from agents.runtime import StreamEvent
+from agents.scorer import stream_scorer
+from agents.triage import stream_triage
+
+
+def _parse(text: str) -> Any:
+    text = text.strip()
+    if text.startswith("```"):
+        parts = text.split("```")
+        text = parts[1] if len(parts) > 1 else text
+        if text.startswith("json"):
+            text = text[4:]
+    return json.loads(text.strip())
+
+
+async def _collect(
+    gen: AsyncGenerator[StreamEvent, None],
+    agent_name: str,
+) -> tuple[list[StreamEvent], str]:
+    """Drain a stream agent generator, return (events, last_thinking_text)."""
+    events: list[StreamEvent] = []
+    last_thinking = ""
+    async for evt in gen:
+        if evt.type != "done":
+            events.append(evt)
+        if evt.type == "agent_thinking":
+            last_thinking = evt.data.get("text", "")
+    return events, last_thinking
+
+
+async def stream_orchestrator(
+    event: dict[str, Any],
+    trace_id: str = "",
+) -> AsyncGenerator[StreamEvent, None]:
+    if not trace_id:
+        trace_id = uuid.uuid4().hex[:8]
+
+    # ── Triage ────────────────────────────────────────────────────────────────
+    events, last_thinking = await _collect(stream_triage(event, trace_id=trace_id), "triage")
+    for evt in events:
+        yield evt
+
+    if not last_thinking:
+        yield StreamEvent("error", {"message": "Triage agent produced no output"})
+        return
+    try:
+        triage = _parse(last_thinking)
+    except Exception as exc:
+        yield StreamEvent("error", {"message": f"Triage parse error: {exc}"})
+        return
+
+    # ── Options ───────────────────────────────────────────────────────────────
+    events, last_thinking = await _collect(stream_options(event, triage, trace_id=trace_id), "options")
+    for evt in events:
+        yield evt
+
+    if not last_thinking:
+        yield StreamEvent("error", {"message": "Options agent produced no output"})
+        return
+    try:
+        options = _parse(last_thinking)
+    except Exception as exc:
+        yield StreamEvent("error", {"message": f"Options parse error: {exc}"})
+        return
+
+    # ── Scorer ────────────────────────────────────────────────────────────────
+    events, last_thinking = await _collect(
+        stream_scorer(event, triage, options, units_affected=1, trace_id=trace_id), "scorer"
+    )
+    for evt in events:
+        yield evt
+
+    if not last_thinking:
+        yield StreamEvent("error", {"message": "Scorer agent produced no output"})
+        return
+    try:
+        scored = _parse(last_thinking)
+    except Exception as exc:
+        yield StreamEvent("error", {"message": f"Scorer parse error: {exc}"})
+        return
+
+    # ── Decision ──────────────────────────────────────────────────────────────
+    events, last_thinking = await _collect(
+        stream_decision(event, triage, scored, trace_id=trace_id), "decision"
+    )
+    for evt in events:
+        yield evt
+
+    decision: dict[str, Any] | None = None
+    if last_thinking:
+        try:
+            decision = _parse(last_thinking)
+        except Exception:
+            pass
+
+    if decision:
+        yield StreamEvent("decision_made", decision)
+
+    # ── Batch Tracker ─────────────────────────────────────────────────────────
+    batch_id = event.get("run_id", "")
+    if not batch_id:
+        yield StreamEvent("done", {"trace_id": trace_id})
+        return
+
+    events, last_thinking = await _collect(
+        stream_batch_tracker(batch_id, trace_id=trace_id), "batch_tracker"
+    )
+    for evt in events:
+        yield evt
+
+    batch_ledger: dict[str, Any] | None = None
+    if last_thinking:
+        try:
+            batch_ledger = _parse(last_thinking)
+        except Exception:
+            pass
+
+    if batch_ledger:
+        yield StreamEvent("batch_updated", batch_ledger)
+
+    # ── Recovery Planner (only on SLA breach) ────────────────────────────────
+    if batch_ledger and batch_ledger.get("breached"):
+        events, last_thinking = await _collect(
+            stream_recovery_planner(batch_ledger, trace_id=trace_id), "recovery_planner"
+        )
+        for evt in events:
+            yield evt
+
+        if last_thinking:
+            try:
+                recovery = _parse(last_thinking)
+                if recovery.get("proposals"):
+                    yield StreamEvent("recovery_proposed", recovery["proposals"])
+                if recovery.get("customer_draft"):
+                    yield StreamEvent("draft_ready", recovery["customer_draft"])
+            except Exception:
+                pass
+
+    yield StreamEvent("done", {"trace_id": trace_id})
