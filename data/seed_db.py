@@ -1,5 +1,13 @@
+"""Rebuild sentinel.db from scratch with all seed data.
+
+Run: python data/seed_db.py  (or pnpm seed from repo root)
+Safe to re-run — DROP + CREATE on every run, fixed random.seed(42) for reproducibility.
+"""
+
 import os
+import random
 import sqlite3
+from datetime import datetime, timedelta
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "sentinel.db")
 db = sqlite3.connect(DB_PATH)
@@ -123,9 +131,6 @@ cur.executemany(
 )
 
 # ── SEED: BATCHES + QC RESULTS + DECISIONS ────────────────────────────────────
-
-import random
-from datetime import datetime, timedelta
 
 random.seed(42)  # fixed seed = deterministic DB every run
 base_time = datetime(2026, 5, 27, 6, 0, 0)  # 6am shift start
