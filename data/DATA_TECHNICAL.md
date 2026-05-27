@@ -65,3 +65,35 @@ One row per customer account. Only three columns; the quality-contract detail li
 | `customer_id` | TEXT | PK | `CUST-001` through `CUST-006` |
 | `name` | TEXT | | `Loblaws` · `Tim Hortons` · `Metro` · `Sobeys` · `Bulk Barn` · `Second Harvest` |
 | `type` | TEXT | | `retail` · `foodservice` · `wholesale` |
+
+### 2.3 `customer_specs`
+
+**The most important table for agent decision logic.** One row per customer × SKU. Encodes exactly what each customer will accept and which recovery options are contractually permitted.
+
+| Column | Type | Key | Description |
+|---|---|---|---|
+| `spec_id` | INTEGER | PK | Auto-increment |
+| `customer_id` | TEXT | FK | → `customers.customer_id` |
+| `sku_id` | TEXT | FK | → `products.sku_id` |
+| `max_defect_pct` | REAL | | SLA trigger: `0.05` = 5%. When `defect_qty / produced_qty >= this`, recovery flow fires. |
+| `repack_approved` | INTEGER | | `1` = repack into alternate format is allowed |
+| `b_grade_approved` | INTEGER | | `1` = B-grade routing at discount is allowed |
+
+UNIQUE on `(customer_id, sku_id)`.
+
+### 2.4 `batches`
+
+One row per active production run. The table the agent watches most closely.
+
+| Column | Type | Key | Description |
+|---|---|---|---|
+| `batch_id` | TEXT | PK | `BATCH-001` … |
+| `sku_id` | TEXT | FK | What product is being made |
+| `customer_id` | TEXT | FK | Who ordered — determines which spec to look up |
+| `line_id` | TEXT | | `LINE-1` · `LINE-2` · `LINE-3` |
+| `target_qty` | INTEGER | | Total units planned |
+| `produced_qty` | INTEGER | | Units produced so far |
+| `defect_qty` | INTEGER | | Cumulative defects. Core metric: `ROUND(100.0 * defect_qty / produced_qty, 2)` |
+| `status` | TEXT | | `in_progress` · `at_risk` · `in_recovery` · `completed` · `failed` |
+| `started_at` | TEXT | | ISO 8601 |
+| `expected_completion` | TEXT | | ISO 8601 |
