@@ -18,7 +18,12 @@ app = FastAPI(title="FGF Sentinel API", version="0.1.0")
 @app.on_event("startup")
 def startup_event() -> None:
     """Create DB tables if sentinel.db doesn't exist yet."""
-    init_db()
+    try:
+        init_db()
+    except Exception as exc:
+        import logging
+        logging.getLogger("sentinel").error("DB init failed: %s", exc)
+        raise
 
 
 def _cors_origins() -> list[str]:
