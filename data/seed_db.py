@@ -205,3 +205,23 @@ cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,st
     'BATCH-003','escalate',
     'CRITICAL: 2 food_safety contamination events detected on BATCH-003 (LINE-3, SKU-004 for CUST-001 Loblaws) within the last 40 min. Overall defect rate is 4.0%, exceeding Loblaws 3.0% SLA limit. Contamination requires immediate line stop and supervisor review.',
     'accepted',?)""", (fmt(base_time + timedelta(hours=3, minutes=5)),))
+
+# --- Scenario 4: COMPLETED batch (Metro Flatbread) ---
+# Finished at 5.2% over Metro's 5% SLA. Agent recommended repack; accepted.
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-004','SKU-005','CUST-003','LINE-1',
+    1200,1200,62,'completed',?,?)""",
+    (fmt(base_time - timedelta(hours=3)), fmt(base_time)))
+
+for i in range(62):
+    t = base_time - timedelta(hours=3) + timedelta(minutes=random.randint(1, 170))
+    dt = random.choices(["shape_variance", "size_out_of_spec", "crack"], weights=[60, 30, 10])[0]
+    cur.execute(
+        "INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-004", "SKU-005", fmt(t), dt, severity_map[dt], round(random.uniform(0.75, 0.96), 2)),
+    )
+
+cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,status,created_at) VALUES (
+    'BATCH-004','repack',
+    'BATCH-004 completed with 5.2% defect rate, exceeding CUST-003 Metro SLA threshold of 5.0% by a small margin. Defects are cosmetic only (shape variance). Metro spec allows repack. Recommend segregating 62 non-conforming units for repack before shipment.',
+    'accepted',?)""", (fmt(base_time - timedelta(hours=1)),))
