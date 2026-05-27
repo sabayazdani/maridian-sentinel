@@ -24,21 +24,25 @@ import { getNextDefect, type DefectSource } from "@/lib/simulator";
  */
 
 const DEFECT_LABELS: Record<DefectClass, string> = {
-  cracked_muffin: "Cracked muffin",
-  burned_naan: "Burned naan",
-  misshapen_cookie: "Misshapen cookie",
-  undersized_donut: "Undersized donut",
-  contaminated_bread: "Contaminated bread",
+  crack: "Crack",
+  burn_mark: "Burn mark",
+  shape_variance: "Shape variance",
+  size_out_of_spec: "Size out of spec",
+  contamination: "Contamination",
+  missing_topping: "Missing topping",
+  underbaked: "Underbaked",
 };
 
 // Defect-class glyphs. Marked aria-hidden everywhere they appear so NVDA
 // reads the human label instead of "cupcake emoji".
 const DEFECT_ICONS: Record<DefectClass, string> = {
-  cracked_muffin: "🧁",
-  burned_naan: "🫓",
-  misshapen_cookie: "🍪",
-  undersized_donut: "🍩",
-  contaminated_bread: "🍞",
+  crack: "🧁",
+  burn_mark: "🫓",
+  shape_variance: "🍪",
+  size_out_of_spec: "🍩",
+  contamination: "🍞",
+  missing_topping: "🥐",
+  underbaked: "🥖",
 };
 
 interface SeverityMeta {

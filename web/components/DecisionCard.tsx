@@ -23,8 +23,8 @@ export interface ActionMeta {
 }
 
 export const ACTION_META: Record<DecisionAction, ActionMeta> = {
-  accept_prime: {
-    label: "Accept prime",
+  continue: {
+    label: "Continue",
     chipClass: "bg-green-50 text-green-700 border-green-300",
   },
   route_b_grade: {
@@ -35,17 +35,21 @@ export const ACTION_META: Record<DecisionAction, ActionMeta> = {
     label: "Repack",
     chipClass: "bg-amber-50 text-amber-700 border-amber-300",
   },
+  warn: {
+    label: "Warn",
+    chipClass: "bg-amber-50 text-amber-700 border-amber-300",
+  },
+  extend_run: {
+    label: "Extend run",
+    chipClass: "bg-blue-50 text-blue-700 border-blue-300",
+  },
   escalate: {
     label: "Escalate",
     chipClass: "bg-amber-50 text-amber-700 border-amber-300",
   },
-  discard: {
-    label: "Discard",
+  scrap: {
+    label: "Scrap",
     chipClass: "bg-red-50 text-red-700 border-red-300",
-  },
-  trigger_line_action: {
-    label: "Trigger line action",
-    chipClass: "bg-blue-50 text-blue-700 border-blue-300",
   },
 };
 
