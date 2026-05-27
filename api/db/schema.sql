@@ -62,3 +62,15 @@ CREATE TABLE IF NOT EXISTS qc_results (
     severity         TEXT NOT NULL,               -- cosmetic | functional | food_safety
     confidence_score REAL NOT NULL                -- 0.0–1.0 CV model confidence
 );
+
+-- ── decision_log ─────────────────────────────────────────────────────────────
+-- Append-only. Every agent recommendation recorded with full reasoning.
+-- Human overrides are new rows, never edits to existing rows.
+CREATE TABLE IF NOT EXISTS decision_log (
+    decision_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id           TEXT NOT NULL REFERENCES batches(batch_id),
+    recommended_action TEXT NOT NULL,             -- continue | warn | repack | route_b_grade | extend_run | escalate | scrap
+    reasoning          TEXT NOT NULL,             -- plain-language explanation for QA review
+    status             TEXT NOT NULL DEFAULT 'pending',  -- pending | accepted | overridden | expired
+    created_at         TEXT NOT NULL              -- ISO 8601
+);
