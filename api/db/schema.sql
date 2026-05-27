@@ -5,6 +5,7 @@ PRAGMA foreign_keys = ON;
 
 -- ── products ─────────────────────────────────────────────────────────────────
 -- Reference data. One row per SKU. Never changes during a shift.
+-- Seeded with 6 SKUs: English muffin (×2), naan, bagel, flatbread, bun.
 CREATE TABLE IF NOT EXISTS products (
     sku_id              TEXT PRIMARY KEY,          -- e.g. SKU-001
     name                TEXT NOT NULL,
@@ -37,7 +38,7 @@ CREATE TABLE IF NOT EXISTS customer_specs (
 
 -- ── batches ──────────────────────────────────────────────────────────────────
 -- Live ledger. One row per active production run. Updates every CV event.
--- Core metric: defect_qty / produced_qty vs customer_specs.max_defect_pct
+-- Core metric: ROUND(100.0 * defect_qty / produced_qty, 2) vs max_defect_pct * 100
 CREATE TABLE IF NOT EXISTS batches (
     batch_id            TEXT PRIMARY KEY,          -- e.g. BATCH-001
     sku_id              TEXT NOT NULL REFERENCES products(sku_id),
