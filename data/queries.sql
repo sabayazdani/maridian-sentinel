@@ -1,6 +1,8 @@
 -- ══════════════════════════════════════════════════════════════════════
 --  FGF SENTINEL — QUERY CHEAT SHEET
 --  All queries your backend and agent need, ready to copy-paste.
+--  Bind parameters use SQLite :name syntax (or ? positional).
+--  Run all at once: sqlite3 data/sentinel.db < data/queries.sql
 -- ══════════════════════════════════════════════════════════════════════
 
 
