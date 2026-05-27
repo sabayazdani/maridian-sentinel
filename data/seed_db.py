@@ -1,7 +1,8 @@
 """Rebuild sentinel.db from scratch with all seed data.
 
 Run: python data/seed_db.py  (or pnpm seed from repo root)
-Safe to re-run — DROP + CREATE on every run, fixed random.seed(42) for reproducibility.
+Safe to re-run — clears qc_results and decision_log before reinserting,
+fixed random.seed(42) for reproducibility.
 """
 
 import os
@@ -132,6 +133,12 @@ cur.executemany(
 
 # ── SEED: BATCHES + QC RESULTS + DECISIONS ────────────────────────────────────
 
+# Clear append-only tables so re-runs stay idempotent
+cur.executescript("""
+DELETE FROM decision_log;
+DELETE FROM qc_results;
+""")
+
 random.seed(42)  # fixed seed = deterministic DB every run
 base_time = datetime(2026, 5, 27, 6, 0, 0)  # 6am shift start
 
@@ -179,8 +186,8 @@ for i in range(81):
     )
 
 cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,status,created_at) VALUES (
-    'BATCH-002','warn',
-    'Burn mark defect rate on LINE-2 has climbed to 8.9% over the last 45 min, approaching CUST-002 SLA threshold of 10.0%. Pattern suggests oven temperature drift. Recommend supervisor inspection of oven zone 2.',
+    'BATCH-002','trigger_line_action',
+    'Burn mark defect rate on LINE-2 has climbed to 8.9% over the last 45 min, approaching CUST-002 SLA threshold of 10.0%. Pattern suggests oven temperature drift. Triggering line action: supervisor inspection of oven zone 2.',
     'pending',?)""", (fmt(base_time + timedelta(hours=2, minutes=15)),))
 
 # --- Scenario 3: BATCH IN JEOPARDY on Line 3 (Loblaws Mini Bagels) ---
