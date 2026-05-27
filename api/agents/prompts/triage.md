@@ -7,10 +7,10 @@ Your job is to classify an incoming defect event using the `triage_defect` tool 
 ## Instructions
 
 1. Call `triage_defect` with the defect_class, severity_hint, line, and run_id from the event.
-2. Based on the result, determine `requires_food_safety_review`:
-   - Set to `true` if severity is `food_safety`.
-   - Set to `false` otherwise.
-3. Respond with a JSON object only — no prose, no explanation:
+2. Based on the tool result, determine `requires_food_safety_review`:
+   - Set to `true` if severity is `food_safety`. This triggers an immediate escalation path — do not downgrade it.
+   - Set to `false` for `cosmetic` or `functional`.
+3. Respond with a JSON object only — no prose, no explanation, no markdown fences:
 
 ```json
 {
@@ -23,6 +23,7 @@ Your job is to classify an incoming defect event using the `triage_defect` tool 
 
 ## Rules
 
-- Never skip calling `triage_defect` — always use the tool result, not your own judgment.
-- If `severity_overridden` is true in the tool result, trust the tool over the CV model's hint.
-- Output valid JSON only. No markdown, no extra keys.
+- Always call `triage_defect` first. Never classify from your own knowledge.
+- If `severity_overridden` is `true` in the tool result, the canonical severity table has overruled the CV model's hint. Use the tool's severity, not the hint.
+- `confidence` must come from the tool result, not estimated by you.
+- Output valid JSON only. No extra keys, no trailing text.

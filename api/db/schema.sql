@@ -1,0 +1,84 @@
+-- FGF Sentinel — SQLite schema
+-- Run via init_db() on app boot; idempotent (CREATE TABLE IF NOT EXISTS).
+
+PRAGMA foreign_keys = ON;
+
+-- ── products ─────────────────────────────────────────────────────────────────
+-- Reference data. One row per SKU. Never changes during a shift.
+-- Seeded with 6 SKUs: English muffin (×2), naan, bagel, flatbread, bun.
+CREATE TABLE IF NOT EXISTS products (
+    sku_id              TEXT PRIMARY KEY,          -- e.g. SKU-001
+    name                TEXT NOT NULL,
+    category            TEXT NOT NULL,             -- muffin | bagel | naan | flatbread | bun
+    shape               TEXT NOT NULL,             -- round | oval | rectangular | square | irregular
+    weight_target_g     REAL NOT NULL,
+    weight_tolerance_g  REAL NOT NULL,
+    pack_format         TEXT NOT NULL              -- 6-pack | 12-pack | 24-pack | bulk-tray | single
+);
+
+-- ── customers ────────────────────────────────────────────────────────────────
+-- Reference data. One row per customer account.
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id   TEXT PRIMARY KEY,               -- e.g. CUST-001
+    name          TEXT NOT NULL,
+    type          TEXT NOT NULL                   -- retail | foodservice | wholesale
+);
+
+-- ── customer_specs ───────────────────────────────────────────────────────────
+-- Contract table. One row per customer × SKU. Most important table for agent decisions.
+CREATE TABLE IF NOT EXISTS customer_specs (
+    spec_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id      TEXT NOT NULL REFERENCES customers(customer_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),
+    max_defect_pct   REAL NOT NULL,               -- e.g. 0.05 = 5% SLA threshold
+    repack_approved  INTEGER NOT NULL DEFAULT 0,  -- 1 = repack into alt format allowed
+    b_grade_approved INTEGER NOT NULL DEFAULT 0,  -- 1 = B-grade routing allowed
+    UNIQUE(customer_id, sku_id)
+);
+
+-- ── batches ──────────────────────────────────────────────────────────────────
+-- Live ledger. One row per active production run. Updates every CV event.
+-- Core metric: ROUND(100.0 * defect_qty / produced_qty, 2) vs max_defect_pct * 100
+CREATE TABLE IF NOT EXISTS batches (
+    batch_id            TEXT PRIMARY KEY,          -- e.g. BATCH-001
+    sku_id              TEXT NOT NULL REFERENCES products(sku_id),
+    customer_id         TEXT NOT NULL REFERENCES customers(customer_id),
+    line_id             TEXT NOT NULL,             -- LINE-1 | LINE-2 | LINE-3
+    target_qty          INTEGER NOT NULL,
+    produced_qty        INTEGER NOT NULL DEFAULT 0,
+    defect_qty          INTEGER NOT NULL DEFAULT 0,
+    status              TEXT NOT NULL DEFAULT 'in_progress',  -- in_progress | at_risk | in_recovery | completed | failed
+    started_at          TEXT NOT NULL,             -- ISO 8601
+    expected_completion TEXT NOT NULL              -- ISO 8601
+);
+
+-- ── qc_results ───────────────────────────────────────────────────────────────
+-- Append-only. One row per defect event from the CV camera. Never updated.
+CREATE TABLE IF NOT EXISTS qc_results (
+    result_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id         TEXT NOT NULL REFERENCES batches(batch_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),  -- denormalised for fast per-SKU queries
+    timestamp        TEXT NOT NULL,               -- ISO 8601
+    defect_type      TEXT NOT NULL,               -- crack | burn_mark | shape_variance | size_out_of_spec | contamination | missing_topping | underbaked
+    severity         TEXT NOT NULL,               -- cosmetic | functional | food_safety
+    confidence_score REAL NOT NULL                -- 0.0–1.0 CV model confidence
+);
+
+-- ── decision_log ─────────────────────────────────────────────────────────────
+-- Append-only. Every agent recommendation recorded with full reasoning.
+-- Human overrides are new rows, never edits to existing rows.
+CREATE TABLE IF NOT EXISTS decision_log (
+    decision_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id           TEXT NOT NULL REFERENCES batches(batch_id),
+    recommended_action TEXT NOT NULL,             -- continue | warn | repack | route_b_grade | extend_run | escalate | scrap
+    reasoning          TEXT NOT NULL,             -- plain-language explanation for QA review
+    status             TEXT NOT NULL DEFAULT 'pending',  -- pending | accepted | overridden | expired
+    created_at         TEXT NOT NULL              -- ISO 8601
+);
+
+-- ── indexes ──────────────────────────────────────────────────────────────────
+-- Speed up the queries the agent and dashboard run most often.
+CREATE INDEX IF NOT EXISTS idx_qc_batch_ts    ON qc_results(batch_id, timestamp);
+CREATE INDEX IF NOT EXISTS idx_qc_severity    ON qc_results(severity, timestamp);
+CREATE INDEX IF NOT EXISTS idx_batch_status   ON batches(status);
+CREATE INDEX IF NOT EXISTS idx_decision_batch ON decision_log(batch_id, created_at);

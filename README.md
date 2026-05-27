@@ -21,24 +21,33 @@ TEAM.md     Who is doing what, when
 **Prereqs:** Node 20+, pnpm 9+, Python 3.11+
 
 ```bash
-# Install root + workspace deps
+# 1. Install root + workspace deps
 pnpm install
 
-# Web (Next.js, port 3000)
-pnpm dev
+# 2. Seed the database (first time, or after pulling changes)
+python data/seed_db.py
 
-# API (FastAPI, port 8000) — separate terminal
-cd api
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload
+# 3. API env — copy and add your Anthropic key
+cp api/.env.example api/.env
+# edit api/.env: set ANTHROPIC_API_KEY=sk-ant-...
+
+# 4. Web env
+cp web/.env.example web/.env.local
+# default NEXT_PUBLIC_API_URL=http://localhost:8000 is correct for local dev
+
+# 5. Start API (FastAPI, port 8000) — terminal 1
+cd api && pip install -r requirements.txt && uvicorn main:app --reload
+
+# 6. Start web (Next.js, port 3000) — terminal 2
+pnpm dev
 ```
+
+Open http://localhost:3000 — click **Try the live demo** to verify end-to-end SSE.
 
 ## Deployed URLs
 
 - **Web (Vercel):** _TBD — fill in after E1-T2_
-- **API (Railway):** _TBD — fill in after E1-T3_
+- **API (Railway):** https://fgf-sentinel-api-production.up.railway.app
 
 ## Sprint
 

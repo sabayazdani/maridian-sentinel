@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 6 | 3 | 0 | 0 | 0 | **9 / 47** |
+| ✅ | Done (AC + merged + deployed) | 6 | 5 | 0 | 0 | 0 | **11 / 47** |
 | 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 15 | 14 | 5 | 1 | **37** |
+| ⏳ | Not started | 2 | 13 | 14 | 5 | 1 | **35** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -155,12 +155,12 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 |---|--------|------|------|------|---|------|------------|
 | 1 | ✅ | **E1-T1** | Repo scaffold | Mahyar (Infra) | P0 | — | `pnpm install` works; `/web` boots; `/api` boots; `.gitignore` covers `.next`/`__pycache__`/`*.db`/`.env*`/`node_modules`. Pushed to main in `dd3898a`. |
 | 2 | ✅ | **E1-T4** | API contract (TS + Pydantic) | Mahyar (Infra) | P0 | E1-T1 | Types for `DefectEvent`, `AgentDecision`, `ToolCall`, `BatchLedgerEntry`, `RecoveryProposal`, `CustomerFulfillmentDraft` mirrored across `/shared/contracts.ts` + `/api/contracts.py`. Pushed to main in `dd3898a`. |
-| 3 | ⏳ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot if DB missing |
+| 3 | ✅ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot via `init_db()` in main.py startup event. |
 | 4 | ✅ | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator. Merged via PR #2. |
 | 5 | ✅ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look. Merged in `613b1c3` (PR #1). |
 | 6 | 🟡 | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set. _Project linked locally (`fgf-sentinel-web`); Bahar verifying something — flip to ✅ once verified + deployed._ |
 | 7 | ✅ | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain. Deployed: `https://fgf-sentinel-api-production.up.railway.app`. _Tue followup: tighten `CORS_ORIGINS=*` to exact Vercel URL._ |
-| 8 | ⏳ | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 5 SKUs, 5 customers, 200+ historical defects, 3 active runs; `pnpm seed` rebuilds DB |
+| 8 | ✅ | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 6 SKUs, 6 customers, 1000+ qc_results, 4 demo scenarios; `pnpm seed` rebuilds DB. `data/sentinel.db` committed. |
 | 9 | ✅ | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local**. Verified at https://fgf-sentinel-web.vercel.app/demo streaming from Railway API. **🎯 Mon gate.** |
 
 **Mon gate (clear before sleeping):** Rows 1–9 all ✅. Miss = cut polish, start Tue earlier.

@@ -3,14 +3,31 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-app = FastAPI(title="FGF Sentinel API", version="0.1.0")
+from db.connection import init_db
+
+_log = logging.getLogger("sentinel")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        init_db()
+    except Exception as exc:
+        _log.error("DB init failed: %s", exc)
+        raise
+    yield
+
+
+app = FastAPI(title="FGF Sentinel API", version="0.1.0", lifespan=lifespan)
 
 
 def _cors_origins() -> list[str]:

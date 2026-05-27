@@ -42,13 +42,21 @@ async def run_triage(event: dict[str, Any]) -> dict[str, Any]:
         tool_handlers=TOOL_HANDLERS,
         messages=_messages(event),
     )
-    # Strip markdown code fences if Claude wrapped the JSON
     text = result.text.strip()
+    if not text:
+        raise ValueError(f"Triage agent returned no text after {result.rounds} rounds")
+
+    # Strip markdown code fences if Claude wrapped the JSON
     if text.startswith("```"):
-        text = text.split("```")[1]
+        parts = text.split("```")
+        text = parts[1] if len(parts) > 1 else text
         if text.startswith("json"):
             text = text[4:]
-    return json.loads(text.strip())
+
+    try:
+        return json.loads(text.strip())
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Triage agent returned non-JSON: {text[:200]!r}") from exc
 
 
 async def stream_triage(

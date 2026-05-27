@@ -170,7 +170,12 @@ async def stream_agent(
     Yields StreamEvent objects for: agent_thinking, tool_call_start,
     tool_call_result, done, error. The SSE endpoint consumes this generator.
     """
-    client = _client()
+    try:
+        client = _client()
+    except RuntimeError as exc:
+        yield StreamEvent(type="error", data={"message": str(exc)})
+        return
+
     msgs = list(messages)
     total_tool_calls = 0
 
