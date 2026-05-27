@@ -139,3 +139,77 @@ The seed data is not random filler. It is a scripted story with four chapters, e
 | `BATCH-004` | LINE-1 · Metro · Flatbread | 5.2% | 7.0% | ✓ Completed | Repack accepted. Full audit trail visible on dashboard. |
 
 `random.seed(42)` is set before any random calls — the same run always produces the same rows, the same defect rates, and the same demo story.
+
+---
+
+## 4. Key queries
+
+These are the SQL queries the agent tools use at runtime. Full set in [`queries.sql`](./queries.sql).
+
+### Batch defect rate vs SLA (core trigger)
+
+```sql
+SELECT
+    b.batch_id,
+    ROUND(100.0 * b.defect_qty / b.produced_qty, 2)  AS defect_pct,
+    ROUND(cs.max_defect_pct * 100, 2)                AS sla_threshold_pct,
+    CASE WHEN (1.0 * b.defect_qty / b.produced_qty) >= cs.max_defect_pct
+         THEN 1 ELSE 0 END                           AS sla_breached
+FROM batches b
+JOIN customer_specs cs ON cs.customer_id = b.customer_id AND cs.sku_id = b.sku_id
+WHERE b.batch_id = :batch_id;
+```
+
+### Recent defect pattern detection
+
+```sql
+SELECT defect_type, severity, COUNT(*) AS event_count
+FROM qc_results
+WHERE batch_id = :batch_id
+  AND timestamp >= datetime('now', :window)
+GROUP BY defect_type, severity
+ORDER BY event_count DESC;
+```
+
+---
+
+## 5. Severity × action reference
+
+| Severity | Confidence | Default agent behaviour |
+|---|---|---|
+| `cosmetic` | any | Accumulate. Act only if `max_defect_pct` is breached. |
+| `functional` | ≥ 0.80 | Accumulate. Flag supervisor if 3+ same type in 10 minutes. |
+| `functional` | < 0.80 | Log and flag for human spot-check. |
+| `food_safety` | ≥ 0.85 | Immediate `escalate` — stop-line recommendation. |
+| `food_safety` | < 0.85 | Immediate `escalate` with low-confidence note. |
+
+---
+
+## 6. Developer guide
+
+### Reset the database
+
+```bash
+python data/seed_db.py
+# or
+pnpm seed
+```
+
+### Connect from Python
+
+```python
+from db.connection import get_db, get_db_conn
+
+# Simple usage
+db = get_db()
+row = db.execute("SELECT * FROM batches WHERE batch_id=?", (bid,)).fetchone()
+db.close()
+
+# Context manager (auto-commit + close)
+with get_db_conn() as db:
+    db.execute("UPDATE batches SET defect_qty = defect_qty + 1 WHERE batch_id=?", (bid,))
+```
+
+---
+
+*FGF Sentinel Hackathon · Sprint May 25–29, 2026 · Data role — Bahar*
