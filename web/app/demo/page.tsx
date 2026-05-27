@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SimulatorPanel } from "@/components/SimulatorPanel";
 
 export default function DemoPage() {
   const [output, setOutput] = useState<string>("");
@@ -10,7 +11,8 @@ export default function DemoPage() {
     setOutput("");
     setRunning(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
       const res = await fetch(`${apiUrl}/agent/echo`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -42,27 +44,55 @@ export default function DemoPage() {
   };
 
   return (
-    <main className="min-h-screen p-8">
-      <div className="max-w-2xl mx-auto space-y-6">
-        <header>
-          <h1 className="font-display text-3xl">Hello-world stream</h1>
-          <p className="text-sm text-muted">
-            E1-T5 end-to-end check. Posts to <code className="font-mono">/agent/echo</code> and renders the SSE response.
+    <main className="mx-auto max-w-3xl px-6 py-12 flex flex-col gap-10">
+      <header className="flex flex-col gap-3">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-accent">
+          Demo · End-to-end flow
+        </span>
+        <h1 className="font-display text-4xl text-ink leading-tight">
+          Decision loop
+        </h1>
+        <p className="text-[15px] text-muted leading-relaxed">
+          Simulate a defect; watch the agent reason; review the recovery
+          decision. Reasoning stream and decision card wire in via E5-T3 and
+          E5-T4.
+        </p>
+      </header>
+
+      <SimulatorPanel />
+
+      <section
+        className="bg-card border border-line rounded-md p-6 flex flex-col gap-4"
+        aria-labelledby="diagnostic-heading"
+      >
+        <header className="flex flex-col gap-1">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-muted">
+            E1-T5 · Diagnostic
+          </span>
+          <h2
+            id="diagnostic-heading"
+            className="font-display text-xl text-ink leading-tight"
+          >
+            Hello-world echo stream
+          </h2>
+          <p className="text-[13px] text-muted leading-relaxed">
+            Verifies the SSE pipe between FE and API. Kept for ops debugging
+            — will be removed once the full decision flow lands.
           </p>
         </header>
 
         <button
           onClick={runEcho}
           disabled={running}
-          className="px-4 py-2 rounded-md bg-ink text-card disabled:opacity-50"
+          className="self-start px-4 py-2 text-sm border border-line-strong text-ink hover:bg-bg-subtle disabled:opacity-50 rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           {running ? "Streaming…" : "Run echo"}
         </button>
 
-        <pre className="font-mono text-sm bg-card rounded-md p-4 min-h-[120px] whitespace-pre-wrap">
+        <pre className="font-mono text-sm bg-bg-subtle border border-line rounded-sm p-3 min-h-[80px] whitespace-pre-wrap text-ink">
           {output || "(idle)"}
         </pre>
-      </div>
+      </section>
     </main>
   );
 }

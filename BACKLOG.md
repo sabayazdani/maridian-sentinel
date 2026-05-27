@@ -16,9 +16,9 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
 | ✅ | Done (AC + merged + deployed) | 6 | 5 | 0 | 0 | 0 | **11 / 47** |
-| 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
+| 🟡 | In progress | 1 | 1 | 0 | 0 | 0 | **2** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 13 | 14 | 5 | 1 | **35** |
+| ⏳ | Not started | 2 | 12 | 14 | 5 | 1 | **34** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -27,9 +27,8 @@ Deployed:
 - API: https://fgf-sentinel-api-production.up.railway.app
 
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
-✅ done Tue: E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
-🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround).
-⏳ remaining Mon (slipping into Tue): E2-T1 SQLite schema (Bahar), E2-T2 seed data (Bahar) — **critical path blocker for Saba's Tue tools and Elham's remaining agents**.
+✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
+🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround); E5-T2 defect simulator panel (Matin, mocking E2-T3 until Bahar's endpoint lands).
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
@@ -188,7 +187,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
-| 25 | ⏳ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5 as part of this task.** |
+| 25 | 🟡 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5 as part of this task.** |
 | 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5. **Hard-rule "overrides captured with reason" satisfied at UI layer.** `/web/app/preview/` + `_mocks.ts` from this PR must be deleted as part of E5-T2. |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
