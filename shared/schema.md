@@ -83,3 +83,19 @@ Live ledger. One row per active production run. The table the agent watches most
 | `status` | TEXT | `in_progress` · `at_risk` · `in_recovery` · `completed` · `failed` |
 | `started_at` | TEXT | ISO 8601 |
 | `expected_completion` | TEXT | ISO 8601 |
+
+---
+
+## `qc_results`
+
+Append-only. One row per defect event. Sentinel reads this; the CV system writes it.
+
+| Column | Type | Description |
+|---|---|---|
+| `result_id` | INTEGER PK | Auto-increment |
+| `batch_id` | TEXT FK | → `batches.batch_id` |
+| `sku_id` | TEXT FK | Denormalised from batch — faster per-SKU aggregates |
+| `timestamp` | TEXT | ISO 8601. Used for pattern detection (3 same defect in 10 min = line signal) |
+| `defect_type` | TEXT | `crack` · `burn_mark` · `shape_variance` · `size_out_of_spec` · `contamination` · `missing_topping` · `underbaked` |
+| `severity` | TEXT | `cosmetic` · `functional` · `food_safety` |
+| `confidence_score` | REAL | 0.0–1.0. Controls auto-act vs escalate logic. |
