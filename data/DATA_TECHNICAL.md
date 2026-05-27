@@ -97,3 +97,30 @@ One row per active production run. The table the agent watches most closely.
 | `status` | TEXT | | `in_progress` · `at_risk` · `in_recovery` · `completed` · `failed` |
 | `started_at` | TEXT | | ISO 8601 |
 | `expected_completion` | TEXT | | ISO 8601 |
+
+### 2.5 `qc_results`
+
+Append-only. One row per defect event. Sentinel reads this; the CV system writes it.
+
+| Column | Type | Key | Description |
+|---|---|---|---|
+| `result_id` | INTEGER | PK | Auto-increment |
+| `batch_id` | TEXT | FK | → `batches.batch_id` |
+| `sku_id` | TEXT | FK | Denormalised — fast per-SKU aggregates without joining through batches |
+| `timestamp` | TEXT | | ISO 8601. Pattern detection: 3 same type in 10 min = line signal |
+| `defect_type` | TEXT | | `crack` · `burn_mark` · `shape_variance` · `size_out_of_spec` · `contamination` · `missing_topping` · `underbaked` |
+| `severity` | TEXT | | `cosmetic` · `functional` · `food_safety` |
+| `confidence_score` | REAL | | 0.0–1.0. `food_safety` ≥ 0.85 → auto-escalate; < 0.85 → escalate with low-confidence note |
+
+### 2.6 `decision_log`
+
+Append-only. Every agent recommendation. Human overrides are new rows, never edits.
+
+| Column | Type | Key | Description |
+|---|---|---|---|
+| `decision_id` | INTEGER | PK | Auto-increment |
+| `batch_id` | TEXT | FK | → `batches.batch_id` |
+| `recommended_action` | TEXT | | `continue` · `warn` · `repack` · `route_b_grade` · `extend_run` · `escalate` · `scrap` |
+| `reasoning` | TEXT | | Plain-language explanation for QA review |
+| `status` | TEXT | | `pending` · `accepted` · `overridden` · `expired` |
+| `created_at` | TEXT | | ISO 8601 |
