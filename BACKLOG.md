@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 6 | 5 | 0 | 0 | 0 | **11 / 47** |
-| 🟡 | In progress | 1 | 1 | 0 | 0 | 0 | **2** |
+| ✅ | Done (AC + merged + deployed) | 9 | 3 | 0 | 0 | 0 | **12 / 47** |
+| 🟡 | In progress | 0 | 1 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 12 | 14 | 5 | 1 | **34** |
+| ⏳ | Not started | 0 | 14 | 14 | 5 | 1 | **34** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -28,8 +28,8 @@ Deployed:
 
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
+✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
 🟡 in flight:
-- E1-T2 Vercel (2/3 AC; auto-deploy on push not wired. **Resolves after repo move to mahyar-jbr — Vercel reconnect pending.**).
 - E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
 
 **Conventions added Tue:**
@@ -159,7 +159,7 @@ Rows are ordered for unblocked execution. If you're idle and your row has no blo
 | 3 | ✅ | **E2-T1** | SQLite schema | Bahar (Data) | P0 | E1-T1 | All tables created in `/api/db/schema.sql`; schema documented in `/shared/schema.md`; runs on app boot via `init_db()` in main.py startup event. |
 | 4 | ✅ | **E4-T1** | Claude SDK + tool-use loop | Mahyar + Elham (Infra+Agent, **pair**) | P0 | E1-T1 | `run_agent(prompt, tools, messages)` handles up to 8 tool-call rounds, returns text + trace, streams via async generator. Merged via PR #2. |
 | 5 | ✅ | **E5-T1** | Layout shell | Matin (FE) | P0 | E1-T1 | Tailwind tokens + fonts loaded; nav between `/demo`, `/dashboard`, `/specs` works; matches mockup look. Merged in `613b1c3` (PR #1). |
-| 6 | 🟡 | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL; `NEXT_PUBLIC_API_URL` env set. _Project linked locally (`fgf-sentinel-web`); Bahar verifying something — flip to ✅ once verified + deployed._ |
+| 6 | ✅ | **E1-T2** | Vercel deploy (web) | Mahyar (Infra) | P0 | E1-T1 | Push to main triggers deploy; placeholder home renders at Vercel URL (`https://fgf-sentinel-web.vercel.app`); `NEXT_PUBLIC_API_URL` env set. Auto-deploy fully wired after repo move to `mahyar-jbr` on Tue AM. |
 | 7 | ✅ | **E1-T3** | Railway deploy (api) | Mahyar (Infra) | P0 | E1-T1 | `GET /health` returns `{"ok":true}` from Railway URL; `ANTHROPIC_API_KEY` exposed; CORS allows Vercel domain. Deployed: `https://fgf-sentinel-api-production.up.railway.app`. _Tue followup: tighten `CORS_ORIGINS=*` to exact Vercel URL._ |
 | 8 | ✅ | **E2-T2** | Seed data generator | Bahar (Data) | P0 | E2-T1 | 6 SKUs, 6 customers, 1000+ qc_results, 4 demo scenarios; `pnpm seed` rebuilds DB. `data/sentinel.db` committed. |
 | 9 | ✅ | **E1-T5** | End-to-end hello-world | Mahyar (Infra) | P0 | E1-T2, E1-T3, E1-T4 | `/web/demo` button streams "thinking..." then "done" from API; **works on deployed URLs, not just local**. Verified at https://fgf-sentinel-web.vercel.app/demo streaming from Railway API. **🎯 Mon gate.** |
