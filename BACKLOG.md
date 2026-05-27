@@ -15,8 +15,8 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Merged to main (⚠️ some not yet live — Railway stale) | 9 | 13 | 3 | 0 | 0 | **25 / 47** |
-| 🟡 | In progress | 0 | 1 | 0 | 0 | 0 | **1** |
+| ✅ | Merged to main (⚠️ some not yet live — Railway stale) | 9 | 14 | 3 | 0 | 0 | **26 / 47** |
+| 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
 | ⏳ | Not started | 0 | 0 | 11 | 5 | 1 | **16** |
 
@@ -32,12 +32,10 @@ Deployed:
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
 ✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
 ✅ merged Wed (⚠️ on main but NOT live — Railway stale): all 12 tools (PR #9 Saba), E2-T3 sim endpoint + E2-T4 data layer (PR #11 Bahar). Code is correct + on main; will be live once Railway redeploys.
-🟡 in flight:
-- E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
+✅ done E5-T2 (panel PR #7 on main; cleanup PR on `matin/E5-T2` pending merge): `SimulatorPanel` on `/demo`, live `POST /sim/next-defect` with mock fallback, `/preview` + `_mocks.ts` deleted, `placehold.co` image URLs in mock path.
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
-- `/web/app/preview/` route + `_mocks.ts` shipped in PR #5 are intentional — **delete as part of E5-T2** (live SSE simulator panel) so they don't leak to production.
 
 ---
 
@@ -192,8 +190,8 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
-| 25 | 🟡 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5.** PR #7 shipped the panel (4/5 AC met) with `SimulatorPanel.tsx`, mock fallback transparent-banner, real `/sim/next-defect` POST. **Outstanding before ✅:** (1) delete `/preview` + `_mocks.ts`; (2) add real placeholder JPGs at `public/mock/defects/` or fix image_url paths — current `/mock/defects/*.jpg` 404 when anything renders them. |
-| 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5. **Hard-rule "overrides captured with reason" satisfied at UI layer.** `/web/app/preview/` + `_mocks.ts` from this PR must be deleted as part of E5-T2. |
+| 25 | ✅ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. Panel shipped PR #7 (`SimulatorPanel.tsx` on `/demo`, mock fallback banner, `POST /sim/next-defect`). Cleanup PR #7 follow-up on `matin/E5-T2`: deleted `/web/app/preview/` + `_mocks.ts`; mock `image_url` uses `placehold.co` (matches API). **Flip to merged-on-main when cleanup PR lands.** |
+| 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5/10. **Hard-rule "overrides captured with reason" satisfied at UI layer.** Preview route removed in E5-T2 cleanup. |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
 **Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
