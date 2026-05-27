@@ -170,7 +170,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 |---|--------|------|------|------|---|------|------------|
 | 10 | ⏳ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
 | 11 | ⏳ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
-| 12 | ⏳ | **E3-T1** | `triage_defect(event)` | Saba (Backend) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes |
+| 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes. Severity map: `burned_naan`/`cracked_muffin`=functional, `misshapen_cookie`/`undersized_donut`=cosmetic. **Verify against demo script in E6-T1.** |
 | 13 | ⏳ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
 | 14 | ⏳ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
 | 15 | ⏳ | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
@@ -179,7 +179,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 18 | ⏳ | **E3-T8** | `query_recent_defects(line, type, window)` | Saba (Backend) | P0 | E2-T4 | Events in last N min, recency-ordered; default 10 min |
 | 19 | ⏳ | **E3-T12** | `log_decision(event_id, action, reasoning, agent_chain)` | Saba (Backend) | P0 | E2-T4 | Writes to `decisions_log`; captures full tool-call chain; queryable for analytics |
 | 20 | ⏳ | **E3-T4** | `query_repack_paths(sku, customer)` | Saba (Backend) | P1 | E2-T4 | 0+ options `{format, unit_premium_or_discount, lead_time_min}`; empty list when none |
-| 21 | ⏳ | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md` |
+| 21 | ✅ | **E4-T2** | Triage agent | Elham (Agent) | P0 | E4-T1, E3-T1 | Calls `triage_defect`; outputs `{severity, type, requires_food_safety_review}`; prompt in `/api/agents/prompts/triage.md`. Merged in PR #4 (bundled w/ E3-T1). |
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
