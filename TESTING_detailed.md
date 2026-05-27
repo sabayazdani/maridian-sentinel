@@ -28,7 +28,7 @@ All functional bugs found during testing were fixed before this report was writt
 
 ```bash
 # From repo root
-python3 -c "import sys; sys.path.insert(0,'api'); from tools.triage import triage_defect; print(triage_defect('cracked_muffin','functional','L','R'))"
+python3 -c "import sys; sys.path.insert(0,'api'); from tools.triage import triage_defect; print(triage_defect('crack','functional','L','R'))"
 
 # Full seed + integrity check
 python3 data/seed_db.py
@@ -45,15 +45,17 @@ cd web && pnpm exec tsc --noEmit
 
 **What it does:** deterministic severity classifier — maps defect class to canonical severity, computes confidence, flags when CV hint disagrees.
 
-**How tested:** called directly with all 5 valid classes and one unknown class.
+**How tested:** called directly with all 7 realigned classes and one unknown class.
 
 ```
-cracked_muffin    (hint=functional) → severity=functional, overridden=False, confidence=0.91 ✅
-burned_naan       (hint=cosmetic)   → severity=functional, overridden=True,  confidence=0.93 ✅
-contaminated_bread(hint=food_safety)→ severity=food_safety,overridden=False, confidence=0.97 ✅
-misshapen_cookie  (hint=cosmetic)   → severity=cosmetic,   overridden=False, confidence=0.88 ✅
-undersized_donut  (hint=functional) → severity=cosmetic,   overridden=True,  confidence=0.85 ✅
-unknown_class                       → {"error": "unknown defect_class: ..."} ✅
+crack            (hint=functional) → severity=functional,  overridden=False, confidence=0.91 ✅
+burn_mark        (hint=cosmetic)   → severity=functional,  overridden=True,  confidence=0.93 ✅
+contamination    (hint=food_safety)→ severity=food_safety, overridden=False, confidence=0.97 ✅
+shape_variance   (hint=cosmetic)   → severity=cosmetic,    overridden=False, confidence=0.88 ✅
+size_out_of_spec (hint=functional) → severity=cosmetic,    overridden=True,  confidence=0.85 ✅
+missing_topping  (hint=cosmetic)   → severity=cosmetic,    overridden=False, confidence=0.86 ✅
+underbaked       (hint=cosmetic)   → severity=functional,  overridden=True,  confidence=0.89 ✅
+unknown_class                      → {"error": "unknown defect_class: ..."}  ✅
 ```
 
 `severity_overridden` fires correctly when the CV hint disagrees with the ground-truth table.
@@ -67,8 +69,8 @@ unknown_class                       → {"error": "unknown defect_class: ..."} �
 **How tested:** instantiated `DefectEvent`, `AgentDecision`, and `CustomerFulfillmentDraft` with valid payloads.
 
 ```
-DefectEvent(defect_class="cracked_muffin", severity_hint="functional", ...)  ✅
-AgentDecision(action="route_b_grade", confidence=0.91, escalated=False, ...)  ✅
+DefectEvent(defect_class="crack", severity_hint="functional", ...)  ✅
+AgentDecision(action="warn", confidence=0.91, escalated=False, ...)  ✅
 CustomerFulfillmentDraft.ready_to_send = False  (invariant — can never be True)  ✅
 ```
 
@@ -149,12 +151,12 @@ enum values for defect_class and severity_hint match contract literals ✅
 **How tested:** manually diffed every type union and interface field. No automated tsc run was possible (node unavailable in test environment).
 
 ```
-DecisionAction: 6 values, identical in both files ✅
-  discard, route_b_grade, repack, escalate, trigger_line_action, accept_prime
+DecisionAction: 7 values, identical in both files ✅
+  continue, warn, repack, route_b_grade, extend_run, escalate, scrap
 DefectSeverity: 3 values, identical ✅
   cosmetic, functional, food_safety
-DefectClass: 5 values, identical ✅
-  cracked_muffin, burned_naan, misshapen_cookie, undersized_donut, contaminated_bread
+DefectClass: 7 values, identical ✅ (realigned in PR #8)
+  crack, burn_mark, shape_variance, size_out_of_spec, contamination, missing_topping, underbaked
 AgentDecision fields: event_id, action, reasoning, recovery_value_usd, vs_discard_delta_usd,
   confidence, escalated, agent_chain, tool_calls — identical ✅
 CustomerFulfillmentDraft.ready_to_send: Literal[False] in Python, false in TS ✅

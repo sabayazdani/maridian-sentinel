@@ -174,8 +174,8 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 10 | ⏳ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
-| 11 | ⏳ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
+| 10 | ✅ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
+| 11 | ✅ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
 | 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4, realigned in PR #8) | P0 | E2-T4 | Returns `{severity, type, confidence, severity_overridden}`; deterministic; covers all 7 defect classes from the realigned contract (`crack`, `burn_mark`, `shape_variance`, `size_out_of_spec`, `contamination`, `missing_topping`, `underbaked`). `severity_overridden` flag lets agent trust canonical table over CV hints. **TESTING_detailed.md still references old class names — update needed.** |
 | 13 | ✅ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}`. PR #9, `run_context.py`, executes against seeded DB. |
 | 14 | ✅ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback. PR #9, `customer_spec.py`. |
