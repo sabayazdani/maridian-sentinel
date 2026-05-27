@@ -67,3 +67,22 @@ UNIQUE constraint on `(customer_id, sku_id)`.
 | Foodservice (Tim Hortons) | 8–10% | yes | yes |
 | Wholesale (Bulk Barn) | 10–12% | yes | yes |
 | Food bank (Second Harvest) | 18–20% | yes | yes |
+
+---
+
+## 4. `batches`
+
+One row per active production run. **The table the agent watches most closely.** The ratio `defect_qty / produced_qty` is computed at query time and compared against the customer's `max_defect_pct`.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `batch_id` | TEXT | PK | Format: `BATCH-001` … |
+| `sku_id` | TEXT | FK | References `products.sku_id` — what product is being made |
+| `customer_id` | TEXT | FK | References `customers.customer_id` — determines which spec row to look up |
+| `line_id` | TEXT | YES | Which production line. **Examples:** `"LINE-1"`, `"LINE-2"`, `"LINE-3"` |
+| `target_qty` | INTEGER | YES | Total units planned for this batch. Fixed at batch start. |
+| `produced_qty` | INTEGER | YES | Units produced so far. Increments with every CV event. |
+| `defect_qty` | INTEGER | YES | Cumulative defective units. The ratio `defect_qty / produced_qty` is the core metric. |
+| `status` | TEXT | YES | **Allowed:** `in_progress` · `at_risk` · `in_recovery` · `completed` · `failed` |
+| `started_at` | TEXT | YES | ISO 8601 datetime |
+| `expected_completion` | TEXT | YES | ISO 8601 datetime |
