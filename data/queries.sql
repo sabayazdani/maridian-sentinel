@@ -195,3 +195,45 @@ JOIN products p ON q.sku_id = p.sku_id
 WHERE q.timestamp >= datetime('now', '-7 days')
 GROUP BY q.sku_id, q.defect_type, q.severity
 ORDER BY total DESC;
+
+
+-- ── E2-T3 SIMULATION SUPPORT ─────────────────────────────────────────────────
+
+-- 14. Pick a random in-progress batch for the CV defect simulator
+--     → E2-T3 /api/sim/defect-event calls this to get a valid context
+SELECT
+    b.batch_id,
+    b.sku_id,
+    b.customer_id,
+    b.line_id,
+    p.name   AS product_name,
+    c.name   AS customer_name,
+    ROUND(100.0 * b.defect_qty / NULLIF(b.produced_qty, 0), 2) AS current_defect_pct,
+    ROUND(cs.max_defect_pct * 100, 2)                          AS sla_threshold_pct
+FROM batches b
+JOIN products      p  ON b.sku_id      = p.sku_id
+JOIN customers     c  ON b.customer_id = c.customer_id
+JOIN customer_specs cs ON cs.customer_id = b.customer_id
+                      AND cs.sku_id      = b.sku_id
+WHERE b.status = 'in_progress'
+ORDER BY RANDOM()
+LIMIT 1;
+
+
+-- 15. Live defect rate for a batch vs its customer SLA
+--     → returned alongside every simulated event so the UI can show SLA bar
+SELECT
+    b.batch_id,
+    b.line_id,
+    b.produced_qty,
+    b.defect_qty,
+    ROUND(100.0 * b.defect_qty / NULLIF(b.produced_qty, 0), 2) AS defect_pct,
+    ROUND(cs.max_defect_pct * 100, 2)                          AS sla_threshold_pct,
+    cs.repack_approved,
+    cs.b_grade_approved,
+    CASE WHEN b.defect_qty * 1.0 / NULLIF(b.produced_qty, 0) >= cs.max_defect_pct
+         THEN 1 ELSE 0 END                                     AS sla_breached
+FROM batches b
+JOIN customer_specs cs ON cs.customer_id = b.customer_id
+                      AND cs.sku_id      = b.sku_id
+WHERE b.batch_id = :batch_id;
