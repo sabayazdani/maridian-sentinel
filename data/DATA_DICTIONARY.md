@@ -41,3 +41,29 @@ One row per customer account. Quality-contract detail lives in `customer_specs`.
 | `customer_id` | TEXT | PK | Format: `CUST-001` … `CUST-006` |
 | `name` | TEXT | YES | `"Loblaws"` · `"Tim Hortons"` · `"Metro Inc"` · `"Sobeys"` · `"Bulk Barn"` · `"Second Harvest"` |
 | `type` | TEXT | YES | Channel type. **Allowed:** `retail` (grocery — highest spec) · `foodservice` (restaurants — medium) · `wholesale` (distributors, food banks — lowest spec) |
+
+---
+
+## 3. `customer_specs`
+
+**The most important table for the agent's decision logic.** One row per customer–SKU combination. Encodes exactly what each customer will and will not accept for each product.
+
+| Column | Type | Required | Description |
+|---|---|---|---|
+| `spec_id` | INTEGER | PK | Auto-increment |
+| `customer_id` | TEXT | FK | References `customers.customer_id` |
+| `sku_id` | TEXT | FK | References `products.sku_id` |
+| `max_defect_pct` | REAL | YES | Maximum acceptable defect rate as a decimal. **Examples:** `0.02` = 2% (strict retail), `0.10` = 10% (lenient foodservice). When `batches.defect_qty / batches.produced_qty >= this value`, the recovery flow fires. |
+| `repack_approved` | INTEGER | YES | `1` = repacking into an alternate format is contractually permitted. `0` = cannot recommend repack without human escalation. |
+| `b_grade_approved` | INTEGER | YES | `1` = B-grade routing (cosmetically imperfect product at a discount) is allowed. Food banks: almost always `1`. Retail chains: almost always `0`. |
+
+UNIQUE constraint on `(customer_id, sku_id)`.
+
+**Threshold ranges in seed data:**
+
+| Customer type | max_defect_pct | repack | b_grade |
+|---|---|---|---|
+| Retail (Loblaws, Metro, Sobeys) | 3–6% | mostly yes | no |
+| Foodservice (Tim Hortons) | 8–10% | yes | yes |
+| Wholesale (Bulk Barn) | 10–12% | yes | yes |
+| Food bank (Second Harvest) | 18–20% | yes | yes |
