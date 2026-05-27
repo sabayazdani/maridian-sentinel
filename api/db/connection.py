@@ -44,3 +44,14 @@ def close_db(conn: sqlite3.Connection) -> None:
     """Commit and close a connection."""
     conn.commit()
     conn.close()
+
+
+@contextmanager
+def get_db_conn() -> Generator[sqlite3.Connection, None, None]:
+    """Context manager — auto-commits and closes on exit."""
+    conn = get_db()
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
