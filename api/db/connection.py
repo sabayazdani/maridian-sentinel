@@ -1,0 +1,18 @@
+"""Database connection helpers for FGF Sentinel."""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+
+# Resolve path relative to repo root regardless of working directory
+_HERE = os.path.dirname(__file__)
+DB_PATH = os.path.normpath(os.path.join(_HERE, "..", "..", "data", "sentinel.db"))
+
+
+def get_db() -> sqlite3.Connection:
+    """Open a connection with row_factory set so columns are accessible by name."""
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
