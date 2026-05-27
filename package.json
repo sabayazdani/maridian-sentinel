@@ -8,6 +8,6 @@
     "build": "pnpm --filter web build",
     "start": "pnpm --filter web start",
     "lint": "pnpm --filter web lint",
-    "seed": "python data/seed.py"
+    "seed": "python data/seed_db.py"
   }
 }
