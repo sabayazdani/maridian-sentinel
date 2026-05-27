@@ -42,3 +42,16 @@ batches  ◄── defect_qty increments; ratio = defect_qty / produced_qty
                                                               ▼
                                                        decision_log
 ```
+
+---
+
+## The seed data — four scenarios, one demo story
+
+The database isn't filled with random data. It tells a scripted story across four batches, each designed to show a different agent behaviour during the live demo.
+
+| Batch | Line / Customer | State | What the agent shows |
+|---|---|---|---|
+| `BATCH-001` | LINE-1 / Loblaws | ✅ Normal | Defect rate at 3.4% — under the 4.0% SLA. Agent monitoring with no action needed. Shows the baseline healthy state. |
+| `BATCH-002` | LINE-2 / Tim Hortons | ⚠️ Pattern | Burn marks climbing to 9% toward the 10% SLA. Agent has flagged the supervisor. Shows the early-warning detection path. |
+| `BATCH-003` | LINE-3 / Loblaws | 🚨 Critical | 2 food_safety contamination events + overall defect rate over Loblaws' 3% SLA. Agent triggered immediate escalation. Shows the critical path. |
+| `BATCH-004` | LINE-1 / Metro | ✓ Completed | Finished at 5.2% over Metro's 5% SLA. Agent recommended repack; human accepted. Shows the full audit trail. |
