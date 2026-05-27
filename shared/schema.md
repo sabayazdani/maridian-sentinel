@@ -64,3 +64,22 @@ One row per customer account. Quality contract detail lives in `customer_specs`.
 | `b_grade_approved` | INTEGER | `1` = B-grade routing (cosmetically imperfect at discount) is allowed |
 
 UNIQUE constraint on `(customer_id, sku_id)`.
+
+---
+
+## `batches`
+
+Live ledger. One row per active production run. The table the agent watches most closely.
+
+| Column | Type | Description |
+|---|---|---|
+| `batch_id` | TEXT PK | `BATCH-001` … |
+| `sku_id` | TEXT FK | → `products.sku_id` |
+| `customer_id` | TEXT FK | → `customers.customer_id` — determines which spec row to use |
+| `line_id` | TEXT | `LINE-1` · `LINE-2` · `LINE-3` |
+| `target_qty` | INTEGER | Total units planned |
+| `produced_qty` | INTEGER | Units produced so far |
+| `defect_qty` | INTEGER | Cumulative CV-flagged defects. Core metric: `defect_qty / produced_qty` |
+| `status` | TEXT | `in_progress` · `at_risk` · `in_recovery` · `completed` · `failed` |
+| `started_at` | TEXT | ISO 8601 |
+| `expected_completion` | TEXT | ISO 8601 |
