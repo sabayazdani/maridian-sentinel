@@ -18,10 +18,13 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
-# SQLite (we DO commit data/sentinel.db once seeded; ignore stray .db files elsewhere)
+# SQLite — we DO commit the seeded DBs (data/sentinel.db + api/data/sentinel.db
+# for the Railway /api deploy root). Ignore stray .db files elsewhere + WAL sidecars.
 api/*.db
 web/*.db
 *.db-journal
+*.db-wal
+*.db-shm
 
 # Env
 .env
