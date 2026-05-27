@@ -16,3 +16,15 @@ def get_db() -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
+
+
+_SCHEMA_PATH = os.path.join(_HERE, "schema.sql")
+
+
+def init_db() -> None:
+    """Create all tables if they don't exist. Safe to call on every startup."""
+    conn = get_db()
+    with open(_SCHEMA_PATH) as f:
+        conn.executescript(f.read())
+    conn.commit()
+    conn.close()
