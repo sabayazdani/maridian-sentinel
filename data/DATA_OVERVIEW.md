@@ -98,4 +98,15 @@ For full column definitions, allowed values, and all 13 query patterns → [`DAT
 
 ---
 
+## Scope and constraints
+
+- Database engine: SQLite (file-based, no server)
+- Tables: 6
+- Seed scenarios: 4 (normal / pattern / critical / completed)
+- CV detection is handled externally — `qc_results` is the handoff point
+- No raw sensor data (oven temp, line speed) in scope
+- No ingredient or allergen tracking in scope
+
+---
+
 *FGF Sentinel Hackathon · Sprint May 25–29, 2026 · Data role — Bahar*
