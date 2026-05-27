@@ -2,6 +2,8 @@
 
 Source of truth for the SQLite schema used by `/api`. Six tables across two roles: reference data (read-only) and operational data (live + append-only).
 
+> See also: [`/data/DATA_DICTIONARY.md`](../data/DATA_DICTIONARY.md) for full column docs · [`/api/db/schema.sql`](../api/db/schema.sql) for the DDL · [`/data/queries.sql`](../data/queries.sql) for all 13 named queries.
+
 ```
 products ──────────────────┐
                            ├──── customer_specs ◄──── customers
