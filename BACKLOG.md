@@ -11,14 +11,14 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 ## Status at a glance
 
-**Today: Mon May 25 — Day 1 of 5.**
+**Today: Tue May 26 — Day 2 of 5.**
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 6 | 0 | 0 | 0 | 0 | **6 / 47** |
-| 🟡 | In progress | 1 | 1 | 0 | 0 | 0 | **2** |
+| ✅ | Done (AC + merged + deployed) | 6 | 3 | 0 | 0 | 0 | **9 / 47** |
+| 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 17 | 14 | 5 | 1 | **39** |
+| ⏳ | Not started | 2 | 15 | 14 | 5 | 1 | **37** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -26,9 +26,14 @@ Deployed:
 - Frontend: https://fgf-sentinel-web.vercel.app
 - API: https://fgf-sentinel-api-production.up.railway.app
 
-✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
-🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround); E5-T4 decision card (PR open, awaiting Mahyar review).
-⏳ remaining Mon: E2-T1 SQLite schema (Bahar), E2-T2 seed data (Bahar). Slip to Tue AM.
+✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
+✅ done Tue: E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
+🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround).
+⏳ remaining Mon (slipping into Tue): E2-T1 SQLite schema (Bahar), E2-T2 seed data (Bahar) — **critical path blocker for Saba's Tue tools and Elham's remaining agents**.
+
+**Conventions added Tue:**
+- FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
+- `/web/app/preview/` route + `_mocks.ts` shipped in PR #5 are intentional — **delete as part of E5-T2** (live SSE simulator panel) so they don't leak to production.
 
 ---
 
@@ -170,7 +175,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 |---|--------|------|------|------|---|------|------------|
 | 10 | ⏳ | **E2-T4** | Data access layer | Bahar (Data) | P0 | E2-T1 | `/api/db/queries.py` wraps all reads/writes; all reads return Pydantic models; only file importing `sqlite3` |
 | 11 | ⏳ | **E2-T3** | CV defect event mock | Bahar (Data) | P0 | E2-T2 | `/api/sim/next-defect` returns `{image_url, defect_class, severity_hint, line, timestamp, run_id}`; rotates through types |
-| 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4) | P0 | E2-T4 | Returns `{severity, type, confidence}`; deterministic; covers all 5 defect classes. Severity map: `burned_naan`/`cracked_muffin`=functional, `misshapen_cookie`/`undersized_donut`=cosmetic. **Verify against demo script in E6-T1.** |
+| 12 | ✅ | **E3-T1** | `triage_defect(event)` | ~~Saba~~ Elham (shipped in PR #4) | P0 | E2-T4 | Returns `{severity, type, confidence, severity_overridden}`; deterministic; covers all 5 defect classes. **Full severity map verified:** burned_naan/cracked_muffin=functional, misshapen_cookie/undersized_donut=cosmetic, **contaminated_bread=food_safety (0.97 confidence)**. `severity_overridden` flag lets agent trust the canonical table over CV hints — solid defensive design. |
 | 13 | ⏳ | **E3-T2** | `lookup_run_context(line, ts)` | Saba (Backend) | P0 | E2-T4 | Returns active run `{run_id, sku, customer, target_units, start_time, units_produced_so_far}` |
 | 14 | ⏳ | **E3-T3** | `lookup_customer_spec(sku, customer)` | Saba (Backend) | P0 | E2-T4 | Returns `{cosmetic_tolerance, structural_tolerance, repack_allowed, sla_fill_rate, alt_pack_formats}`; default fallback |
 | 15 | ⏳ | **E3-T5** | `check_b_grade_demand(sku, region)` | Saba (Backend) | P0 | E2-T4 | Returns `{units_needed, ppu_b_grade, deadline}`; zeros if no demand |
@@ -183,8 +188,8 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 22 | ⏳ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with per-action rationale |
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
-| 25 | ⏳ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons |
-| 26 | 🟡 | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
+| 25 | ⏳ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5 as part of this task.** |
+| 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5. **Hard-rule "overrides captured with reason" satisfied at UI layer.** `/web/app/preview/` + `_mocks.ts` from this PR must be deleted as part of E5-T2. |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
 **Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
