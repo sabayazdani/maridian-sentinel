@@ -9,7 +9,7 @@ import type {
  *
  * Tries the live `/sim/next-defect` endpoint first. If it fails (404 while
  * Bahar's E2-T3 is in flight, network error, etc.), falls back to a local
- * mock generator that rotates through all 5 defect classes.
+ * mock generator that rotates through all defect classes.
  *
  * When E2-T3 lands and the endpoint returns 200, this transparently switches
  * to live data — no UI change needed. The mock generator can be deleted
@@ -25,34 +25,46 @@ interface DefectTemplate {
 
 const DEFECT_ROTATION: DefectTemplate[] = [
   {
-    defect_class: "cracked_muffin",
+    defect_class: "crack",
     severity_hint: "cosmetic",
     line: "L1",
-    image_url: "/mock/defects/cracked-muffin.jpg",
+    image_url: "/mock/defects/crack.jpg",
   },
   {
-    defect_class: "burned_naan",
+    defect_class: "burn_mark",
     severity_hint: "functional",
     line: "L3",
-    image_url: "/mock/defects/burned-naan.jpg",
+    image_url: "/mock/defects/burn-mark.jpg",
   },
   {
-    defect_class: "misshapen_cookie",
+    defect_class: "shape_variance",
     severity_hint: "cosmetic",
     line: "L2",
-    image_url: "/mock/defects/misshapen-cookie.jpg",
+    image_url: "/mock/defects/shape-variance.jpg",
   },
   {
-    defect_class: "undersized_donut",
+    defect_class: "size_out_of_spec",
     severity_hint: "functional",
     line: "L1",
-    image_url: "/mock/defects/undersized-donut.jpg",
+    image_url: "/mock/defects/size-out-of-spec.jpg",
   },
   {
-    defect_class: "contaminated_bread",
+    defect_class: "contamination",
     severity_hint: "food_safety",
     line: "L2",
-    image_url: "/mock/defects/contaminated-bread.jpg",
+    image_url: "/mock/defects/contamination.jpg",
+  },
+  {
+    defect_class: "missing_topping",
+    severity_hint: "cosmetic",
+    line: "L2",
+    image_url: "/mock/defects/missing-topping.jpg",
+  },
+  {
+    defect_class: "underbaked",
+    severity_hint: "functional",
+    line: "L3",
+    image_url: "/mock/defects/underbaked.jpg",
   },
 ];
 
