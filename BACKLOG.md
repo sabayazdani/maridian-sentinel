@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (AC + merged + deployed) | 6 | 2 | 0 | 0 | 0 | **8 / 47** |
-| 🟡 | In progress | 1 | 0 | 0 | 0 | 0 | **1** |
+| ✅ | Done (AC + merged + deployed) | 6 | 0 | 0 | 0 | 0 | **6 / 47** |
+| 🟡 | In progress | 1 | 1 | 0 | 0 | 0 | **2** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 2 | 16 | 14 | 5 | 1 | **38** |
+| ⏳ | Not started | 2 | 17 | 14 | 5 | 1 | **39** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -26,8 +26,8 @@ Deployed:
 - Frontend: https://fgf-sentinel-web.vercel.app
 - API: https://fgf-sentinel-api-production.up.railway.app
 
-✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world, E3-T1 triage_defect tool (PR #4, shipped by Elham), E4-T2 Triage agent (PR #4).
-🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround).
+✅ done: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
+🟡 in flight: E1-T2 Vercel (2/3 AC; auto-deploy on push not wired — collaborator role limit on Bahar's free private repo; Mahyar runs `vercel --prod` manually after each main push as workaround); E5-T4 decision card (PR open, awaiting Mahyar review).
 ⏳ remaining Mon: E2-T1 SQLite schema (Bahar), E2-T2 seed data (Bahar). Slip to Tue AM.
 
 ---
@@ -184,7 +184,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 23 | ⏳ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options with score + one-line justification |
 | 24 | ⏳ | **E4-T5** | Decision agent | Mahyar + Elham (**pair**) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; checks pattern via recent-defects; if confidence < threshold, escalates with reason; calls `log_decision` |
 | 25 | ⏳ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons |
-| 26 | ⏳ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
+| 26 | 🟡 | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
 **Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
