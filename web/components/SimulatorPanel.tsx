@@ -11,8 +11,8 @@ import { getNextDefect, type DefectSource } from "@/lib/simulator";
 /**
  * E5-T2 — Defect simulator panel.
  *
- * Button posts to `/sim/next-defect` (via `lib/simulator`, which falls
- * back to a local mock while Bahar's E2-T3 is in flight). Each result is
+ * Button posts to `/sim/next-defect` (via `lib/simulator`, with mock
+ * fallback if the API is unreachable). Each result is
  * pushed onto a small in-memory queue rendered as a list.
  *
  * Tested against NVDA:
@@ -156,9 +156,8 @@ export function SimulatorPanel() {
             Simulate next defect
           </h2>
           <p className="text-[14px] text-muted leading-relaxed max-w-md">
-            POSTs to <code className="font-mono">/sim/next-defect</code>. Falls
-            back to a local mock generator while Bahar&rsquo;s endpoint is in
-            flight.
+            POSTs to <code className="font-mono">/sim/next-defect</code>. Uses a
+            local mock only when the API is unreachable.
           </p>
         </div>
         <button
@@ -180,8 +179,8 @@ export function SimulatorPanel() {
           role="status"
           className="text-[11px] font-mono uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-300 rounded-sm px-3 py-2"
         >
-          Using mock data — backend <code>/sim/next-defect</code> not yet
-          available
+          Using mock data — could not reach{" "}
+          <code>/sim/next-defect</code>
         </div>
       )}
 
