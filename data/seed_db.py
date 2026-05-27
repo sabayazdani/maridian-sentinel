@@ -92,3 +92,32 @@ customers = [
     ("CUST-006", "Second Harvest", "wholesale"),
 ]
 cur.executemany("INSERT OR IGNORE INTO customers VALUES (?,?,?)", customers)
+
+# ── SEED: CUSTOMER SPECS ──────────────────────────────────────────────────────
+# (customer_id, sku_id, max_defect_pct, repack_approved, b_grade_approved)
+
+specs = [
+    # Loblaws — tight tolerance, no B-grade
+    ("CUST-001", "SKU-001", 0.04, 1, 0),
+    ("CUST-001", "SKU-002", 0.04, 1, 0),
+    ("CUST-001", "SKU-004", 0.03, 0, 0),
+    # Tim Hortons — foodservice, more forgiving
+    ("CUST-002", "SKU-003", 0.10, 1, 1),
+    ("CUST-002", "SKU-006", 0.08, 1, 1),
+    # Metro — mid tolerance
+    ("CUST-003", "SKU-001", 0.06, 1, 0),
+    ("CUST-003", "SKU-005", 0.07, 1, 1),
+    # Sobeys
+    ("CUST-004", "SKU-002", 0.05, 1, 0),
+    ("CUST-004", "SKU-004", 0.05, 1, 0),
+    # Bulk Barn — accepts B-grade
+    ("CUST-005", "SKU-003", 0.12, 1, 1),
+    ("CUST-005", "SKU-005", 0.10, 1, 1),
+    # Second Harvest — food bank, very flexible
+    ("CUST-006", "SKU-001", 0.20, 1, 1),
+    ("CUST-006", "SKU-006", 0.18, 1, 1),
+]
+cur.executemany(
+    "INSERT OR IGNORE INTO customer_specs(customer_id,sku_id,max_defect_pct,repack_approved,b_grade_approved) VALUES (?,?,?,?,?)",
+    specs,
+)
