@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import time
 from dataclasses import dataclass, field
@@ -18,6 +19,10 @@ import anthropic
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Server-side tool log (E1-T6). One line per tool call — {tool, args, latency_ms}
+# — captured in Railway's log stream for ops debugging during rehearsal/demo.
+_tool_log = logging.getLogger("sentinel.tools")
 
 MODEL = "claude-sonnet-4-5"
 MAX_TOKENS = 4096
@@ -91,6 +96,20 @@ async def _execute_tool(
 
     record.result = result
     record.latency_ms = int((time.monotonic() - t0) * 1000)
+
+    # E1-T6: structured server-side log per tool call. Args only (not the full
+    # result payload — too noisy); failed calls logged at WARNING so they're
+    # easy to spot in Railway logs.
+    if isinstance(result, dict) and "error" in result:
+        _tool_log.warning(
+            "tool=%s args=%s latency_ms=%s error=%s",
+            block.name, block.input, record.latency_ms, result["error"],
+        )
+    else:
+        _tool_log.info(
+            "tool=%s args=%s latency_ms=%s",
+            block.name, block.input, record.latency_ms,
+        )
 
     tool_result_msg = {
         "type": "tool_result",
