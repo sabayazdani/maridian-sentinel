@@ -1,4 +1,33 @@
-"""E4-T5 — Decision Agent."""
+"""Decision Agent — fourth stage in the defect-handling pipeline.
+
+Responsibility: Select a single final action from the scored options and log it
+to the audit trail. Applies hard override rules before accepting the top-scored
+option:
+    - food_safety flag  → always escalate to Line Lead
+    - confidence < 0.5  → escalate rather than act autonomously
+    - repeated pattern on the same line in the last 10 min → escalate
+
+Inputs:
+    event          – DefectEvent (event_id, run_id, line, defect_class)
+    triage         – Triage result {severity, type, confidence, requires_food_safety_review}
+    scored_options – Ranked options from the Scorer Agent
+
+Tools:
+    query_recent_defects – Checks SQLite for repeat occurrences on the same line
+                           within a rolling window; sets pattern_detected flag
+    log_decision         – Writes the final decision to the decisions audit table
+
+Output JSON (AgentDecision):
+    {
+        "action": str,
+        "reasoning": str,
+        "recovery_value_usd": float,
+        "vs_discard_delta_usd": float,
+        "confidence": float,
+        "escalated": bool,
+        "agent_chain": ["triage", "options", "scorer", "decision"]
+    }
+"""
 
 from __future__ import annotations
 

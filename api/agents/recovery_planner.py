@@ -1,4 +1,47 @@
-"""E4-T8 — Recovery Planner Agent."""
+"""Recovery Planner Agent — sixth (conditional) stage in the defect-handling pipeline.
+
+Triggered only when the Batch Tracker reports an SLA breach. Proposes 1–3
+concrete recovery actions for the Line Lead to choose from, and drafts a
+customer-facing fulfillment status update for the Account Manager to review
+before sending. The agent never sends the message autonomously.
+
+Recovery types:
+    extend       – Schedule additional production time to recover the shortfall
+    substitute   – Fulfill with an alternate approved SKU
+    partial_ship – Ship available prime units and notify customer of shortfall
+                   (always included as the guaranteed fallback option)
+
+Input:
+    batch_ledger – BatchLedgerEntry from the Batch Tracker Agent (including shortfall)
+
+Tool — propose_recovery_action:
+    Generates ranked recovery options based on raw material availability,
+    scheduled capacity, and substitute SKU mappings. Returns options with
+    cost estimates and feasibility flags.
+
+Output JSON:
+    {
+        "proposals": [
+            {
+                "type": "extend" | "substitute" | "partial_ship",
+                "units": int,
+                "estimated_time_min": int,
+                "raw_material_ok": bool,
+                "cost_estimate_usd": float,
+                "recommended": bool,
+                "rationale": str
+            }
+        ],
+        "customer_draft": {
+            "customer": str,
+            "batch_id": str,
+            "subject": str,
+            "body": str,
+            "tone": str,
+            "ready_to_send": false
+        }
+    }
+"""
 
 from __future__ import annotations
 
