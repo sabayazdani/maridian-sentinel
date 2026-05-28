@@ -110,7 +110,7 @@ These are shared files. If two people edit them in parallel branches, merge conf
 |---|---|---|
 | Frontend | Next.js 14 (App Router) + TypeScript + Tailwind | App Router, RSC where possible |
 | Backend | FastAPI + Python 3.11+ | Async endpoints, Pydantic v2 |
-| Agents | Anthropic SDK direct (no LangGraph) | `claude-sonnet-4-5` for agents |
+| Agents | Anthropic SDK direct (no LangGraph) | `claude-haiku-4-5-20251001` for agents (changed from `claude-sonnet-4-5` on Thu May 28 for rate-limit headroom + lower latency on 5-agent chain — PR #17) |
 | Data | SQLite (file-based) | Single DB file checked into `/data` |
 | Frontend deploy | Vercel | Free tier |
 | Backend deploy | Railway | No Postgres add-on for MVP |
