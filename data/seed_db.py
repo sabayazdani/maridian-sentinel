@@ -25,6 +25,11 @@ DROP TABLE IF EXISTS decision_log;
 DROP TABLE IF EXISTS qc_results;
 DROP TABLE IF EXISTS customer_specs;
 DROP TABLE IF EXISTS batches;
+DROP TABLE IF EXISTS notify_people;
+DROP TABLE IF EXISTS actions;
+DROP TABLE IF EXISTS involved_people;
+DROP TABLE IF EXISTS line_status;
+DROP TABLE IF EXISTS problems;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS customers;
 DROP TABLE IF EXISTS products;
@@ -118,6 +123,59 @@ CREATE TABLE users (
     line_id      TEXT,
     location     TEXT,
     email        TEXT    NOT NULL UNIQUE
+);
+
+-- ── notify_people ────────────────────────────────────────────────────────────
+CREATE TABLE notify_people (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id     TEXT    NOT NULL REFERENCES problems(problem_id),
+    name           TEXT    NOT NULL,
+    role           TEXT    NOT NULL,
+    availability   TEXT    NOT NULL,
+    responsibility TEXT    NOT NULL DEFAULT 'secondary'
+                   CHECK(responsibility IN ('oncall','primary','secondary'))
+);
+
+-- ── actions ──────────────────────────────────────────────────────────────────
+CREATE TABLE actions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    work       TEXT    NOT NULL,
+    quality    TEXT    NOT NULL DEFAULT 'semigood'
+               CHECK(quality IN ('good','semigood','bad'))
+);
+
+-- ── involved_people ──────────────────────────────────────────────────────────
+CREATE TABLE involved_people (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    role       TEXT    NOT NULL,
+    station    TEXT,
+    priority   TEXT    NOT NULL DEFAULT 'mid'
+               CHECK(priority IN ('high','mid','low'))
+);
+
+-- ── line_status ──────────────────────────────────────────────────────────────
+CREATE TABLE line_status (
+    line_id TEXT PRIMARY KEY,
+    status  TEXT NOT NULL DEFAULT 'safe'
+            CHECK(status IN ('safe','need_action'))
+);
+
+-- ── problems ─────────────────────────────────────────────────────────────────
+CREATE TABLE problems (
+    problem_id   TEXT    PRIMARY KEY,
+    sku_id       TEXT    NOT NULL REFERENCES products(sku_id),
+    product_name TEXT    NOT NULL,
+    users        TEXT    NOT NULL,   -- JSON array of user IDs (integers)
+    line_id      TEXT    NOT NULL,
+    description  TEXT    NOT NULL,
+    customers    TEXT    NOT NULL,   -- JSON array of customer_ids
+    status       TEXT    NOT NULL DEFAULT 'open'
+                         CHECK(status IN ('open','in_progress','resolved')),
+    created_at   TEXT    NOT NULL
 );
 
 -- ── indexes ──────────────────────────────────────────────────────────────────
@@ -684,6 +742,231 @@ cur.executemany(
     users,
 )
 
+# ── SEED: PROBLEMS (20 active quality incidents) ─────────────────────────────
+_prod_info = {
+    row[0]: {"name": row[1], "lines": json.loads(row[2]), "cust_names": json.loads(row[3])}
+    for row in cur.execute("SELECT sku_id, name, line, customers FROM products")
+}
+_uid  = {row[0]: row[1] for row in cur.execute("SELECT username, id FROM users")}
+_cid  = {row[0]: row[1] for row in cur.execute("SELECT name, customer_id FROM customers")}
+
+# (sku_id, status, created_at, description)
+PROB_TEMPLATES = [
+    ("SKU-001","open",        "2026-05-26T06:12:00","Crack defect rate at 7.2%, exceeding Loblaws SLA of 5%. Oven temperature instability in Zone 3 suspected — maintenance ticket open."),
+    ("SKU-009","resolved",    "2026-05-22T09:45:00","Size out-of-spec: 6.1% units overweight. Dough divider recalibrated; issue cleared after 2 consecutive passing batches."),
+    ("SKU-014","in_progress", "2026-05-25T14:00:00","Underbake rate rising — 3.8% flagged by CV camera. Griddle surface temperature audit in progress; second thermocouple replaced."),
+    ("SKU-020","open",        "2026-05-27T10:15:00","Burn marks detected on 5.6% of units. Steam injection valve partially blocked; engineer on-site for inspection."),
+    ("SKU-041","resolved",    "2026-05-27T08:30:00","Shape variance resolved: rounder tension adjusted, test batch passed QC. Tim Hortons spec met."),
+    ("SKU-048","resolved",    "2026-05-20T11:00:00","Burn marks at 8.0% in first oven zone. Deck temperature reduced by 10°C; all subsequent batches passed QC."),
+    ("SKU-055","resolved",    "2026-05-25T07:15:00","Defect rate resolved: repack completed, all pallets cleared. Metro SLA restored."),
+    ("SKU-063","resolved",    "2026-05-27T13:00:00","Missing topping resolved: coater nozzle cleared, seed coverage back to spec."),
+    ("SKU-091","open",        "2026-05-28T06:00:00","Shape variance: 5.3% outside oval tolerance. Stretching arm pressure reading inconsistent. Sobeys SLA at risk if not resolved by next run."),
+    ("SKU-097","resolved",    "2026-05-21T10:30:00","Contamination risk: garlic debris found in seal zone. Line halted, full clean-in-place completed; cleared by QA supervisor within 90 min."),
+    ("SKU-104","in_progress", "2026-05-26T08:00:00","Size out-of-spec: 6.2% overweight. Portioning hopper spring tension recalibrated; monitoring next 3 batches before sign-off."),
+    ("SKU-116","open",        "2026-05-28T07:00:00","Burn marks at 7.8%. Deck oven Zone 2 thermocouple fault suspected. Maintenance ticket open; currently running at 90% capacity."),
+    ("SKU-122","resolved",    "2026-05-19T15:00:00","Topping adhesion failure: 9.1% units missing topping post-bake. Oil spray nozzle replaced; subsequent batch passed 100% visual inspection."),
+    ("SKU-129","in_progress", "2026-05-24T09:00:00","Crack defects: 5.4% in pack. Proofing chamber humidity dropped below 75% RH. Humidifier serviced; monitoring ongoing."),
+    ("SKU-141","open",        "2026-05-27T06:30:00","Shape variance: 5.0% non-round after proof. Loblaws SLA at threshold. Proof time extended 10 min — awaiting QC confirmation."),
+    ("SKU-150","resolved",    "2026-05-23T12:00:00","Size out-of-spec: 7.3% underweight. Dough divider piston seal worn; replaced and recalibrated. Resolved after one validation batch."),
+    ("SKU-158","in_progress", "2026-05-25T08:00:00","Seed coverage failure: 14% units under-seeded. Tim Hortons SLA breach imminent. Coating drum audit in progress; interim manual inspection added."),
+    ("SKU-164","open",        "2026-05-28T05:45:00","Burn marks: 6.2% of units. Convection fan motor speed drop detected. Electrician on-site; batch yield at 78% while running diagnostics."),
+    ("SKU-173","in_progress", "2026-05-26T11:00:00","Underbake defects: 4.9%. Oven door gasket seal degraded; replacement fitted, re-validation run of 2 batches underway before full restart."),
+    ("SKU-181","open",        "2026-05-28T07:30:00","Lamination failure: 8.1% insufficient layers. Butter block temperature too high during lamination. Chiller set-point lowered; next run scheduled in 3 hrs."),
+]
+
+problems = []
+for i, (sku, status, created_at, desc) in enumerate(PROB_TEMPLATES, start=1):
+    p     = _prod_info[sku]
+    line  = p["lines"][0]
+    u_ids = [_uid[u] for u in LINE_USERS.get(line, []) if u in _uid]
+    c_ids = [_cid[cn] for cn in p["cust_names"] if cn in _cid]
+    problems.append((
+        f"PROB-{i:03d}", sku, p["name"],
+        json.dumps(u_ids), line, desc,
+        json.dumps(c_ids), status, created_at,
+    ))
+
+cur.executemany(
+    "INSERT INTO problems VALUES (?,?,?,?,?,?,?,?,?)",
+    problems,
+)
+
+# ── SEED: NOTIFY_PEOPLE ──────────────────────────────────────────────────────
+_ONCALL_ROLES  = {"line supervisor","shift supervisor","qa lead","qa manager","plant manager"}
+_PRIMARY_ROLES = {"quality inspector","qa inspector","food safety officer",
+                  "production coord.","shift engineer","b-grade coordinator",
+                  "process tech","maintenance tech"}
+
+def _responsibility(role: str) -> str:
+    rl = role.lower()
+    if rl in _ONCALL_ROLES:  return "oncall"
+    if rl in _PRIMARY_ROLES: return "primary"
+    return "secondary"
+
+# build user lookups: id → (name, role, location) and id → availability
+_notify_user = {
+    row[0]: (row[1], row[2], row[3])
+    for row in cur.execute("SELECT id, name, role, availability FROM users")
+}
+
+notify = []
+for prob_id, users_json in cur.execute("SELECT problem_id, users FROM problems"):
+    for uid in json.loads(users_json):
+        if uid in _notify_user:
+            name, role, avail = _notify_user[uid]
+            notify.append((prob_id, name, role, avail, _responsibility(role)))
+
+cur.executemany(
+    "INSERT INTO notify_people(problem_id,name,role,availability,responsibility) VALUES (?,?,?,?,?)",
+    notify,
+)
+
+# ── SEED: ACTIONS ────────────────────────────────────────────────────────────
+# (problem_id, name, work, quality)
+ACTION_ROWS = [
+    # PROB-001 — Crack defects, oven temp instability
+    ("PROB-001","Recalibrate Oven Zone 3",       "Adjust Zone 3 to 218°C; validate with thermocouple probe before next batch.",                  "good"),
+    ("PROB-001","Increase QC Sampling Rate",     "Double CV camera sampling on LINE-1 until defect rate returns below 5% SLA.",                  "semigood"),
+    ("PROB-001","Repack as B-Grade",             "Sort cracked units; repack conforming ones as B-grade for Bulk Barn fulfilment.",               "semigood"),
+    ("PROB-001","Halt and Deep-Inspect Line",    "Stop LINE-1 for full oven inspection; resume only after QA sign-off.",                          "bad"),
+    # PROB-002 — Size out-of-spec overweight, resolved
+    ("PROB-002","Recalibrate Dough Divider",     "Set divider to 57 g ±3 g; run 50-unit weight validation before full restart.",                  "good"),
+    ("PROB-002","Increase Weight-Check Freq.",   "Sample every 20th unit on the line scale for the remainder of shift.",                          "semigood"),
+    ("PROB-002","Accept Weight Variance",        "Log deviation and ship within secondary ±8% tolerance for current batch only.",                  "bad"),
+    # PROB-003 — Underbake rate, griddle thermocouple
+    ("PROB-003","Replace Griddle Thermocouple",  "Install new thermocouple on Zone 2; verify temperature uniformity before restart.",             "good"),
+    ("PROB-003","Extend Bake Time 30 Seconds",   "Temporarily increase bake time as interim while replacement thermocouple is sourced.",          "semigood"),
+    ("PROB-003","Add Manual Colour Check",       "Assign operator to check colour on every 10th unit until thermocouple is replaced.",            "semigood"),
+    ("PROB-003","Scrap Current Batch",           "Dispose of in-progress batch to prevent underbaked units from reaching packaging.",             "bad"),
+    # PROB-004 — Burn marks, steam injection valve
+    ("PROB-004","Repair Steam Injection Valve",  "Replace blocked valve; run empty oven cycle to verify steam distribution before restart.",      "good"),
+    ("PROB-004","Lower Oven Temp by 10°C",       "Reduce to 210°C as interim to reduce surface burning while valve is repaired.",                 "semigood"),
+    ("PROB-004","Divert to B-Grade",             "Route burn-marked batch to Second Harvest as B-grade donation channel.",                        "semigood"),
+    ("PROB-004","Scrap Affected Batch",          "Dispose of burn-marked units; resume only after valve repair is confirmed.",                    "bad"),
+    # PROB-005 — Everything Bagel shape variance, resolved
+    ("PROB-005","Tune Rounder Tension",          "Adjust rounder spring to 4.2 N·m; validate on 30-unit sample before full run.",                 "good"),
+    ("PROB-005","Manual Shape Check at Exit",    "Assign operator to visual-check every 20th bagel off the rounder for roundness.",               "semigood"),
+    ("PROB-005","Ship with Logged Variance",     "Accept minor variance and ship; document deviation against Tim Hortons spec.",                  "bad"),
+    # PROB-006 — Burn marks 8%, deck temp
+    ("PROB-006","Reduce Deck Temperature",       "Lower Zone 1 deck by 10°C to 220°C; revalidate colour score with QA.",                         "good"),
+    ("PROB-006","Increase Inter-Batch Cooling",  "Add 3-minute cooling cycle between batches to prevent deck heat buildup.",                      "semigood"),
+    ("PROB-006","Adjust CV Colour Threshold",    "Tune camera burn threshold only — risks masking real defects without fixing root cause.",        "bad"),
+    # PROB-007 — Defect rate vs Metro SLA, repack
+    ("PROB-007","Repack as B-Grade",             "Sort non-conforming units into B-grade trays; fulfil Metro order with passing units only.",     "good"),
+    ("PROB-007","Extend Production Run",         "Run 500 additional units to offset defect volume and meet Metro order quantity.",               "semigood"),
+    ("PROB-007","Request SLA Waiver from Metro", "Contact Metro account manager for a short-term defect tolerance increase.",                     "semigood"),
+    ("PROB-007","Hold Shipment for Re-Inspect",  "Quarantine full batch; 100% re-inspect before any release decision.",                          "bad"),
+    # PROB-008 — Missing topping, coater nozzle clogged
+    ("PROB-008","Clean Coater Nozzle",           "Disassemble and flush nozzle; run 10-unit seed coverage test before full restart.",             "good"),
+    ("PROB-008","Manual Seeding Station",        "Assign operator to hand-seed product while coater nozzle is being cleared.",                   "semigood"),
+    ("PROB-008","Re-seed Affected Units",        "Return flagged units through coater for a second pass after nozzle is cleared.",               "semigood"),
+    ("PROB-008","Ship Without Full Topping",     "Release batch with reduced topping; log as cosmetic deviation — SLA risk.",                    "bad"),
+    # PROB-009 — Naan shape variance, stretching arm
+    ("PROB-009","Recalibrate Stretching Arm",    "Adjust arm pressure to 2.8 bar; verify oval shape on 20-unit sample run.",                     "good"),
+    ("PROB-009","Manual Stretch Interim",        "Hand-stretch naan to spec while stretcher is serviced; slower but shape-controlled.",          "semigood"),
+    ("PROB-009","Notify Sobeys of Variance",     "Alert Sobeys account manager; confirm if current shape is within secondary tolerance.",         "semigood"),
+    ("PROB-009","Scrap Out-of-Spec Units",       "Remove visibly non-oval naans before packaging — protects SLA but causes high yield loss.",    "bad"),
+    # PROB-010 — Contamination risk, CIP completed
+    ("PROB-010","Full Clean-In-Place (CIP)",     "Run CIP cycle on LINE-3 seal zone; swab-test before restart. Required QA protocol.",           "good"),
+    ("PROB-010","Extend Post-CIP Hold",          "Hold line 30 min after CIP for swab results before resuming any production.",                  "semigood"),
+    ("PROB-010","Increase Allergen Monitoring",  "Add mid-shift allergen swab check for remainder of week as preventive measure.",               "semigood"),
+    # PROB-011 — Naan size out-of-spec overweight
+    ("PROB-011","Recalibrate Portioning Hopper", "Adjust hopper gate by -2 mm; validate on 30-unit weight sample before resuming.",              "good"),
+    ("PROB-011","Add Inline Weight Scale",       "Install temporary scale after divider to catch overweight units in real time.",                 "semigood"),
+    ("PROB-011","Reclassify as Bulk Product",    "Route overweight units to bulk-tray format; fulfil institutional foodservice orders.",          "semigood"),
+    ("PROB-011","Ship at Current Weight",        "Log deviation and ship within ±8% secondary tolerance — risk of customer complaint.",          "bad"),
+    # PROB-012 — Flatbread burn marks, thermocouple fault
+    ("PROB-012","Replace Zone 2 Thermocouple",  "Install replacement; run empty deck cycle at 260°C to verify uniform heat before restart.",    "good"),
+    ("PROB-012","Reduce Deck to 250°C",          "Lower bake temp as interim to reduce burn rate while thermocouple repair is pending.",         "semigood"),
+    ("PROB-012","Divert to LINE-4",              "Temporarily shift flatbread run to LINE-4 while LINE-5 deck is being repaired.",               "semigood"),
+    ("PROB-012","Continue at Reduced Capacity",  "Run at 90% with elevated burn rate until shift end — SLA breach risk.",                       "bad"),
+    # PROB-013 — Topping adhesion failure, nozzle replaced
+    ("PROB-013","Replace Oil Spray Nozzle",      "Swap blocked nozzle; verify spray pattern covers ≥95% of flatbread surface.",                  "good"),
+    ("PROB-013","Manual Oil Application",        "Brush oil on product by hand as interim until nozzle replacement is fitted.",                  "semigood"),
+    ("PROB-013","Re-apply Topping Post-Bake",    "Pass affected batch through manual topping rework station — extra labour cost.",               "bad"),
+    # PROB-014 — Crack defects, humidity drop
+    ("PROB-014","Service Proofing Humidifier",   "Refill and service humidifier; set to 80% RH, hold 20 min before restarting line.",            "good"),
+    ("PROB-014","Extend Proofing Time 10 Min",   "Compensate for low humidity with longer proof to reduce surface cracking.",                    "semigood"),
+    ("PROB-014","Increase Dough Hydration 1%",   "Add 1% water to mix to reduce cracking risk until humidifier is fixed.",                      "semigood"),
+    ("PROB-014","Route Current Batch to B-Grade","Divert cracked units to B-grade; restart only after humidifier is serviced.",                 "bad"),
+    # PROB-015 — Brioche Slider Bun shape variance
+    ("PROB-015","Extend Proof Time 10 Minutes",  "Allow extra proofing to achieve rounder shape; monitor expansion before bake.",                "good"),
+    ("PROB-015","Adjust Moulder Pressure",       "Reduce moulding pressure by 5% to allow more natural round expansion during proof.",          "semigood"),
+    ("PROB-015","Notify Loblaws Account Mgr",    "Alert Loblaws of minor shape variance; confirm whether within secondary tolerance.",           "semigood"),
+    ("PROB-015","Repack as Foodservice Singles",  "Repack non-conforming buns as singles for Tim Hortons foodservice — yield loss.",             "bad"),
+    # PROB-016 — Ciabatta Roll underweight, divider seal
+    ("PROB-016","Replace Divider Piston Seal",   "Swap worn seal; recalibrate divider to 80 g ±4 g; run 50-unit validation batch.",             "good"),
+    ("PROB-016","Run Post-Repair Validation",    "Produce 100-unit test run post-repair; confirm weight consistency before full restart.",       "semigood"),
+    ("PROB-016","Ship Within Secondary Spec",    "Log underweight deviation; ship to foodservice channel within ±8% tolerance.",                "bad"),
+    # PROB-017 — Seed coverage failure, coating drum
+    ("PROB-017","Audit and Repair Coating Drum", "Inspect drum paddles; clean and replace worn parts before returning to full speed.",           "good"),
+    ("PROB-017","Deploy Manual Seed Station",    "Two operators hand-seed buns temporarily; slower pace but coverage guaranteed.",              "semigood"),
+    ("PROB-017","Alert Tim Hortons Account Mgr", "Notify customer of coverage issue; request short-term variance before SLA breach.",           "semigood"),
+    ("PROB-017","Hold Shipment Pending Repair",  "Quarantine batch; release only after drum is validated at ≥90% seed coverage.",               "bad"),
+    # PROB-018 — Cheese Bun burn marks, fan motor
+    ("PROB-018","Inspect and Replace Fan Motor", "Run motor diagnostics; replace if speed deviation >5% from set-point.",                       "good"),
+    ("PROB-018","Reduce Bake Temp by 8°C",       "Lower convection oven to 182°C as interim to reduce burn rate while fan is repaired.",        "semigood"),
+    ("PROB-018","Increase Visual Inspection",    "Sample every 15th unit for colour score while fan issue remains unresolved.",                  "semigood"),
+    ("PROB-018","Scrap Affected Batch",          "Dispose of burn-marked units; resume only after fan motor is repaired and validated.",         "bad"),
+    # PROB-019 — Sub Roll underbake, door gasket
+    ("PROB-019","Replace Oven Door Gasket",      "Install new door seal; run empty oven validation at 190°C before restarting production.",     "good"),
+    ("PROB-019","Increase Bake Time 2 Minutes",  "Compensate for heat loss through degraded seal; set to 16 min until seal is replaced.",       "semigood"),
+    ("PROB-019","Run Post-Repair Validation",    "Produce 50-unit test run post-repair; confirm internal temp ≥88°C before full restart.",      "semigood"),
+    ("PROB-019","Manual Doneness Check",         "Assign operator to break-test every 20th roll for doneness while seal repair is pending.",    "bad"),
+    # PROB-020 — Croissant lamination failure, butter temp
+    ("PROB-020","Lower Chiller Set-Point",       "Reduce butter block chiller to 14°C; rest dough 30 min before next lamination pass.",         "good"),
+    ("PROB-020","Add Rest Between Folds",        "Insert 15-minute chill rest between each book-fold to prevent butter smearing.",              "semigood"),
+    ("PROB-020","Relaminate Remaining Dough",    "Return unbaked dough blocks to lamination now that temperature is corrected.",                "semigood"),
+    ("PROB-020","Scrap Over-Tempered Dough",     "Dispose of current batch; start fresh with corrected butter temperature.",                    "bad"),
+]
+
+cur.executemany(
+    "INSERT INTO actions(problem_id,name,work,quality) VALUES (?,?,?,?)",
+    ACTION_ROWS,
+)
+
+# ── SEED: INVOLVED_PEOPLE ───────────────────────────────────────────────────
+_HIGH_ROLES = {"line supervisor","shift supervisor","qa lead","qa manager","plant manager"}
+_LOW_ROLES  = {"maintenance tech","process tech","it support","data analyst",
+               "hr manager","safety inspector"}
+
+def _priority(role: str) -> str:
+    rl = role.lower()
+    if rl in _HIGH_ROLES: return "high"
+    if rl in _LOW_ROLES:  return "low"
+    return "mid"
+
+# build user lookup: id → (name, role, location)
+_user_by_id = {
+    row[0]: (row[1], row[2], row[3])
+    for row in cur.execute("SELECT id, name, role, location FROM users")
+}
+
+involved = []
+for prob_id, users_json in cur.execute("SELECT problem_id, users FROM problems"):
+    for uid in json.loads(users_json):
+        if uid in _user_by_id:
+            name, role, station = _user_by_id[uid]
+            involved.append((prob_id, name, role, station, _priority(role)))
+
+cur.executemany(
+    "INSERT INTO involved_people(problem_id,name,role,station,priority) VALUES (?,?,?,?,?)",
+    involved,
+)
+
+# ── SEED: LINE_STATUS ────────────────────────────────────────────────────────
+# A line is 'need_action' if it has any open or in_progress problem.
+_active_lines = {
+    row[0] for row in cur.execute(
+        "SELECT DISTINCT line_id FROM problems WHERE status != 'resolved'"
+    )
+}
+ALL_LINES = ["LINE-1", "LINE-2", "LINE-3", "LINE-4", "LINE-5", "LINE-6", "LINE-7"]
+cur.executemany(
+    "INSERT INTO line_status VALUES (?,?)",
+    [(line, "need_action" if line in _active_lines else "safe") for line in ALL_LINES],
+)
+
 db.commit()
 db.close()
 print("✅ sentinel.db created successfully")
@@ -691,7 +974,7 @@ print("✅ sentinel.db created successfully")
 # ── SANITY CHECK ─────────────────────────────────────────────────────────────
 db2 = sqlite3.connect(DB_PATH)
 db2.row_factory = sqlite3.Row
-for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log", "users"]:
+for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log", "users", "problems", "actions", "notify_people", "involved_people", "line_status"]:
     count = db2.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     print(f"  {table:<20} {count:>3} rows")
 db2.close()

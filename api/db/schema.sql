@@ -102,6 +102,65 @@ CREATE TABLE IF NOT EXISTS users (
     email        TEXT    NOT NULL UNIQUE
 );
 
+-- ── notify_people ────────────────────────────────────────────────────────────
+-- One row per user per problem. Powers the Line Detail — Notify tab.
+CREATE TABLE IF NOT EXISTS notify_people (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id     TEXT    NOT NULL REFERENCES problems(problem_id),
+    name           TEXT    NOT NULL,
+    role           TEXT    NOT NULL,
+    availability   TEXT    NOT NULL,
+    responsibility TEXT    NOT NULL DEFAULT 'secondary'
+                   CHECK(responsibility IN ('oncall','primary','secondary'))
+);
+
+-- ── actions ──────────────────────────────────────────────────────────────────
+-- Recommended actions per problem. Powers the Line Detail — Action Tab.
+CREATE TABLE IF NOT EXISTS actions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    work       TEXT    NOT NULL,
+    quality    TEXT    NOT NULL DEFAULT 'semigood'
+               CHECK(quality IN ('good','semigood','bad'))
+);
+
+-- ── involved_people ──────────────────────────────────────────────────────────
+-- One row per user per problem. Powers the Line Detail — Involved People tab.
+CREATE TABLE IF NOT EXISTS involved_people (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    role       TEXT    NOT NULL,
+    station    TEXT,
+    priority   TEXT    NOT NULL DEFAULT 'mid'
+               CHECK(priority IN ('high','mid','low'))
+);
+
+-- ── line_status ──────────────────────────────────────────────────────────────
+-- One row per production line. Status is 'need_action' when any open/in_progress
+-- problem exists for that line; 'safe' otherwise.
+CREATE TABLE IF NOT EXISTS line_status (
+    line_id TEXT PRIMARY KEY,
+    status  TEXT NOT NULL DEFAULT 'safe'
+            CHECK(status IN ('safe','need_action'))
+);
+
+-- ── problems ─────────────────────────────────────────────────────────────────
+-- Active quality incidents on the production floor. One row per open issue.
+CREATE TABLE IF NOT EXISTS problems (
+    problem_id   TEXT    PRIMARY KEY,              -- e.g. PROB-001
+    sku_id       TEXT    NOT NULL REFERENCES products(sku_id),
+    product_name TEXT    NOT NULL,                 -- denormalised for fast reads
+    users        TEXT    NOT NULL,                 -- JSON array of user IDs (integers)
+    line_id      TEXT    NOT NULL,                 -- LINE-1 … LINE-7
+    description  TEXT    NOT NULL,
+    customers    TEXT    NOT NULL,                 -- JSON array of customer_ids
+    status       TEXT    NOT NULL DEFAULT 'open'
+                         CHECK(status IN ('open','in_progress','resolved')),
+    created_at   TEXT    NOT NULL                  -- ISO 8601
+);
+
 -- ── indexes ──────────────────────────────────────────────────────────────────
 -- Speed up the queries the agent and dashboard run most often.
 CREATE INDEX IF NOT EXISTS idx_qc_batch_ts    ON qc_results(batch_id, timestamp);
