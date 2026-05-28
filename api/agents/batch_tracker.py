@@ -1,4 +1,35 @@
-"""E4-T7 — Batch Tracker Agent."""
+"""Batch Tracker Agent — fifth stage in the defect-handling pipeline.
+
+Responsibility: Update the batch fulfillment ledger after each defect decision
+and detect whether the batch has breached its customer SLA. Runs immediately
+after the Decision Agent and feeds directly into the Recovery Planner when a
+breach is detected.
+
+The SLA breach condition is per-customer, per-SKU: if the defect rate
+(discarded / target_units) reaches or exceeds the customer's max_defect_pct,
+the batch is flagged as breached and the orchestrator triggers Recovery Planner.
+
+Input:
+    batch_id – run_id from the DefectEvent, maps to a row in the batches table
+
+Tool — track_batch_fulfillment:
+    Reads batches + customer_specs from SQLite, recalculates fulfillment_pct,
+    and sets at_risk / breached flags. Writes updated state back to the DB.
+
+Output JSON (BatchLedgerEntry):
+    {
+        "batch_id": str,
+        "customer": str,
+        "sku": str,
+        "target_units": int,
+        "produced_prime": int,
+        "produced_b_grade": int,
+        "discarded": int,
+        "fulfillment_pct": float,
+        "sla_threshold": float,
+        "breached": bool
+    }
+"""
 
 from __future__ import annotations
 

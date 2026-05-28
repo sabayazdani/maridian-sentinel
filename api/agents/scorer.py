@@ -1,4 +1,29 @@
-"""E4-T4 — Scorer Agent."""
+"""Scorer Agent — third stage in the defect-handling pipeline.
+
+Responsibility: Score and rank each viable option from the Options Agent by
+recovery value (dollars saved vs. discarding the affected units). Considers
+inventory availability, B-grade pricing, and repack costs.
+
+Inputs:
+    event          – DefectEvent (SKU, line)
+    triage         – Triage result {severity, confidence}
+    options        – List of viable options from the Options Agent
+    units_affected – Number of units flagged by this defect event
+
+Tools:
+    lookup_inventory         – Current finished stock, raw material capacity, next scheduled run
+    calculate_recovery_value – Pure-math: recovery $ vs. discard $ for a given action
+    check_b_grade_demand     – B-grade price per unit and available buyer demand
+
+Output JSON: ranked list (best first) of scored options, each with:
+    {
+        "action": str,
+        "recovery_value_usd": float,
+        "vs_discard_delta_usd": float,
+        "confidence": float,
+        "justification": str
+    }
+"""
 
 from __future__ import annotations
 

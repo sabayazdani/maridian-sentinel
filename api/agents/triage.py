@@ -1,6 +1,27 @@
-"""E4-T2 — Triage Agent.
+"""Triage Agent — first stage in the defect-handling pipeline.
 
-Calls triage_defect and returns {severity, type, confidence, requires_food_safety_review}.
+Responsibility: Classify an incoming defect event into a canonical severity level
+(food_safety / functional / cosmetic) and defect type, overriding the CV model's
+raw severity_hint with the plant's quality policy.
+
+Inputs (from DefectEvent):
+    defect_class    – CV model's defect label (e.g. "contamination", "shape_defect")
+    severity_hint   – CV model's suggested severity (may be overridden)
+    line            – Production line identifier
+    run_id          – Batch identifier
+
+Tool — triage_defect:
+    Maps defect_class to a canonical {severity, type, confidence, requires_food_safety_review}.
+    Confidence reflects how well-known the defect class is in the lookup table.
+    The food-safety flag forces escalation downstream regardless of other scoring.
+
+Output JSON:
+    {
+        "severity": "food_safety" | "functional" | "cosmetic",
+        "type": str,
+        "confidence": float,
+        "requires_food_safety_review": bool
+    }
 """
 
 from __future__ import annotations

@@ -1,4 +1,25 @@
-"""E4-T3 — Options Agent."""
+"""Options Agent — second stage in the defect-handling pipeline.
+
+Responsibility: Given a triage result, determine the set of viable recovery
+actions for the defective unit(s). Consults production line state, customer
+quality requirements, repackaging routes, and B-grade buyer demand.
+
+Inputs:
+    event   – DefectEvent (line, defect_class, event_id, timestamp)
+    triage  – Output of the Triage Agent {severity, type, requires_food_safety_review}
+
+Tools:
+    lookup_run_context    – Production line state (SKU, target qty, current status)
+    lookup_customer_spec  – Customer's quality constraints and SLA thresholds
+    query_repack_paths    – Available repackaging routes for this SKU and defect type
+    check_b_grade_demand  – Whether B-grade buyers exist for this SKU right now
+
+Output JSON: list of option objects, each with:
+    {
+        "action": "continue" | "warn" | "repack" | "route_b_grade" | "extend_run" | "escalate" | "scrap",
+        "rationale": str
+    }
+"""
 
 from __future__ import annotations
 
