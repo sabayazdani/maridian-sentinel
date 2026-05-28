@@ -102,6 +102,17 @@ CREATE TABLE IF NOT EXISTS users (
     email        TEXT    NOT NULL UNIQUE
 );
 
+-- ── dist_actions ─────────────────────────────────────────────────────────────
+-- Distributor-facing recommended actions per problem. Powers Distributor Detail — Action Tab.
+CREATE TABLE IF NOT EXISTS dist_actions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    work       TEXT    NOT NULL,
+    quality    TEXT    NOT NULL DEFAULT 'semigood'
+               CHECK(quality IN ('good','semigood','bad'))
+);
+
 -- ── involved_customers ───────────────────────────────────────────────────────
 -- One row per customer per problem. Powers Distributor Detail — Involved People.
 CREATE TABLE IF NOT EXISTS involved_customers (

@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS decision_log;
 DROP TABLE IF EXISTS qc_results;
 DROP TABLE IF EXISTS customer_specs;
 DROP TABLE IF EXISTS batches;
+DROP TABLE IF EXISTS dist_actions;
 DROP TABLE IF EXISTS involved_customers;
 DROP TABLE IF EXISTS notify_people;
 DROP TABLE IF EXISTS actions;
@@ -124,6 +125,16 @@ CREATE TABLE users (
     line_id      TEXT,
     location     TEXT,
     email        TEXT    NOT NULL UNIQUE
+);
+
+-- ── dist_actions ─────────────────────────────────────────────────────────────
+CREATE TABLE dist_actions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    work       TEXT    NOT NULL,
+    quality    TEXT    NOT NULL DEFAULT 'semigood'
+               CHECK(quality IN ('good','semigood','bad'))
 );
 
 -- ── involved_customers ───────────────────────────────────────────────────────
@@ -803,6 +814,107 @@ cur.executemany(
     problems,
 )
 
+# ── SEED: DIST_ACTIONS ───────────────────────────────────────────────────────
+# Distributor-facing responses — what customers/distributors should do per problem.
+# (problem_id, name, work, quality)
+DIST_ACTION_ROWS = [
+    # PROB-001 — Crack defects, Loblaws SLA at risk
+    ("PROB-001","Adjust Delivery Window",        "Push delivery date 3 days to allow defect rate to stabilise before shipment.",           "good"),
+    ("PROB-001","Accept B-Grade Substitution",   "Take passing B-grade units at reduced price to maintain shelf supply continuity.",        "semigood"),
+    ("PROB-001","Notify Retail Partners",        "Alert downstream stores of potential short supply; recommend reducing promotional volume.","semigood"),
+    ("PROB-001","Hold Order and Escalate",       "Freeze order; escalate to FGF account manager for formal SLA breach notification.",      "bad"),
+    # PROB-002 — Size out-of-spec, resolved
+    ("PROB-002","Confirm Resumed Supply",        "Verify with FGF that divider is recalibrated and next batch meets weight spec.",          "good"),
+    ("PROB-002","Accept Current Batch",          "Accept in-transit shipment; log weight deviation for internal QA records.",               "semigood"),
+    ("PROB-002","Request Weight Certificate",    "Ask FGF for QA weight validation certificate before accepting next delivery.",            "semigood"),
+    # PROB-003 — Underbake rate, in progress
+    ("PROB-003","Request Expedited Reorder",     "Place expedited order for replacement units to cover gap while issue is resolved.",       "good"),
+    ("PROB-003","Adjust Delivery Schedule",      "Push order window 2 days to allow griddle repair and validation before shipment.",        "semigood"),
+    ("PROB-003","Source Interim from Alternate", "Temporarily source English muffins from backup supplier to cover shelf gap.",             "bad"),
+    # PROB-004 — Burn marks, steam valve
+    ("PROB-004","Delay Shipment 48 Hours",       "Request 48-hour shipment hold while FGF repairs steam injection valve.",                  "good"),
+    ("PROB-004","Accept B-Grade at Discount",    "Accept burn-marked units at negotiated discount for foodservice or donation channel.",    "semigood"),
+    ("PROB-004","Issue Substitution Notice",     "Notify partners of SKU substitution with equivalent product for the affected run.",       "semigood"),
+    ("PROB-004","Cancel and Rebook",             "Cancel current PO; rebook for next scheduled production run — causes shelf gap.",        "bad"),
+    # PROB-005 — Everything Bagel shape variance, resolved
+    ("PROB-005","Confirm QC Clearance",          "Verify FGF QA sign-off on shape compliance before accepting next shipment.",              "good"),
+    ("PROB-005","Accept Current Shipment",       "Accept batch; minor shape variance within secondary tolerance for this SKU.",             "semigood"),
+    ("PROB-005","Request SLA Extension",         "Formally request short-term shape tolerance waiver from FGF for this order.",             "bad"),
+    # PROB-006 — Burn marks resolved
+    ("PROB-006","Proceed with Standard Order",   "Issue is resolved; proceed with normal delivery schedule and standard QC checks.",        "good"),
+    ("PROB-006","Request QA Clearance Letter",   "Ask FGF for written QA clearance confirming deck temperature is back to spec.",           "semigood"),
+    ("PROB-006","Increase Incoming Inspection",  "Add extra visual inspection on delivery receipt for next 2 shipments as precaution.",    "semigood"),
+    # PROB-007 — Defect rate vs Metro SLA, resolved
+    ("PROB-007","Resume Normal Order Cadence",   "Issue resolved; confirm repack cleared Metro SLA and resume standard PO schedule.",       "good"),
+    ("PROB-007","Request Shortfall Credit",      "Claim credit for units lost to defects during the affected production window.",           "semigood"),
+    ("PROB-007","Verify B-Grade Pallet Routing", "Confirm B-grade pallets are correctly routed away from Metro retail shelves.",            "semigood"),
+    # PROB-008 — Missing topping, resolved
+    ("PROB-008","Confirm Coater Clearance",      "Verify coater nozzle is cleared and seed coverage is back to spec before next order.",    "good"),
+    ("PROB-008","Increase Incoming Seed Check",  "Add visual topping-coverage check on delivery receipt for next 2 shipments.",            "semigood"),
+    ("PROB-008","Return Under-Seeded Units",     "Return any under-seeded units received in previous delivery for credit or replacement.",  "bad"),
+    # PROB-009 — Naan shape variance, Sobeys SLA at risk
+    ("PROB-009","Request Delivery Hold",         "Ask FGF to hold shipment until stretching arm is recalibrated and shape validated.",      "good"),
+    ("PROB-009","Accept Variance with Discount", "Accept out-of-spec naan at reduced price; flag internally as cosmetic deviation.",        "semigood"),
+    ("PROB-009","Notify Sobeys Category Mgr",    "Alert Sobeys category manager of potential shape variance on next naan delivery.",        "semigood"),
+    ("PROB-009","Cancel Order for This Run",     "Cancel current PO; rebook for next run after FGF confirms stretcher fix.",               "bad"),
+    # PROB-010 — Contamination risk, resolved
+    ("PROB-010","Request CIP Completion Report", "Ask FGF for CIP swab results and QA sign-off before accepting any product from LINE-3.", "good"),
+    ("PROB-010","Proceed with Standard Checks",  "Issue resolved; resume normal delivery with standard incoming allergen checks.",          "semigood"),
+    ("PROB-010","Extend Incoming Hold Period",   "Place received LINE-3 product on 24-hour hold pending internal allergen verification.",   "semigood"),
+    # PROB-011 — Naan size out-of-spec, in progress
+    ("PROB-011","Request Weight Hold",           "Ask FGF to hold shipment until portioning hopper is validated across 3 batches.",         "good"),
+    ("PROB-011","Accept Overweight Batch",       "Accept overweight units; adjust retail pricing label to reflect actual gram weight.",     "semigood"),
+    ("PROB-011","Route to Foodservice Channel",  "Redirect overweight naan to foodservice accounts where exact gram weight is flexible.",   "semigood"),
+    ("PROB-011","Return and Rebook",             "Reject overweight shipment; rebook once FGF confirms hopper recalibration.",             "bad"),
+    # PROB-012 — Flatbread burn marks, thermocouple
+    ("PROB-012","Delay Order 3 Days",            "Request 3-day delivery extension while FGF replaces Zone 2 thermocouple on LINE-5.",      "good"),
+    ("PROB-012","Accept B-Grade Flatbread",      "Accept burn-marked units at discount for foodservice or wholesale accounts.",             "semigood"),
+    ("PROB-012","Source Interim Flatbread",      "Temporarily source flatbread from alternate FGF SKU or backup supplier.",                 "bad"),
+    # PROB-013 — Topping adhesion failure, resolved
+    ("PROB-013","Confirm Nozzle Replacement",    "Verify FGF replaced oil spray nozzle and last batch passed 100% visual inspection.",      "good"),
+    ("PROB-013","Accept with Incoming Check",    "Accept next shipment with topping-coverage spot check on delivery receipt.",              "semigood"),
+    ("PROB-013","Request Batch QA Certificate",  "Ask FGF for QA certificate confirming topping adhesion is back to spec.",                 "semigood"),
+    # PROB-014 — Crack defects, humidity
+    ("PROB-014","Request Delivery Delay",        "Push delivery 2 days to allow humidifier to be serviced and validated on LINE-5.",        "good"),
+    ("PROB-014","Accept B-Grade Flatbread",      "Accept cracked units at discount for foodservice channel where appearance is secondary.", "semigood"),
+    ("PROB-014","Reduce Order Volume",           "Reduce this PO by 20% to match lower yield while defect rate is elevated.",              "semigood"),
+    ("PROB-014","Cancel and Rebook",             "Cancel PO; rebook for next production run after humidity issue is fully resolved.",      "bad"),
+    # PROB-015 — Brioche Slider Bun shape variance, Loblaws
+    ("PROB-015","Request 48-Hour Hold",          "Ask FGF to hold shipment while proof time is extended and shape compliance confirmed.",    "good"),
+    ("PROB-015","Accept with Shelf Notice",      "Accept batch; flag non-round buns as cosmetic variance — inform store staff.",           "semigood"),
+    ("PROB-015","Route to Tim Hortons Instead",  "Redirect non-conforming Loblaws buns to Tim Hortons foodservice channel.",               "semigood"),
+    ("PROB-015","Return Full Pallet",            "Reject shipment if shape variance exceeds Loblaws secondary tolerance threshold.",        "bad"),
+    # PROB-016 — Ciabatta Roll underweight, resolved
+    ("PROB-016","Confirm Divider Recalibration", "Verify FGF divider is recalibrated to 80 g ±4 g before placing next order.",             "good"),
+    ("PROB-016","Accept with Price Adjustment",  "Accept underweight rolls with proportional price credit applied to this PO.",             "semigood"),
+    ("PROB-016","Request QA Validation Report",  "Ask FGF for post-repair validation batch results before resuming standard orders.",       "semigood"),
+    # PROB-017 — Seed coverage, Tim Hortons SLA
+    ("PROB-017","Request Drum Repair Confirmation","Hold PO until FGF confirms coating drum is validated at ≥90% seed coverage.",          "good"),
+    ("PROB-017","Accept with Incoming Seed Check","Accept delivery with manual seed-coverage spot check on each received tray.",           "semigood"),
+    ("PROB-017","Negotiate SLA Tolerance Window","Request short-term seed-coverage variance from Tim Hortons QA team.",                    "semigood"),
+    ("PROB-017","Reject and Source Alternate",   "Reject under-seeded batch; source buns from backup supplier for this week's orders.",   "bad"),
+    # PROB-018 — Cheese Bun burn marks, fan motor
+    ("PROB-018","Delay Delivery 48 Hours",       "Request 48-hour hold while FGF diagnoses and replaces convection fan motor.",            "good"),
+    ("PROB-018","Accept B-Grade at Discount",    "Accept burn-marked cheese buns at reduced rate for foodservice or staff canteen use.",   "semigood"),
+    ("PROB-018","Reduce PO Volume",              "Reduce order by 30% to match 78% batch yield while fan issue is unresolved.",            "semigood"),
+    ("PROB-018","Cancel and Rebook",             "Cancel current PO; rebook once fan motor is replaced and batch yield is restored.",     "bad"),
+    # PROB-019 — Sub Roll underbake, door gasket
+    ("PROB-019","Wait for Validation Batch",     "Hold PO until FGF completes 2-batch validation run post door-gasket replacement.",       "good"),
+    ("PROB-019","Accept with Internal Bake Test","Accept delivery; run internal doneness spot-check on 5% of received units.",            "semigood"),
+    ("PROB-019","Reduce Order and Monitor",      "Reduce PO by 25%; monitor next delivery for underbake before restoring full volume.",    "semigood"),
+    ("PROB-019","Source Rolls from Alternate",   "Temporarily source sub rolls from backup supplier while FGF re-validates oven.",         "bad"),
+    # PROB-020 — Croissant lamination failure
+    ("PROB-020","Request Next-Run Booking",      "Cancel current order; rebook for next croissant run once butter temperature is stable.", "good"),
+    ("PROB-020","Accept B-Grade Croissants",     "Accept lamination-deficient croissants at steep discount for in-store bakery use.",      "semigood"),
+    ("PROB-020","Notify Retail Partners",        "Alert partners of croissant availability gap; suggest pain au chocolat substitution.",   "semigood"),
+    ("PROB-020","Emergency Source Alternate",    "Source croissants from alternate bakery supplier — higher cost, unknown QA standard.",   "bad"),
+]
+
+cur.executemany(
+    "INSERT INTO dist_actions(problem_id,name,work,quality) VALUES (?,?,?,?)",
+    DIST_ACTION_ROWS,
+)
+
 # ── SEED: INVOLVED_CUSTOMERS ─────────────────────────────────────────────────
 # Build customer lookup: name → (location, importance)
 _cust_info = {
@@ -1021,7 +1133,7 @@ print("✅ sentinel.db created successfully")
 # ── SANITY CHECK ─────────────────────────────────────────────────────────────
 db2 = sqlite3.connect(DB_PATH)
 db2.row_factory = sqlite3.Row
-for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log", "users", "problems", "actions", "involved_customers", "notify_people", "involved_people", "line_status"]:
+for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log", "users", "problems", "actions", "dist_actions", "involved_customers", "notify_people", "involved_people", "line_status"]:
     count = db2.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     print(f"  {table:<20} {count:>3} rows")
 db2.close()
