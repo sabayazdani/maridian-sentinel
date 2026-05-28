@@ -135,7 +135,7 @@ This gives the Decision Agent a quantitative basis for its choice, not just a li
 The Decision Agent picks the top-scored action, but first checks three hard override conditions:
 
 1. **Food-safety flag** set by Triage → escalate to Line Lead, no exceptions
-2. **Confidence below 0.5** → escalate rather than act on a guess
+2. **Confidence below 0.80** → escalate rather than act on a guess
 3. **Pattern detected** — same defect type repeated on this line in the last 10 minutes → escalate, because a recurring fault likely needs human investigation
 
 If none of those apply, it takes the best-scored option. Either way, every decision is written to the audit log — action taken, reasoning, recovery value, confidence — so nothing is a black box.
