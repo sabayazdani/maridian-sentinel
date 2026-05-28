@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (merged + deployed) | 9 | 14 | 11 | 0 | 0 | **34 / 47** |
+| ✅ | Done (merged + deployed) | 9 | 14 | 13 | 0 | 0 | **36 / 47** |
 | 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 0 | 0 | 3 | 5 | 1 | **8** |
+| ⏳ | Not started | 0 | 0 | 1 | 5 | 1 | **7** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -33,14 +33,7 @@ Deployed (both live + current):
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
 ✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
-<<<<<<< HEAD
-✅ merged Wed (⚠️ on main but NOT live — Railway stale): all 12 tools (PR #9 Saba), E2-T3 sim endpoint + E2-T4 data layer (PR #11 Bahar). Code is correct + on main; will be live once Railway redeploys.
-🟡 in flight:
-- E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
-- E5-T3 Live reasoning stream (`matin/E5-T3` — SSE panel on `/demo`, wired to simulator).
-=======
-✅ done Tue/Wed (live + verified): all 12 tools (PR #9 Saba), E2-T3 sim + E2-T4 data layer (PR #11 Bahar), full Epic 4 agent loop (PR #13 Elham), E5-T2 simulator + cleanup (PR #7 + #14 Matin), Railway hotfix (PR #12).
->>>>>>> origin/main
+✅ done Tue/Wed (live + verified): all 12 tools (PR #9 Saba), E2-T3 sim + E2-T4 data layer (PR #11 Bahar), full Epic 4 agent loop (PR #13 Elham), E5-T2 simulator + cleanup (PR #7 + #14 Matin), Railway hotfix (PR #12), **E5-T3 reasoning stream (PR #16 Matin)** — `/demo` now consumes the live SSE end-to-end.
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
@@ -200,7 +193,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 24 | ✅ | **E4-T5** | Decision agent | Elham (Agent) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; calls `log_decision`. PR #13, `decision.py`. Verified live (`decision_made` fires). |
 | 25 | ✅ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to `/sim/next-defect`; loading state; queue with `DefectThumbnail` (real photo or severity-colored swatch fallback). PR #7 (panel) + PR #14 (cleanup): `/preview` + `_mocks.ts` deleted, image paths fixed. All 5 AC met. |
 | 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5. **Hard-rule "overrides captured with reason" satisfied at UI layer.** `/web/app/preview/` + `_mocks.ts` from this PR must be deleted as part of E5-T2. |
-| 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
+| 27 | ✅ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Server-side structured `{tool, args, latency_ms}` logging in `runtime.py` + LOG_LEVEL env. Typed errors already emitted via `StreamEvent("error",...)`. PR #15. FE toast deferred to E5 polish. |
 
 **Tue gate:** One defect type processes event → decision, streamed to UI. Miss = demo only that one type; drop variety.
 
@@ -217,7 +210,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 32 | ✅ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach. PR #13, `batch_tracker.py`. |
 | 33 | ✅ | **E4-T8** | Recovery Planner agent | Elham (Agent) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` w/ DRAFT badge. PR #13, `recovery_planner.py`. **Breach-path SSE still to verify.** |
 | 34 | ✅ | **E4-T9** | SSE streaming wrapper | Elham (Agent) | P0 | E4-T6 | `/agent/process-defect/stream` emits all 7 event types over SSE. PR #13, wired in `main.py`. **Verified live: 5 of 7 fired on non-breach event (2 breach-only events pending breach test).** |
-| 35 | 🟡 | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
+| 35 | ✅ | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | `ReasoningStream.tsx` (490 lines) + `processDefectStream.ts` lib; subscribes to `/agent/process-defect/stream`; renders timestamped tool/agent rows w/ latency, auto-scroll, pause-on-hover. PR #16. **THE demo screen — judges now SEE agents think live.** |
 | 36 | ⏳ | **E5-T5** | Batch ledger live view | Matin (FE) | P0 | E4-T7 | Per-batch row: customer, SKU, units/target, fulfillment %, SLA marker; bar green → amber → red |
 | 37 | ⏳ | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
 | 38 | ✅ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role. PR #9, `notify.py`. |
