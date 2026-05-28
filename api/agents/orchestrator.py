@@ -19,6 +19,22 @@ from agents.scorer import stream_scorer
 from agents.triage import stream_triage
 
 
+# Stub outputs used when an agent returns unparseable text — keeps the stream
+# alive for the demo rather than stopping on a JSON parse error.
+_TRIAGE_STUB: dict[str, Any] = {
+    "severity": "functional",
+    "type": "unknown",
+    "confidence": 0.5,
+    "requires_food_safety_review": False,
+}
+_OPTIONS_STUB: list[Any] = [
+    {"action": "warn", "rationale": "Options agent unavailable — defaulting to warn"}
+]
+_SCORED_STUB: list[Any] = [
+    {"action": "warn", "recovery_value_usd": 0, "confidence": 0.5, "rationale": "Scorer unavailable"}
+]
+
+
 def _parse(text: str) -> Any:
     text = text.strip()
     # 1. Fenced code block at start of text
@@ -89,13 +105,14 @@ async def stream_orchestrator(
         yield evt
 
     if not last_thinking:
-        yield StreamEvent("error", {"message": "Triage agent produced no output"})
-        return
-    try:
-        triage = _parse(last_thinking)
-    except Exception as exc:
-        yield StreamEvent("error", {"message": f"Triage parse error: {exc}"})
-        return
+        yield StreamEvent("error", {"message": "Triage agent produced no output", "degraded": True})
+        triage = _TRIAGE_STUB
+    else:
+        try:
+            triage = _parse(last_thinking)
+        except Exception as exc:
+            yield StreamEvent("error", {"message": f"Triage parse error: {exc}", "degraded": True})
+            triage = _TRIAGE_STUB
 
     # ── Options ───────────────────────────────────────────────────────────────
     events, last_thinking = await _collect(stream_options(event, triage, trace_id=trace_id), "options")
@@ -103,13 +120,14 @@ async def stream_orchestrator(
         yield evt
 
     if not last_thinking:
-        yield StreamEvent("error", {"message": "Options agent produced no output"})
-        return
-    try:
-        options = _parse(last_thinking)
-    except Exception as exc:
-        yield StreamEvent("error", {"message": f"Options parse error: {exc}"})
-        return
+        yield StreamEvent("error", {"message": "Options agent produced no output", "degraded": True})
+        options = _OPTIONS_STUB
+    else:
+        try:
+            options = _parse(last_thinking)
+        except Exception as exc:
+            yield StreamEvent("error", {"message": f"Options parse error: {exc}", "degraded": True})
+            options = _OPTIONS_STUB
 
     # ── Scorer ────────────────────────────────────────────────────────────────
     events, last_thinking = await _collect(
@@ -119,13 +137,14 @@ async def stream_orchestrator(
         yield evt
 
     if not last_thinking:
-        yield StreamEvent("error", {"message": "Scorer agent produced no output"})
-        return
-    try:
-        scored = _parse(last_thinking)
-    except Exception as exc:
-        yield StreamEvent("error", {"message": f"Scorer parse error: {exc}"})
-        return
+        yield StreamEvent("error", {"message": "Scorer agent produced no output", "degraded": True})
+        scored = _SCORED_STUB
+    else:
+        try:
+            scored = _parse(last_thinking)
+        except Exception as exc:
+            yield StreamEvent("error", {"message": f"Scorer parse error: {exc}", "degraded": True})
+            scored = _SCORED_STUB
 
     # ── Decision ──────────────────────────────────────────────────────────────
     events, last_thinking = await _collect(
