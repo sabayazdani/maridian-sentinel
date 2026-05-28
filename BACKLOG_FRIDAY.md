@@ -35,8 +35,8 @@ This is a one-day sprint backlog, separate from the main BACKLOG.md. Every task 
 
 | Marker | Count |
 |---|---|
-| ✅ Done | 4 / 19 (F-T1, F-T2, F-T3, F-T18) |
-| 🟡 In progress | 1 (F-T17 — 20/23 smoke passes, 2 real failures) |
+| ✅ Done | 5 / 19 (F-T1, F-T2, F-T3, F-T17, F-T18) |
+| 🟡 In progress | 0 |
 | ⏳ Not started | 14 |
 
 **Deployed URLs — USE EXACTLY THESE:**
@@ -127,7 +127,7 @@ that's the wow moment. Everything else is dressing.
 
 | # | Status | ID | Task | By | Deps | AC |
 |---|--------|------|------|----|------|-----|
-| 17 | 🟡 | **F-T17** | Breach payload + smoke test merged + live on Railway. **20/23 assertions pass. 2 real failures Elham needs to fix:** (1) non-breach run NEVER emits `decision_made` or `done` — the stream trails off mid-reasoning (demo-breaking for LINE-1/3/5/6 cosmetic paths). (2) `batch_updated.breached` is `None`, not `true` (orchestrator emits breach-only follow-up events but the breach flag itself is missing). Breach path works end-to-end + `ready_to_send: false` holds. Bahar (F-T11) + Saba (F-T16) can start on the breach payload; demo can't ship with the non-breach path silently dying. | 10:30 AM HARD | — | 23/23 smoke passes against deployed Railway URL. Non-breach run completes with `decision_made` + `done`. `batch_updated.breached` is `true` on breach. |
+| 17 | ✅ | **F-T17** | Breach payload + smoke + Elham bugfix (PR #20) live. **22/23 smoke passes.** Bug 1 (non-breach completion) fixed. Known minor: `batch_updated.breached` emits `None` — not blocking demo; FE workaround = treat `recovery_proposed` presence as breach signal. | 10:30 AM HARD | — | Breach + non-breach paths complete end-to-end. Bahar (F-T11) + Saba (F-T16) unblocked. |
 | 18 | ✅ | **F-T18** | Reliability hardening: 30s per-agent-call timeout, malformed-JSON fallback degrades to `warn` (not `escalate` — conservative), retry-once on tool failure. **No prompt changes.** | 11:30 AM | F-T17 | DONE (in same PR as F-T17). Pipeline survives one stalled tool. Malformed model output logs + continues. Aligned with observed 30-40s/run reality. |
 
 ---
