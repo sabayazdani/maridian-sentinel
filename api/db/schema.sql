@@ -7,13 +7,20 @@ PRAGMA foreign_keys = ON;
 -- Reference data. One row per SKU. Never changes during a shift.
 -- Seeded with 6 SKUs: English muffin (×2), naan, bagel, flatbread, bun.
 CREATE TABLE IF NOT EXISTS products (
-    sku_id              TEXT PRIMARY KEY,          -- e.g. SKU-001
-    name                TEXT NOT NULL,
-    category            TEXT NOT NULL,             -- muffin | bagel | naan | flatbread | bun
-    shape               TEXT NOT NULL,             -- round | oval | rectangular | square | irregular
-    weight_target_g     REAL NOT NULL,
-    weight_tolerance_g  REAL NOT NULL,
-    pack_format         TEXT NOT NULL              -- 6-pack | 12-pack | 24-pack | bulk-tray | single
+    sku_id              TEXT    PRIMARY KEY,        -- e.g. SKU-001
+    name                TEXT    NOT NULL,
+    category            TEXT    NOT NULL,           -- muffin | bagel | naan | flatbread | bun
+    shape               TEXT    NOT NULL,           -- round | oval | rectangular | square | irregular
+    weight_target_g     REAL    NOT NULL,
+    weight_tolerance_g  REAL    NOT NULL,
+    pack_format         TEXT    NOT NULL,           -- 6-pack | 12-pack | 24-pack | bulk-tray | single
+    ingredients         TEXT    NOT NULL,           -- JSON array
+    line                TEXT    NOT NULL,           -- JSON array of line names
+    customers           TEXT    NOT NULL,           -- JSON array of customer names
+    users_involved      TEXT    NOT NULL,           -- JSON array of usernames
+    production_desc     TEXT    NOT NULL,
+    daily_production_qty INTEGER NOT NULL,
+    price_per_unit_cad  REAL    NOT NULL            -- unit price in CAD
 );
 
 -- ── customers ────────────────────────────────────────────────────────────────
@@ -21,7 +28,11 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS customers (
     customer_id   TEXT PRIMARY KEY,               -- e.g. CUST-001
     name          TEXT NOT NULL,
-    type          TEXT NOT NULL                   -- retail | foodservice | wholesale
+    type          TEXT NOT NULL,                  -- retail | foodservice | wholesale
+    products      TEXT NOT NULL DEFAULT '[]',     -- JSON array of sku_ids
+    location      TEXT NOT NULL,                  -- city / region
+    importance    TEXT NOT NULL DEFAULT 'mid'
+                  CHECK(importance IN ('high','mid','low'))
 );
 
 -- ── customer_specs ───────────────────────────────────────────────────────────
@@ -74,6 +85,103 @@ CREATE TABLE IF NOT EXISTS decision_log (
     reasoning          TEXT NOT NULL,             -- plain-language explanation for QA review
     status             TEXT NOT NULL DEFAULT 'pending',  -- pending | accepted | overridden | expired
     created_at         TEXT NOT NULL              -- ISO 8601
+);
+
+-- ── users ────────────────────────────────────────────────────────────────────
+-- Plant staff. Used for Involved People, Notify tab, and login (decorative).
+CREATE TABLE IF NOT EXISTS users (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT    NOT NULL,
+    role         TEXT    NOT NULL,
+    username     TEXT    NOT NULL UNIQUE,
+    password     TEXT    NOT NULL,
+    availability TEXT    NOT NULL DEFAULT 'online'
+                         CHECK(availability IN ('online','busy','offline')),
+    line_id      TEXT,                              -- NULL = not line-assigned (e.g. plant manager)
+    location     TEXT,                              -- e.g. 'Zone 3 — Oven', 'Control Room'
+    email        TEXT    NOT NULL UNIQUE
+);
+
+-- ── dist_actions ─────────────────────────────────────────────────────────────
+-- Distributor-facing recommended actions per problem. Powers Distributor Detail — Action Tab.
+CREATE TABLE IF NOT EXISTS dist_actions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    work       TEXT    NOT NULL,
+    quality    TEXT    NOT NULL DEFAULT 'semigood'
+               CHECK(quality IN ('good','semigood','bad'))
+);
+
+-- ── involved_customers ───────────────────────────────────────────────────────
+-- One row per customer per problem. Powers Distributor Detail — Involved People.
+CREATE TABLE IF NOT EXISTS involved_customers (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    deadline   TEXT    NOT NULL,   -- ISO 8601 date
+    station    TEXT    NOT NULL,
+    priority   TEXT    NOT NULL DEFAULT 'mid'
+               CHECK(priority IN ('high','mid','low'))
+);
+
+-- ── notify_people ────────────────────────────────────────────────────────────
+-- One row per user per problem. Powers the Line Detail — Notify tab.
+CREATE TABLE IF NOT EXISTS notify_people (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id     TEXT    NOT NULL REFERENCES problems(problem_id),
+    name           TEXT    NOT NULL,
+    role           TEXT    NOT NULL,
+    availability   TEXT    NOT NULL,
+    responsibility TEXT    NOT NULL DEFAULT 'secondary'
+                   CHECK(responsibility IN ('oncall','primary','secondary'))
+);
+
+-- ── actions ──────────────────────────────────────────────────────────────────
+-- Recommended actions per problem. Powers the Line Detail — Action Tab.
+CREATE TABLE IF NOT EXISTS actions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    work       TEXT    NOT NULL,
+    quality    TEXT    NOT NULL DEFAULT 'semigood'
+               CHECK(quality IN ('good','semigood','bad'))
+);
+
+-- ── involved_people ──────────────────────────────────────────────────────────
+-- One row per user per problem. Powers the Line Detail — Involved People tab.
+CREATE TABLE IF NOT EXISTS involved_people (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    role       TEXT    NOT NULL,
+    station    TEXT,
+    priority   TEXT    NOT NULL DEFAULT 'mid'
+               CHECK(priority IN ('high','mid','low'))
+);
+
+-- ── line_status ──────────────────────────────────────────────────────────────
+-- One row per production line. Status is 'need_action' when any open/in_progress
+-- problem exists for that line; 'safe' otherwise.
+CREATE TABLE IF NOT EXISTS line_status (
+    line_id TEXT PRIMARY KEY,
+    status  TEXT NOT NULL DEFAULT 'safe'
+            CHECK(status IN ('safe','need_action'))
+);
+
+-- ── problems ─────────────────────────────────────────────────────────────────
+-- Active quality incidents on the production floor. One row per open issue.
+CREATE TABLE IF NOT EXISTS problems (
+    problem_id   TEXT    PRIMARY KEY,              -- e.g. PROB-001
+    sku_id       TEXT    NOT NULL REFERENCES products(sku_id),
+    product_name TEXT    NOT NULL,                 -- denormalised for fast reads
+    users        TEXT    NOT NULL,                 -- JSON array of user IDs (integers)
+    line_id      TEXT    NOT NULL,                 -- LINE-1 … LINE-7
+    description  TEXT    NOT NULL,
+    customers    TEXT    NOT NULL,                 -- JSON array of customer_ids
+    status       TEXT    NOT NULL DEFAULT 'open'
+                         CHECK(status IN ('open','in_progress','resolved')),
+    created_at   TEXT    NOT NULL                  -- ISO 8601
 );
 
 -- ── indexes ──────────────────────────────────────────────────────────────────
