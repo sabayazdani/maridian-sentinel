@@ -62,6 +62,10 @@
     color:var(--accent); font-weight:600;
     background:var(--accent-soft); border-left-color:var(--accent);
   }
+  .side-divider {
+    height:1px; background:var(--line);
+    margin:6px 16px;
+  }
 
   /* ── CONTENT AREA ──────────────────────────────────────────── */
   .content-area {
@@ -218,15 +222,20 @@
     <!-- ══ INFORMATION SIDE MENU ══════════════════════════════ -->
     <div class="side-menu" id="side-info">
       <div class="side-item active" onclick="showContent('c-problem',this,'side-info')">Problem Statement</div>
+      <div class="side-divider" role="separator" aria-hidden="true"></div>
       <div class="side-item"        onclick="showContent('c-location',this,'side-info')">Location</div>
+      <div class="side-divider" role="separator" aria-hidden="true"></div>
       <div class="side-item"        onclick="showContent('c-people',this,'side-info')">Involved People</div>
+      <div class="side-divider" role="separator" aria-hidden="true"></div>
       <div class="side-item"        onclick="showContent('c-cost',this,'side-info')">Cost</div>
     </div>
 
     <!-- ══ ACTION SIDE MENU ═══════════════════════════════════ -->
     <div class="side-menu" id="side-action" style="display:none">
       <div class="side-item active" onclick="showContent('c-decide',this,'side-action')">Decide</div>
+      <div class="side-divider" role="separator" aria-hidden="true"></div>
       <div class="side-item"        onclick="showContent('c-notify',this,'side-action')">Notify</div>
+      <div class="side-divider" role="separator" aria-hidden="true"></div>
       <div class="side-item"        onclick="showContent('c-write',this,'side-action')">Write</div>
     </div>
 
@@ -311,7 +320,7 @@
         <div class="scrollable-table" style="max-height:200px">
           <table class="detail-table">
             <thead><tr>
-              <th>Name</th><th>Role</th><th>Station</th><th>Priority</th>
+              <th>Name</th><th>Role</th><th>Station</th><th>Urgency</th>
             </tr></thead>
             <tbody id="people-rows">
               <tr class="selected" onclick="selectPerson(this,'Sarah Mitchell','sarah-mitchell')">
@@ -429,7 +438,7 @@
           <div class="detail-box" id="decide-detail">Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.</div>
         </div>
         <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Action submitted successfully')">Submit action</button>
+          <button class="btn btn-dark" onclick="showSnack('Actions confirmed successfully')">Confirm</button>
         </div>
       </div>
     </div>
