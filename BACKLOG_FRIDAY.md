@@ -35,8 +35,8 @@ This is a one-day sprint backlog, separate from the main BACKLOG.md. Every task 
 
 | Marker | Count |
 |---|---|
-| ✅ Done | 5 / 19 (F-T1, F-T2, F-T3, F-T17, F-T18) |
-| 🟡 In progress | 0 |
+| ✅ Done | 4 / 19 (F-T1, F-T2, F-T3, F-T18) |
+| 🟡 In progress | 1 (F-T17 — 20/23 smoke passes, 2 real failures) |
 | ⏳ Not started | 14 |
 
 **Deployed URLs — USE EXACTLY THESE:**
