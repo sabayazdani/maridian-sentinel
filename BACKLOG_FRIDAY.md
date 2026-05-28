@@ -1,0 +1,145 @@
+# FGF Sentinel — Friday Demo Sprint
+
+> **NOW: Fri May 29, ~9 AM.** **Demo: 1 PM at Wisedocs.** ~4 hours.
+>
+> New UI direction (the `front/` Maridian look) locked overnight by Bahar + Matin.
+> Goal: ship that UI live, wired to the working agent backend, by **12:30 PM** so we can rehearse once before 1pm.
+
+This is a one-day sprint backlog, separate from the main BACKLOG.md. Every task here is **must-ship for the 1pm demo**. After 12:30 PM, no new work — only bug-fixes.
+
+---
+
+## ⚠️ Revisions made at 9:15 AM (after engineer-tab audit)
+
+1. **F-T5 flow corrected** — drop the `/sim/next-defect` round-trip. Build the DefectEvent client-side from the line ID. Removes the F-T5↔F-T8 ordering deadlock.
+2. **F-T11 dep fixed** — was `F-T13` (rehearsal at 12:30) which made it impossible. Now depends on `F-T10 + F-T17` (the breach payload that produces the draft).
+3. **F-T17 is a hard dep on F-T11 and F-T16** (silent blocker risk).
+4. **F-T16 promoted to P0** (was implied side-task). The fixture-replay endpoint is the single biggest reliability mechanism for 1 PM.
+5. **F-T19 added** — Bahar records a 90-sec demo video as last-resort fallback if all live infra dies.
+6. **F-T2 expanded** — Anthropic credit balance check (most likely failure mode on stage).
+7. **Browser locked** — Chrome only on stage. Not Safari/Arc/Firefox.
+
+---
+
+## How to read this
+
+- **#** — pick your lowest-numbered unblocked task.
+- **Status** — ⏳ not started · 🟡 in progress · ✅ done (merged + deployed + tested on the deployed URL)
+- **By** — your hard deadline.
+- **Branch:** every task = a branch `<name>/F-T<n>`, PR to main, reviewer approves, you merge.
+- **Hot-fix exception is in effect all day.** If something blocks the demo on main, fix on a branch, post-merge review is fine.
+
+---
+
+## Status snapshot
+
+| Marker | Count |
+|---|---|
+| ✅ Done | 0 / 19 |
+| 🟡 In progress | 0 |
+| ⏳ Not started | 19 |
+
+**Deployed URLs (don't change):**
+- Web: https://fgf-sentinel-web.vercel.app
+- API: https://fgf-sentinel-api-production.up.railway.app
+
+---
+
+## The flow we're shipping
+
+```
+login.html → roles.html → line-portal.html → line-detail.html
+                       ↘                             ↑
+                         dist-portal.html  ←─────────┘
+                         (NEW — must be built)        (recovery flow lands here)
+```
+
+**The agent loop must visibly fire from `line-detail.html` "Submit action" button** —
+that's the wow moment. Everything else is dressing.
+
+---
+
+## Tasks — execute in this order
+
+### MAHYAR (Infra + integration glue)
+
+| # | Status | ID | Task | By | Deps | AC |
+|---|--------|------|------|----|------|-----|
+| 1 | ⏳ | **F-T1** | Move `front/*` → `web/public/maridian/` and push. Verify the 4 pages render on the deployed Vercel URL. | 9:45 AM | — | All 4 HTML pages load at `https://fgf-sentinel-web.vercel.app/maridian/<page>.html`. Internal links between them work. **Confirm `git status` shows `web/public/maridian/*.html` tracked. Commit author must be the valid GitHub-mapped email (NOT `r@r` — Vercel will reject the build, this bit us yesterday).** |
+| 2 | ⏳ | **F-T2** | CORS sanity check + Railway warm-up + **Anthropic credit check (Elham assists)**. `curl` the live agent endpoint, confirm it streams cleanly with no cold-start lag. Pre-warm by firing one defect end-to-end. **Check console.anthropic.com → confirm remaining credit > $2. If <$2, top up immediately.** | 10:00 AM | F-T1 | Live `/agent/process-defect/stream` returns full event sequence in <8 sec on second call. Anthropic credit > $2 confirmed in chat. |
+| 3 | ⏳ | **F-T3** | Add a "Live API: ✅" indicator in `line-detail.html` header that pings `/health` on page load. Turns red if API is down — at-a-glance check during demo. | 10:30 AM | F-T1 | Header shows green dot when API responds 200; turns red on failure. Doesn't block the demo if API is up. |
+| 4 | ⏳ | **F-T4** | **PR-queue watch + on-call from 10 AM until demo.** Mahyar pings team chat every 30 min from 11 AM asking for blockers. If any PR sits without review for 5 min, anyone merges with a `[hot]` tag in commit message (hot-fix exception per BACKLOG.md §1.5). | through demo | — | Chat shows 30-min pings 11 AM / 11:30 / 12:00 / 12:30. Zero PRs blocked >5 min. |
+
+### MATIN (UI wiring — owns the demo screen)
+
+| # | Status | ID | Task | By | Deps | AC |
+|---|--------|------|------|----|------|-----|
+| 5 | ⏳ | **F-T5** | In `line-detail.html`, add an SSE consumer in vanilla JS that: on "Submit action" click, **build the DefectEvent client-side** from the current `?line=LINE-X` URL param via the F-T8 mapping (defect_class, severity_hint, event_id, timestamp), then POST it directly to `/agent/process-defect/stream`. Parse the `event: <type>\ndata: <json>\n\n` SSE format — port from `web/lib/processDefectStream.ts`. **Do NOT round-trip through `/sim/next-defect`** — that endpoint rotates through a global counter and would return a defect on the wrong line. | 10:45 AM | F-T1, F-T2, **F-T8** | "Submit action" button triggers a real backend call for the current line. Browser console shows the SSE events arriving. The defect class matches the line clicked. |
+| 6 | ⏳ | **F-T6** | Render the agent's reasoning live as the SSE streams in. Use the existing `write-area` or `info-scroll-box` styling. Show each `tool_call_start` / `agent_thinking` / `decision_made` event as a line in the panel, with a fade-in. **Catch block: if the live endpoint fails (500/timeout), swap the URL to `/agent/replay/<scenario>` via a `?fixture=1` query param for F-T16 fallback.** | 11:15 AM | F-T5, F-T16 | Judge clicks "Submit action," sees the agent reasoning scroll in within 1 sec, ending with the final decision. Visually fits the Maridian look. Fallback URL works when toggled. |
+| 7 | ⏳ | **F-T7** | Populate the "Decide" tab dynamically: when `decision_made` event arrives, mark the matching action row (e.g. "Stop Line" / "QA Hold") as `selected` + checked. Show the agent's $ recovery in the "Action Details" box. **If `recovery_value_usd` is missing/NaN/undefined, render `—`, never the literal string `undefined` or `NaN`.** | 11:30 AM | F-T6 | After the agent runs, the Decide tab visibly highlights the AI's chosen action; the Action Details box shows dollar recovery (or `—` gracefully) + 2-3 line rationale. |
+| 8 | ⏳ | **F-T8** | Build the **line → defect mapping** in `line-detail.html` (or a shared inline JS file): LINE-1/3/5/6 (green) → cosmetic (`crack`, `shape_variance`); LINE-2/4/7 (red) → food_safety/functional (`contamination`, `burn_mark`, `underbaked`). LINE-2 specifically maps to a breach-triggering scenario for the wow moment. **Critical: this is the INPUT to F-T5, not a follow-up to it.** | 10:30 AM | — | Map function exists, takes line ID, returns a contract-valid `DefectEvent`. LINE-2 reliably triggers breach. |
+| 9 | ⏳ | **F-T9** | Polish pass: snackbar shows real agent messages, not "Action submitted successfully"; the existing "Stop Line / Recalibrate Oven / etc." rows should have an "AI Suggested ✨" badge when the agent picks one; loading state while the agent runs. | 12:15 PM | F-T7 | Every static placeholder string is either dynamic or clearly labeled as live agent output. |
+
+### BAHAR (Data + Distributor portal + demo script)
+
+| # | Status | ID | Task | By | Deps | AC |
+|---|--------|------|------|----|------|-----|
+| 10 | ⏳ | **F-T10** | **Build `front/dist-portal.html`** — the Distributor portal that `roles.html` already links to but doesn't exist. Show pending customer drafts (subject + body + status), match Maridian visual style. Hardcoded mock data is fine for now; can be wired live in F-T11. | 10:30 AM | — | `dist-portal.html` exists in `front/`, matches the visual language of the other pages, shows 3+ mock customer drafts. `roles.html` no longer 404s. |
+| 11 | ⏳ | **F-T11** | Add a query to `/api/db/queries.py` (or new endpoint) that returns recent drafted customer updates. Then in `dist-portal.html`, fetch + render them live. **Use the breach-triggering payload Elham documents in F-T17** to create real drafts. | 11:30 AM | F-T10, **F-T17** | Distributor portal shows real drafts pulled from the API, not hardcoded text. Refreshing the page after running the agent in line-detail shows the new draft. |
+| 12 | ⏳ | **F-T12** | **Demo script** — check if `docs/demo-script.md` already exists from Wed (per main BACKLOG.md E6-T1). If yes, ADAPT it to the new Maridian flow. If no, write fresh. 4 min. Exact buttons clicked, narration, the 2 wow moments (live agent reasoning + customer draft appearing in Distributor portal), and the contingency line if something stalls. | 11:00 AM | — | Script written, shared with the team. You've rehearsed it solo at least once. Cross-tab handoff to Distributor portal documented explicitly (user opens new tab + refreshes — no auto-signal between tabs). |
+| 13 | ⏳ | **F-T13** | **Rehearsal lead at 12:30 PM.** Full team, deployed URL only, **Chrome only**. Run the demo twice. Note every bug. | 12:30 PM | F-T1, F-T6, F-T10 | Demo runs end-to-end twice in under 4 min each. Bug list written. |
+| 14 | ⏳ | **F-T14** | **Lead the pitch at 1 PM.** Don't improvise new features. Don't apologize for anything that breaks. | 1:00 PM | F-T13, F-T19 | Demo delivered. |
+| 19 | ⏳ | **F-T19** | **Last-resort fallback video.** Record a clean 90-sec screen capture of the full demo path end-to-end (right after F-T13 rehearsal). Stash in `docs/demo-fallback.mp4`. If all live infra dies at 12:55 PM, we play the video and narrate over it. | 12:50 PM | F-T13 | `docs/demo-fallback.mp4` exists, plays at full quality, covers login → portal → line-detail → agent reasoning → decision → Distributor draft. Team knows where it is. |
+
+### SABA (Backend support)
+
+| # | Status | ID | Task | By | Deps | AC |
+|---|--------|------|------|----|------|-----|
+| 15 | ⏳ | **F-T15** | Make sure the seeded DB has at least 3 distinct demo scenarios that produce distinct agent reasoning paths: (a) cosmetic defect → continue/warn, (b) functional defect → repack/route_b_grade with $ recovery, (c) food_safety defect → escalate + breach + draft. Verify each runs cleanly through `/agent/process-defect/stream`. | 10:30 AM | — | Three test events ready, each producing visibly different agent decisions. Test commands documented in `api/smoke_test.py` or similar. |
+| 16 | ⏳ | **F-T16** | **P0 — single biggest reliability mechanism.** Build a "fixture mode": endpoint that replays a pre-recorded SSE stream from a previous run. Record streams for each scenario from F-T15 + the breach payload from F-T17. **If Claude rate-limits at 12:55 PM, this is what saves the demo.** | 12:00 PM | F-T15, **F-T17** | `GET /agent/replay/<scenario>` returns a clean pre-recorded SSE stream (one for each of cosmetic/functional/food_safety+breach). Matin can fall back to this URL via `?fixture=1` query param in F-T6. |
+
+### ELHAM (Agent reliability + breach path)
+
+| # | Status | ID | Task | By | Deps | AC |
+|---|--------|------|------|----|------|-----|
+| 17 | ⏳ | **F-T17** | **HARD BLOCKER for F-T11 and F-T16.** Verify the breach path fires. Build a defect event that triggers SLA breach, run it through `/agent/process-defect/stream`, confirm `batch_updated` + `recovery_proposed` + `draft_ready` events all fire. Document the exact event payload + curl command in team chat by 10:30 AM. **If you slip, Bahar (F-T11) and Saba (F-T16) get blocked silently — ping the chat immediately if you're at risk of missing 10:30.** | **10:30 AM HARD** | — | Documented event payload + curl command that reliably produces all 3 breach-only event types. Posted in team chat with `@bahar @saba` tags. |
+| 18 | ⏳ | **F-T18** | Reliability hardening for the demo: timeout per agent call (don't let one slow tool kill the whole stream), better fallback if Claude returns malformed JSON in `agent_thinking.text`, retry-once on tool failure. **Do NOT change agent prompts.** | 11:30 AM | F-T17 | Live agent run completes within 10 sec even when one tool stalls. Malformed model output no longer kills the stream — just logs and continues. |
+
+---
+
+## Coordination rules (4-hour mode)
+
+1. **One reviewer, fast.** Anyone can approve anyone's PR today. Don't wait for "the right" reviewer.
+2. **Branch + small PR or direct push to main** — your call per task. Status tasks (BACKLOG flip) = direct push fine. Code changes = branch + PR, even tiny.
+3. **Status updates in chat, not in docs.** Mahyar updates this file at end-of-day. Don't merge-conflict over a status emoji today.
+4. **No new tasks added after 11 AM.** Anything new = post-demo notes.
+5. **12:30 PM rehearsal is non-negotiable** — even if F-T9 polish isn't done, we run what we have.
+
+---
+
+## What "done" looks like at 12:30 PM rehearsal
+
+**Browser lock: Chrome only on stage.** Not Safari, Arc, Firefox, or Edge — Chrome handles SSE cleanest, Safari has buffered streams mid-demo before.
+
+- Open `https://fgf-sentinel-web.vercel.app/maridian/login.html`
+- Sign in (anything works)
+- Click "Line Operator Portal" → see 7 lines
+- Click a red line (LINE-2) → land on `line-detail.html`
+- Click through Information tabs (already populated, looks rich)
+- Switch to Action tab, click "Submit action"
+- **Watch the agent reason live** in the panel — tools fire, thinking streams, decision lands
+- Decide tab now shows the agent's recommended action with $ recovery
+- **Open Distributor portal in a new tab + refresh** to see the customer draft the agent just produced (no auto-signal between tabs — the user manually opens + refreshes; this is the demo flow, not a bug)
+
+If that loop runs in under 4 minutes without breaking, the demo is ready.
+
+---
+
+## What we're NOT building today
+
+- No analytics dashboard (E5-T8 from the main backlog) — kill it
+- No override-capture UI improvements (E5-T9) — the modal in `line-detail.html` is enough
+- No batch ledger visualization (E5-T5) — the Information tabs cover this narratively
+- No multi-line parallel view, no admin panel, no auth backend (login is decorative)
+
+If anyone proposes building one of those today, the answer is no.
