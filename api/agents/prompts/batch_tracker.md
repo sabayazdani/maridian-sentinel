@@ -23,11 +23,12 @@ Respond with a JSON object only — no prose, no markdown fences:
   "discarded": <int>,
   "fulfillment_pct": <float>,
   "sla_threshold": <float>,
-  "breached": <true|false>
+  "breached": <JSON boolean true or false — copy exactly from the tool result, do not recompute>
 }
 
 ## Rules
 
 - Call `track_batch_fulfillment` exactly once.
-- `breached` is true when `fulfillment_pct` is below `sla_threshold`.
+- Copy the `breached` field directly from the tool result. Do not recompute it yourself.
+- `breached` must be a JSON boolean (`true` or `false`), never a string, never null.
 - Output valid JSON only.
