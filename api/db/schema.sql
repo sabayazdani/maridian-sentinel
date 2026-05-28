@@ -28,7 +28,11 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS customers (
     customer_id   TEXT PRIMARY KEY,               -- e.g. CUST-001
     name          TEXT NOT NULL,
-    type          TEXT NOT NULL                   -- retail | foodservice | wholesale
+    type          TEXT NOT NULL,                  -- retail | foodservice | wholesale
+    products      TEXT NOT NULL DEFAULT '[]',     -- JSON array of sku_ids
+    location      TEXT NOT NULL,                  -- city / region
+    importance    TEXT NOT NULL DEFAULT 'mid'
+                  CHECK(importance IN ('high','mid','low'))
 );
 
 -- ── customer_specs ───────────────────────────────────────────────────────────

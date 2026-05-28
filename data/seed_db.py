@@ -53,7 +53,11 @@ CREATE TABLE products (
 CREATE TABLE customers (
     customer_id   TEXT PRIMARY KEY,
     name          TEXT NOT NULL,
-    type          TEXT NOT NULL
+    type          TEXT NOT NULL,
+    products      TEXT NOT NULL DEFAULT '[]',
+    location      TEXT NOT NULL,
+    importance    TEXT NOT NULL DEFAULT 'mid'
+                  CHECK(importance IN ('high','mid','low'))
 );
 
 -- ── customer_specs ───────────────────────────────────────────────────────────
@@ -454,16 +458,29 @@ cur.executemany(
 )
 
 # ── SEED: CUSTOMERS (6 accounts) ─────────────────────────────────────────────
+# Build per-customer SKU lists from the products we just seeded
+_cust_skus: dict[str, list[str]] = {
+    "Loblaws": [], "Tim Hortons": [], "Metro": [],
+    "Sobeys": [], "Bulk Barn": [], "Second Harvest": [],
+}
+for i, r in enumerate(RAW, start=1):
+    for cname in r[8]:          # r[8] = customers list
+        if cname in _cust_skus:
+            _cust_skus[cname].append(f"SKU-{i:03d}")
 
 customers = [
-    ("CUST-001", "Loblaws",        "retail"),
-    ("CUST-002", "Tim Hortons",    "foodservice"),
-    ("CUST-003", "Metro",          "retail"),
-    ("CUST-004", "Sobeys",         "retail"),
-    ("CUST-005", "Bulk Barn",      "wholesale"),
-    ("CUST-006", "Second Harvest", "wholesale"),
+    # (customer_id, name, type, products, location, importance)
+    ("CUST-001", "Loblaws",        "retail",       json.dumps(_cust_skus["Loblaws"]),        "Brampton, ON",   "high"),
+    ("CUST-002", "Tim Hortons",    "foodservice",  json.dumps(_cust_skus["Tim Hortons"]),    "Toronto, ON",    "high"),
+    ("CUST-003", "Metro",          "retail",       json.dumps(_cust_skus["Metro"]),          "Toronto, ON",    "high"),
+    ("CUST-004", "Sobeys",         "retail",       json.dumps(_cust_skus["Sobeys"]),         "Mississauga, ON","mid"),
+    ("CUST-005", "Bulk Barn",      "wholesale",    json.dumps(_cust_skus["Bulk Barn"]),      "Burlington, ON", "mid"),
+    ("CUST-006", "Second Harvest", "wholesale",    json.dumps(_cust_skus["Second Harvest"]), "Toronto, ON",    "low"),
 ]
-cur.executemany("INSERT OR IGNORE INTO customers VALUES (?,?,?)", customers)
+cur.executemany(
+    "INSERT OR IGNORE INTO customers VALUES (?,?,?,?,?,?)",
+    customers,
+)
 
 # ── SEED: CUSTOMER SPECS (13 rows, one per customer×SKU) ─────────────────────
 # (customer_id, sku_id, max_defect_pct, repack_approved, b_grade_approved)
