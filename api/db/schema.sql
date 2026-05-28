@@ -7,13 +7,20 @@ PRAGMA foreign_keys = ON;
 -- Reference data. One row per SKU. Never changes during a shift.
 -- Seeded with 6 SKUs: English muffin (×2), naan, bagel, flatbread, bun.
 CREATE TABLE IF NOT EXISTS products (
-    sku_id              TEXT PRIMARY KEY,          -- e.g. SKU-001
-    name                TEXT NOT NULL,
-    category            TEXT NOT NULL,             -- muffin | bagel | naan | flatbread | bun
-    shape               TEXT NOT NULL,             -- round | oval | rectangular | square | irregular
-    weight_target_g     REAL NOT NULL,
-    weight_tolerance_g  REAL NOT NULL,
-    pack_format         TEXT NOT NULL              -- 6-pack | 12-pack | 24-pack | bulk-tray | single
+    sku_id              TEXT    PRIMARY KEY,        -- e.g. SKU-001
+    name                TEXT    NOT NULL,
+    category            TEXT    NOT NULL,           -- muffin | bagel | naan | flatbread | bun
+    shape               TEXT    NOT NULL,           -- round | oval | rectangular | square | irregular
+    weight_target_g     REAL    NOT NULL,
+    weight_tolerance_g  REAL    NOT NULL,
+    pack_format         TEXT    NOT NULL,           -- 6-pack | 12-pack | 24-pack | bulk-tray | single
+    ingredients         TEXT    NOT NULL,           -- JSON array
+    line                TEXT    NOT NULL,           -- JSON array of line names
+    customers           TEXT    NOT NULL,           -- JSON array of customer names
+    users_involved      TEXT    NOT NULL,           -- JSON array of usernames
+    production_desc     TEXT    NOT NULL,
+    daily_production_qty INTEGER NOT NULL,
+    price_per_unit_cad  REAL    NOT NULL            -- unit price in CAD
 );
 
 -- ── customers ────────────────────────────────────────────────────────────────
@@ -74,6 +81,21 @@ CREATE TABLE IF NOT EXISTS decision_log (
     reasoning          TEXT NOT NULL,             -- plain-language explanation for QA review
     status             TEXT NOT NULL DEFAULT 'pending',  -- pending | accepted | overridden | expired
     created_at         TEXT NOT NULL              -- ISO 8601
+);
+
+-- ── users ────────────────────────────────────────────────────────────────────
+-- Plant staff. Used for Involved People, Notify tab, and login (decorative).
+CREATE TABLE IF NOT EXISTS users (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT    NOT NULL,
+    role         TEXT    NOT NULL,
+    username     TEXT    NOT NULL UNIQUE,
+    password     TEXT    NOT NULL,
+    availability TEXT    NOT NULL DEFAULT 'online'
+                         CHECK(availability IN ('online','busy','offline')),
+    line_id      TEXT,                              -- NULL = not line-assigned (e.g. plant manager)
+    location     TEXT,                              -- e.g. 'Zone 3 — Oven', 'Control Room'
+    email        TEXT    NOT NULL UNIQUE
 );
 
 -- ── indexes ──────────────────────────────────────────────────────────────────
