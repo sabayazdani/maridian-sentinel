@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (merged + deployed) | 9 | 14 | 10 | 0 | 0 | **33 / 47** |
+| ✅ | Done (merged + deployed) | 9 | 14 | 11 | 0 | 0 | **34 / 47** |
 | 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 0 | 0 | 4 | 5 | 1 | **9** |
+| ⏳ | Not started | 0 | 0 | 3 | 5 | 1 | **8** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -205,7 +205,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 |---|--------|------|------|------|---|------|------------|
 | 28 | ✅ | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA. PR #9, `batch_fulfillment.py`. |
 | 29 | ✅ | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, estimated_time_min, raw_material_ok, cost_estimate_usd, recommended}` (field names per locked `RecoveryProposal` contract). PR #9, `recovery_action.py` — verified field-for-field against contract. |
-| 30 | ⏳ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Mahyar + Elham (**pair**) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
+| 30 | ✅ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Elham (Agent) | P0 | E3-T9 | Customer draft `{subject, body, tone: matter-of-fact, ready_to_send: false}`. **Folded into E4-T8 Recovery Planner (PR #13)** — `recovery_planner.py` prompt drafts the update, carried by the `draft_ready` SSE event (not a standalone tool). Confirm renders on breach-path live test. |
 | 31 | ✅ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach). PR #13, `orchestrator.py`. **Verified live — full chain fires end-to-end on Railway.** |
 | 32 | ✅ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach. PR #13, `batch_tracker.py`. |
 | 33 | ✅ | **E4-T8** | Recovery Planner agent | Elham (Agent) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` w/ DRAFT badge. PR #13, `recovery_planner.py`. **Breach-path SSE still to verify.** |

@@ -20,6 +20,13 @@ from db.connection import init_db
 from sim.router import router as sim_router
 from tools.notify import get_notifications, mark_read
 
+# Configure app logging once at startup (E1-T6). Without this, app loggers
+# default to WARNING and INFO tool logs are dropped. LOG_LEVEL env overrides.
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+
 _log = logging.getLogger("sentinel")
 
 
