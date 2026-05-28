@@ -26,7 +26,21 @@ def _parse(text: str) -> Any:
         text = parts[1] if len(parts) > 1 else text
         if text.startswith("json"):
             text = text[4:]
-    return json.loads(text.strip())
+        text = text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        # Agent prefixed JSON with prose — extract the first [ or { block
+        for start_char, end_char in [("[", "]"), ("{", "}")]:
+            s = text.find(start_char)
+            if s != -1:
+                e = text.rfind(end_char)
+                if e > s:
+                    try:
+                        return json.loads(text[s : e + 1])
+                    except json.JSONDecodeError:
+                        pass
+        raise
 
 
 async def _collect(
