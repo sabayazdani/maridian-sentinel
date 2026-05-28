@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maridian Group — Line Detail</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display:flex; flex-direction:column; min-height:100vh; }
+
+  /* ── LAYOUT ────────────────────────────────────────────────── */
+  .detail-body {
+    flex:1; padding:0 40px 48px;
+    max-width:1200px; margin:0 auto; width:100%;
+  }
+  .back-link {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; color:var(--muted); cursor:pointer;
+    padding:20px 0 0; margin-bottom:16px; transition:color .15s;
+    text-decoration:none;
+  }
+  .back-link:hover { color:var(--ink); }
+  .detail-title {
+    font-family:'Fraunces',serif; font-weight:300; font-size:28px;
+    display:flex; align-items:center; gap:12px; margin-bottom:4px;
+  }
+
+  /* ── OUTER TABS ────────────────────────────────────────────── */
+  .outer-tabs {
+    display:flex; gap:24px;
+    border-bottom:1px solid var(--line); margin-top:16px;
+  }
+  .outer-tab {
+    font-size:15px; padding-bottom:12px; cursor:pointer;
+    color:var(--muted-soft); border-bottom:2px solid transparent;
+    margin-bottom:-1px; transition:color .15s; user-select:none;
+  }
+  .outer-tab.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+
+  /* ── CONTENT CARD ──────────────────────────────────────────── */
+  .content-card {
+    display:flex; border:1px solid var(--line);
+    border-radius:0 0 var(--radius-lg) var(--radius-lg);
+    box-shadow:var(--shadow); background:var(--card);
+    overflow:hidden; min-height:580px;
+  }
+
+  /* ── SIDE MENU ─────────────────────────────────────────────── */
+  .side-menu {
+    width:200px; flex-shrink:0;
+    background:var(--bg); border-right:1px solid var(--line);
+    padding:20px 0;
+  }
+  .side-item {
+    display:flex; align-items:center;
+    padding:12px 20px; font-size:13px; cursor:pointer;
+    color:var(--muted); transition:all .12s;
+    border-left:3px solid transparent;
+  }
+  .side-item:hover { color:var(--ink); background:var(--accent-soft); }
+  .side-item.active {
+    color:var(--accent); font-weight:600;
+    background:var(--accent-soft); border-left-color:var(--accent);
+  }
+
+  /* ── CONTENT AREA ──────────────────────────────────────────── */
+  .content-area {
+    flex:1; display:none; flex-direction:column; overflow:hidden;
+  }
+  .content-area.active { display:flex; }
+
+  /* ── INNER TABS ────────────────────────────────────────────── */
+  .inner-tabs {
+    display:flex; border-bottom:1px solid var(--line);
+    background:#fafaf8; padding:0 24px; flex-shrink:0;
+  }
+  .inner-tab {
+    font-size:13px; padding:14px 14px 12px; cursor:pointer;
+    color:var(--muted-soft); border-bottom:2px solid transparent;
+    margin-bottom:-1px; white-space:nowrap; transition:color .15s; user-select:none;
+  }
+  .inner-tab.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+
+  /* ── INFO FIELD ────────────────────────────────────────────── */
+  .info-field { flex:1; padding:20px 24px; display:none; flex-direction:column; }
+  .info-field.active { display:flex; }
+  .info-scroll-box {
+    flex:1; background:var(--bg); border:1px solid var(--line);
+    border-radius:var(--radius); overflow-y:auto; padding:16px 20px;
+    font-size:13px; color:var(--muted); line-height:1.75; min-height:200px;
+  }
+  .info-scroll-box::-webkit-scrollbar { width:4px; }
+  .info-scroll-box::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+
+  /* ── DECIDE / NOTIFY / WRITE ───────────────────────────────── */
+  .action-wrap {
+    flex:1; padding:20px 24px;
+    display:flex; flex-direction:column; gap:16px; overflow-y:auto;
+  }
+  .action-wrap::-webkit-scrollbar { width:4px; }
+  .action-wrap::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+
+  .section-label {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--muted-soft);
+    margin-bottom:6px;
+  }
+  .scrollable-table { overflow-y:auto; max-height:220px; border:1px solid var(--line); border-radius:var(--radius); }
+  .scrollable-table::-webkit-scrollbar { width:4px; }
+  .scrollable-table::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+
+  .detail-box {
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:var(--radius); padding:14px 20px;
+    font-size:13px; color:var(--muted); line-height:1.75;
+    min-height:100px; max-height:160px; overflow-y:auto;
+  }
+  .detail-box::-webkit-scrollbar { width:4px; }
+  .detail-box::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+
+  .form-row { display:flex; flex-direction:column; gap:6px; }
+  .form-textarea {
+    width:100%; min-height:88px; padding:12px 14px;
+    background:var(--bg); border:1px solid var(--line-strong);
+    border-radius:var(--radius); font-size:13px; color:var(--ink);
+    resize:vertical; outline:none; line-height:1.6;
+    transition:border-color .15s;
+  }
+  .form-textarea:focus { border-color:var(--ink); box-shadow:0 0 0 2px rgba(26,26,24,.06); }
+  .form-select {
+    width:280px; height:40px; padding:0 36px 0 14px;
+    background:var(--bg); border:1px solid var(--line-strong);
+    border-radius:var(--radius); font-size:13px; color:var(--ink);
+    outline:none; cursor:pointer; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center;
+  }
+  .agg-field {
+    background:#f7f7f5; border:1px solid var(--line);
+    border-radius:var(--radius); padding:14px 16px;
+    font-size:12px; color:var(--muted); line-height:1.8;
+    font-family:'Geist Mono',monospace;
+  }
+  .form-footer { display:flex; justify-content:flex-end; padding-top:4px; }
+
+  .write-area {
+    flex:1; padding:16px 20px;
+    background:var(--card); border:1.5px solid rgba(26,26,24,.2);
+    border-radius:var(--radius); box-shadow:0 0 0 3px rgba(26,26,24,.05);
+    font-size:12px; color:var(--muted); line-height:1.75;
+    font-family:'Geist Mono',monospace;
+    overflow-y:auto; outline:none; white-space:pre-wrap; min-height:400px;
+  }
+  .write-area::-webkit-scrollbar { width:4px; }
+  .write-area::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+
+  .write-header { display:flex; align-items:center; gap:10px; }
+</style>
+</head>
+<body>
+
+<!-- SNACKBAR -->
+<div id="snackbar">
+  <div class="check">✓</div>
+  <span id="snackbar-msg">Action completed successfully</span>
+  <span class="dismiss" onclick="hideSnack()">Dismiss</span>
+</div>
+
+<nav class="nav">
+  <span class="nav-brand">Maridian Group</span>
+  <span class="nav-sep">·</span>
+  <span class="nav-role">Line Operator Portal</span>
+</nav>
+
+<div class="detail-body">
+  <a class="back-link" href="line-portal.html">← Back to Production Lines</a>
+  <div class="detail-title" id="page-title">LINE-2</div>
+
+  <!-- OUTER TABS -->
+  <div class="outer-tabs">
+    <div class="outer-tab active" onclick="switchOuter('info',this)">Information</div>
+    <div class="outer-tab"        onclick="switchOuter('action',this)">Action</div>
+  </div>
+
+  <div class="content-card">
+
+    <!-- ══ INFORMATION SIDE MENU ══════════════════════════════ -->
+    <div class="side-menu" id="side-info">
+      <div class="side-item active" onclick="showContent('c-problem',this,'side-info')">Problem Statement</div>
+      <div class="side-item"        onclick="showContent('c-location',this,'side-info')">Location</div>
+      <div class="side-item"        onclick="showContent('c-people',this,'side-info')">Involved People</div>
+      <div class="side-item"        onclick="showContent('c-cost',this,'side-info')">Cost</div>
+    </div>
+
+    <!-- ══ ACTION SIDE MENU ═══════════════════════════════════ -->
+    <div class="side-menu" id="side-action" style="display:none">
+      <div class="side-item active" onclick="showContent('c-decide',this,'side-action')">Decide</div>
+      <div class="side-item"        onclick="showContent('c-notify',this,'side-action')">Notify</div>
+      <div class="side-item"        onclick="showContent('c-write',this,'side-action')">Write</div>
+    </div>
+
+    <!-- ══ PROBLEM STATEMENT ══════════════════════════════════ -->
+    <div id="c-problem" class="content-area active">
+      <div class="inner-tabs">
+        <div class="inner-tab active" onclick="switchInner('ip-desc',this)">Problem Description</div>
+        <div class="inner-tab"        onclick="switchInner('ip-products',this)">Involved Products</div>
+        <div class="inner-tab"        onclick="switchInner('ip-tech',this)">Technical Line Details</div>
+        <div class="inner-tab"        onclick="switchInner('ip-capacity',this)">Involved Capacity</div>
+      </div>
+      <div id="ip-desc" class="info-field active">
+        <div class="info-scroll-box">
+          A recurring burn mark defect has been detected on LINE-2 affecting SKU-002 (Everything Bagel).
+          The AI triage system flagged 27 units across the last 3 production cycles with burn severity
+          exceeding the acceptable threshold (&gt;15% surface area affected).<br><br>
+          Initial analysis suggests the issue originates from an inconsistent oven temperature spike in
+          Zone 3 of the baking chamber. The defect pattern is consistent across batch BATCH-003, with
+          the highest concentration occurring between 09:14 and 09:47 this morning.<br><br>
+          Current fulfillment stands at 85.0% against a 95% SLA target for Metro. If the defect rate
+          continues, an SLA breach is projected within the next 45 minutes. Immediate operator review
+          is recommended.
+        </div>
+      </div>
+      <div id="ip-products" class="info-field">
+        <div class="info-scroll-box">
+          The following products are affected by the burn mark defect on LINE-2:<br><br>
+          · SKU-002 — Everything Bagel (primary affected product, 27 flagged units)<br>
+          · SKU-003 — Garlic Naan (3 flagged units, low severity, monitor only)<br><br>
+          Both products share the same baking zone (Zone 3) and oven rack configuration.
+          B-grade rerouting has been applied to 9 units of SKU-002 where defect severity was borderline.
+        </div>
+      </div>
+      <div id="ip-tech" class="info-field">
+        <div class="info-scroll-box">
+          LINE-2 technical specifications at time of incident:<br><br>
+          · Oven model: Rototherm Pro X4 — Zone 3 temperature set point: 210°C, recorded peak: 241°C<br>
+          · Conveyor speed: 0.8 m/s (within spec, no anomaly detected)<br>
+          · Last maintenance: May 19, 2026 — Zone 3 heating element replaced<br>
+          · Sensor ID: OT-LINE2-Z3 — last calibration: May 12, 2026<br><br>
+          The temperature overshoot in Zone 3 is the primary suspected root cause.
+          Engineering has been notified and a manual inspection is underway.
+        </div>
+      </div>
+      <div id="ip-capacity" class="info-field">
+        <div class="info-scroll-box">
+          An estimated 142 units of SKU-002 (Everything Bagel) and 18 units of SKU-003 (Garlic Naan)
+          are directly affected by the Zone 3 temperature anomaly on LINE-2.<br><br>
+          · 27 units confirmed as non-salvageable (full scrap)<br>
+          · 9 units rerouted to B-grade<br>
+          · 124 units currently on hold pending re-inspection<br><br>
+          Total affected volume represents 16.0% of the active batch (BATCH-003).
+          At the current defect rate, an additional 18–22 units are projected to be flagged within
+          the next 30 minutes if the Zone 3 issue is not resolved.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ LOCATION ════════════════════════════════════════════ -->
+    <div id="c-location" class="content-area">
+      <div class="address-box">
+        <div class="address-dot"></div>
+        2150 Peachtree Industrial Blvd, Suite 4, Duluth, GA 30097, United States
+      </div>
+      <div class="map-area" style="flex:1;margin:0 24px 24px">
+        <div class="map-grid"></div>
+        <div class="map-road-h" style="top:45%"></div>
+        <div class="map-road-v" style="left:30%"></div>
+        <div class="map-road-v" style="left:62%"></div>
+        <div class="map-pin" style="top:40%;left:47%">
+          <div class="map-pin-dot"></div>
+          <div class="map-label">Maridian Group — LINE-2</div>
+        </div>
+        <div class="map-watermark">Google Maps</div>
+      </div>
+    </div>
+
+    <!-- ══ INVOLVED PEOPLE ════════════════════════════════════ -->
+    <div id="c-people" class="content-area">
+      <div style="padding:20px 24px 0" class="section-label">Involved People</div>
+      <div style="padding:8px 24px 0">
+        <div class="scrollable-table" style="max-height:200px">
+          <table class="detail-table">
+            <thead><tr>
+              <th>Name</th><th>Role</th><th>Station</th><th>Priority</th>
+            </tr></thead>
+            <tbody id="people-rows">
+              <tr class="selected" onclick="selectPerson(this,'Sarah Mitchell','sarah-mitchell')">
+                <td><strong style="color:var(--accent)">Sarah Mitchell</strong></td>
+                <td>Line Supervisor</td><td>Zone 3 — Oven</td>
+                <td><span class="chip chip-red">High</span></td>
+              </tr>
+              <tr onclick="selectPerson(this,'James Okafor','james-okafor')">
+                <td>James Okafor</td><td>Quality Inspector</td><td>QA Station 2</td>
+                <td><span class="chip chip-red">High</span></td>
+              </tr>
+              <tr onclick="selectPerson(this,'Priya Nair','priya-nair')">
+                <td>Priya Nair</td><td>Maintenance Tech</td><td>LINE-2 Mechanical</td>
+                <td><span class="chip chip-amber">Medium</span></td>
+              </tr>
+              <tr onclick="selectPerson(this,'Carlos Mendes','carlos-mendes')">
+                <td>Carlos Mendes</td><td>Production Coord.</td><td>Control Room</td>
+                <td><span class="chip chip-green">Low</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="padding:12px 24px 4px" class="section-label">
+        Calendar — <span id="cal-name">Sarah Mitchell</span>
+      </div>
+      <div style="margin:0 24px 20px;border:1px solid var(--line);border-radius:var(--radius);flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div class="browser-chrome">
+          <div class="browser-dots">
+            <div class="browser-dot" style="background:#f05959"></div>
+            <div class="browser-dot" style="background:#f4c030"></div>
+            <div class="browser-dot" style="background:#52bf41"></div>
+          </div>
+          <div class="browser-url" id="cal-url">calendar.maridian.com/staff/sarah-mitchell</div>
+        </div>
+        <div style="flex:1;overflow:auto">
+          <div class="cal-header">May 2026</div>
+          <div class="cal-days">
+            <div class="cal-day-label">Sun</div><div class="cal-day-label">Mon</div>
+            <div class="cal-day-label">Tue</div><div class="cal-day-label">Wed</div>
+            <div class="cal-day-label">Thu</div><div class="cal-day-label">Fri</div>
+            <div class="cal-day-label">Sat</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COST ════════════════════════════════════════════════ -->
+    <div id="c-cost" class="content-area">
+      <div class="inner-tabs">
+        <div class="inner-tab active" onclick="switchInner('cost-h',this)">Health</div>
+        <div class="inner-tab"        onclick="switchInner('cost-f',this)">Finance</div>
+        <div class="inner-tab"        onclick="switchInner('cost-b',this)">Business</div>
+        <div class="inner-tab"        onclick="switchInner('cost-e',this)">Environment</div>
+      </div>
+      <div id="cost-h" class="info-field active">
+        <div class="info-scroll-box">Burn mark defects exceeding 15% surface area pose a low-to-moderate consumer health risk due to potential acrylamide formation at high temperatures. 4 units tested above the regulatory threshold and have been quarantined. No injury or consumer complaint filed. Recommend QA hold on all Zone 3 output.</div>
+      </div>
+      <div id="cost-f" class="info-field">
+        <div class="info-scroll-box">Projected direct loss: $1,840 USD (142 units × avg. unit cost $12.96). B-grade recovery offsets approximately $116. Overtime labour for line correction: $320. Total estimated financial impact: $2,044 USD. Potential SLA penalty for Metro: $1,500–$3,000.</div>
+      </div>
+      <div id="cost-b" class="info-field">
+        <div class="info-scroll-box">Metro has a 95% SLA fulfillment requirement on BATCH-003. Current fulfillment: 85.0% — high breach risk. A breach triggers a formal incident report and may affect the Q3 renewal negotiation on June 15, 2026. Customer satisfaction currently 4.2/5.</div>
+      </div>
+      <div id="cost-e" class="info-field">
+        <div class="info-scroll-box">142 scrapped units generate approximately 28.4 kg of food waste. Estimated 17.0 kg CO₂e of avoidable emissions. Packaging waste from rejected units adds 1.2 kg of non-recyclable material. Will be logged in the monthly sustainability report.</div>
+      </div>
+    </div>
+
+    <!-- ══ DECIDE ══════════════════════════════════════════════ -->
+    <div id="c-decide" class="content-area">
+      <div class="action-wrap">
+        <div>
+          <div class="section-label">Select Action</div>
+          <div class="scrollable-table">
+            <table class="detail-table">
+              <thead><tr>
+                <th>Action Name</th><th>Action Work</th><th>Action Quality</th>
+                <th style="width:48px"></th>
+              </tr></thead>
+              <tbody id="decide-rows">
+                <tr class="selected" onclick="pickDecide(this,'Stop Line','Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.')">
+                  <td><strong style="color:var(--accent)">Stop Line</strong></td>
+                  <td>Halt production immediately</td>
+                  <td><span class="chip chip-red">Critical</span></td>
+                  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td>
+                </tr>
+                <tr onclick="pickDecide(this,'Reduce Speed','Lower conveyor speed to 0.4 m/s to reduce throughput and allow closer inspection of each unit exiting Zone 3.')">
+                  <td>Reduce Speed</td><td>Lower conveyor to 0.4 m/s</td>
+                  <td><span class="chip chip-amber">High</span></td>
+                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
+                </tr>
+                <tr onclick="pickDecide(this,'Recalibrate Oven','Reset Zone 3 temperature to 210°C. Engineering must sign off before line resumes at full speed.')">
+                  <td>Recalibrate Oven</td><td>Reset Zone 3 to 210°C</td>
+                  <td><span class="chip chip-amber">High</span></td>
+                  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td>
+                </tr>
+                <tr onclick="pickDecide(this,'QA Hold','Flag the entire batch for re-inspection before any units are shipped or rerouted.')">
+                  <td>QA Hold</td><td>Flag batch for re-inspection</td>
+                  <td><span class="chip chip-green">Medium</span></td>
+                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
+                </tr>
+                <tr onclick="pickDecide(this,'Notify Engineer','Alert the on-call maintenance engineer to inspect Zone 3 heating element immediately.')">
+                  <td>Notify Engineer</td><td>Alert maintenance team</td>
+                  <td><span class="chip chip-green">Medium</span></td>
+                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Action Details — <span id="decide-name">Stop Line</span></div>
+          <div class="detail-box" id="decide-detail">Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.</div>
+        </div>
+        <div class="form-footer">
+          <button class="btn btn-dark" onclick="showSnack('Action submitted successfully')">Submit action</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ NOTIFY ══════════════════════════════════════════════ -->
+    <div id="c-notify" class="content-area">
+      <div class="action-wrap">
+        <div>
+          <div class="section-label">Select people to notify</div>
+          <div class="scrollable-table" style="max-height:400px">
+            <table class="detail-table">
+              <thead><tr>
+                <th>Name</th><th>Role</th><th>Availability</th><th>Responsibility</th>
+                <th style="width:48px"></th>
+              </tr></thead>
+              <tbody>
+                <tr><td>Sarah Mitchell</td><td>Line Supervisor</td>    <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
+                <tr><td>James Okafor</td>  <td>Quality Inspector</td>  <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
+                <tr><td>Priya Nair</td>    <td>Maintenance Tech</td>   <td><span class="chip chip-amber">On break</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
+                <tr><td>Carlos Mendes</td> <td>Production Coord.</td>  <td><span class="chip chip-green">On shift</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
+                <tr><td>Dana Kowalski</td> <td>Food Safety Officer</td><td><span class="chip chip-amber">Off shift</span></td><td>Escalation</td><td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
+                <tr><td>Raj Patel</td>     <td>Plant Manager</td>      <td><span class="chip chip-amber">In meeting</span></td><td>Escalation</td><td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
+                <tr><td>Mei Lin</td>       <td>Account Manager</td>    <td><span class="chip chip-green">On shift</span></td> <td>Customer</td>  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
+                <tr><td>Aisha Diallo</td>  <td>QA Lead</td>            <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
+                <tr><td>Tom Breslin</td>   <td>Shift Engineer</td>     <td><span class="chip chip-green">On shift</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
+                <tr><td>Victor Huang</td>  <td>Process Tech</td>       <td><span class="chip chip-amber">Off shift</span></td><td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="btn btn-dark" onclick="showSnack('Announcement sent successfully')">Announce</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WRITE ═══════════════════════════════════════════════ -->
+    <div id="c-write" class="content-area">
+      <div class="action-wrap">
+        <div class="write-header">
+          <div class="section-label" style="margin:0">Incident Report</div>
+          <span class="badge badge-green">Editable</span>
+        </div>
+        <div class="write-area" contenteditable="true" style="flex:1;min-height:380px">INCIDENT REPORT — LINE-2
+Date: 2026-05-27    Time: 09:52 UTC    Operator: Sarah Mitchell
+─────────────────────────────────────────────
+
+SUMMARY
+A burn mark defect was detected on LINE-2 affecting SKU-002 (Everything Bagel) and SKU-003 (Garlic Naan). The AI triage system flagged 27 units with burn severity exceeding the 15% surface area threshold. Root cause: Zone 3 oven temperature spike (241°C vs. set point 210°C).
+
+ACTIONS TAKEN
+· LINE-2 halted at 09:47 UTC pending Zone 3 inspection
+· 27 flagged units quarantined; 9 units rerouted to B-grade
+· Maintenance engineer notified and on-site
+· QA hold placed on all Zone 3 output
+
+IMPACT
+Batch BATCH-003 fulfillment: 85.0% / 95% SLA (Metro). Financial impact: ~$2,044. SLA breach risk: High.
+
+NEXT STEPS
+Awaiting Zone 3 temperature audit. Line resume expected within 40 minutes.
+
+OPERATOR NOTES
+[ Add additional notes here... ]</div>
+        <div class="form-footer">
+          <button class="btn btn-dark" onclick="showSnack('Report saved successfully')">Done</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-card -->
+</div><!-- /detail-body -->
+
+<script>
+  /* ── URL PARAMS ─────────────────────────────────────────── */
+  const params = new URLSearchParams(location.search);
+  const lineId = params.get('line') || 'LINE-2';
+  document.getElementById('page-title').textContent = lineId;
+
+  /* ── OUTER TABS ─────────────────────────────────────────── */
+  function switchOuter(mode, tab) {
+    document.querySelectorAll('.outer-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+
+    const sideInfo   = document.getElementById('side-info');
+    const sideAction = document.getElementById('side-action');
+    const allContent = document.querySelectorAll('.content-area');
+
+    if (mode === 'info') {
+      sideInfo.style.display   = 'block';
+      sideAction.style.display = 'none';
+      allContent.forEach(c => c.classList.remove('active'));
+      document.getElementById('c-problem').classList.add('active');
+      sideInfo.querySelectorAll('.side-item').forEach((s,i) => s.classList.toggle('active', i===0));
+    } else {
+      sideInfo.style.display   = 'none';
+      sideAction.style.display = 'block';
+      allContent.forEach(c => c.classList.remove('active'));
+      document.getElementById('c-decide').classList.add('active');
+      sideAction.querySelectorAll('.side-item').forEach((s,i) => s.classList.toggle('active', i===0));
+    }
+  }
+
+  /* ── SIDE MENU ──────────────────────────────────────────── */
+  function showContent(contentId, el, menuId) {
+    document.querySelectorAll('#' + menuId + ' .side-item').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.content-area').forEach(c => c.classList.remove('active'));
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  /* ── INNER TABS ─────────────────────────────────────────── */
+  function switchInner(fieldId, tab) {
+    const area = tab.closest('.content-area');
+    area.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    area.querySelectorAll('.info-field').forEach(f => f.classList.remove('active'));
+    document.getElementById(fieldId).classList.add('active');
+  }
+
+  /* ── CALENDAR ────────────────────────────────────────────── */
+  function buildCalendar() {
+    const grid = document.getElementById('cal-grid');
+    const dates = [
+      [null,null,null,null,1,2,3],
+      [4,5,6,7,8,9,10],
+      [11,12,13,14,15,16,17],
+      [18,19,20,21,22,23,24],
+      [25,26,27,28,29,30,31]
+    ];
+    dates.flat().forEach(d => {
+      const cell = document.createElement('div');
+      cell.className = 'cal-cell';
+      if (d) {
+        cell.innerHTML = `<div class="cal-date${d===27?' today':''}">${d}</div>`;
+        if (d===27) cell.innerHTML += `<div class="cal-event blue">Line 2 Audit</div>`;
+        if (d===29) cell.innerHTML += `<div class="cal-event amber">Team Review</div>`;
+      }
+      grid.appendChild(cell);
+    });
+  }
+  buildCalendar();
+
+  function selectPerson(row, name, slug) {
+    document.querySelectorAll('#people-rows tr').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected');
+    document.getElementById('cal-name').textContent = name;
+    document.getElementById('cal-url').textContent = `calendar.maridian.com/staff/${slug}`;
+  }
+
+  /* ── DECIDE ──────────────────────────────────────────────── */
+  function pickDecide(row, name, detail) {
+    document.querySelectorAll('#decide-rows tr').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected');
+    document.getElementById('decide-name').textContent = name;
+    document.getElementById('decide-detail').textContent = detail;
+  }
+
+  /* ── CHECKBOX ────────────────────────────────────────────── */
+  function toggleCb(e, cb) {
+    e.stopPropagation();
+    cb.classList.toggle('checked');
+    cb.textContent = cb.classList.contains('checked') ? '✓' : '';
+  }
+
+  /* ── SNACKBAR ────────────────────────────────────────────── */
+  let snackTimer;
+  function showSnack(msg) {
+    document.getElementById('snackbar-msg').textContent = msg;
+    document.getElementById('snackbar').classList.add('show');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => document.getElementById('snackbar').classList.remove('show'), 3500);
+  }
+  function hideSnack() { document.getElementById('snackbar').classList.remove('show'); }
+</script>
+</body>
+</html>
