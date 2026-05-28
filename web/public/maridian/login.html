@@ -8,7 +8,6 @@
 <style>
   body { display:flex; min-height:100vh; }
 
-  /* Left panel */
   .login-left {
     width:480px; flex-shrink:0; background:var(--ink);
     display:flex; flex-direction:column; padding:56px;
@@ -45,13 +44,12 @@
     margin-top:auto;
   }
 
-  /* Right panel */
   .login-right {
     flex:1; display:flex; align-items:center; justify-content:center;
-    background:var(--bg);
+    background:var(--bg); padding:24px;
   }
   .login-card {
-    width:380px; background:var(--card);
+    width:100%; max-width:380px; background:var(--card);
     border:1px solid var(--line); border-radius:var(--radius-lg);
     box-shadow:var(--shadow-md); overflow:hidden;
   }
@@ -66,6 +64,61 @@
   }
   .login-footnote {
     font-size:11px; color:var(--muted-soft); text-align:center; margin-top:4px;
+  }
+
+  .field-group { display:flex; flex-direction:column; gap:4px; }
+  .field-hint {
+    font-size:11px; line-height:1.4; color:var(--muted-soft); margin:0;
+  }
+  .field-input-wrap { position:relative; }
+  .field-input-wrap .field-input { padding-right:44px; }
+  .field-input.is-invalid {
+    border-color:var(--red-border);
+    background:var(--red-bg);
+  }
+  .field-input.is-invalid:focus {
+    border-color:var(--red-text);
+    box-shadow:0 0 0 2px rgba(163,45,45,.15);
+  }
+  .field-input.is-valid:not(:focus) {
+    border-color:var(--green-border);
+  }
+  .field-toggle {
+    position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    height:32px; padding:0 10px; border:none; background:transparent;
+    font-size:11px; font-weight:500; color:var(--muted);
+    border-radius:var(--radius); transition:color .15s, background .15s;
+  }
+  .field-toggle:hover { color:var(--ink); background:var(--bg-subtle); }
+  .field-toggle:focus-visible {
+    outline:2px solid var(--ink); outline-offset:2px;
+  }
+  .field-error {
+    font-size:12px; line-height:1.4; color:var(--red-text); margin:0;
+    overflow:hidden; max-height:0; opacity:0;
+    transition:max-height .2s ease, opacity .2s ease, margin .2s ease;
+  }
+  .field-error.is-visible {
+    max-height:48px; opacity:1; margin-top:2px;
+  }
+
+  #sign-in-btn { position:relative; }
+  #sign-in-btn .btn-spinner {
+    display:none; width:16px; height:16px; margin-right:8px;
+    border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff; border-radius:50%;
+    animation:spin .7s linear infinite;
+  }
+  #sign-in-btn.is-loading .btn-spinner { display:inline-block; }
+  #sign-in-btn.is-loading { opacity:.85; pointer-events:none; }
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  @media (max-width: 860px) {
+    body { flex-direction:column; }
+    .login-left { width:100%; padding:40px 32px; min-height:auto; }
+    .login-hero { margin-top:32px; padding-bottom:32px; }
+    .login-version { margin-top:24px; }
   }
 </style>
 </head>
@@ -90,33 +143,175 @@
       <h2>Sign in</h2>
       <p>Enter your credentials to continue</p>
     </div>
-    <div class="login-card-body">
-      <div>
-        <label class="field-label">Username</label>
-        <input class="field-input" type="text" placeholder="operator@maridian.com" id="username">
+    <form class="login-card-body" id="login-form" novalidate>
+      <div class="field-group">
+        <label class="field-label" for="username">Username</label>
+        <p class="field-hint" id="username-hint">Use your work email (must include @ and .com)</p>
+        <input class="field-input" type="text" placeholder="operator@maridian.com" id="username"
+               name="username" autocomplete="username" required
+               aria-describedby="username-hint username-error">
+        <p class="field-error" id="username-error" role="alert"></p>
       </div>
-      <div>
-        <label class="field-label">Password</label>
-        <input class="field-input" type="password" placeholder="••••••••" id="password"
-               onkeydown="if(event.key==='Enter') signIn()">
+
+      <div class="field-group">
+        <label class="field-label" for="password">Password</label>
+        <p class="field-hint" id="password-hint">More than 6 characters</p>
+        <div class="field-input-wrap">
+          <input class="field-input" type="password" placeholder="••••••••" id="password"
+                 name="password" autocomplete="current-password" required
+                 aria-describedby="password-hint password-error">
+          <button type="button" class="field-toggle" id="password-toggle"
+                  aria-label="Show password" aria-pressed="false"
+                  onclick="togglePasswordVisibility()">Show</button>
+        </div>
+        <p class="field-error" id="password-error" role="alert"></p>
       </div>
-      <button class="btn btn-dark btn-lg" style="width:100%;margin-top:4px" onclick="signIn()">Sign in</button>
+
+      <button class="btn btn-dark btn-lg" id="sign-in-btn" type="submit"
+              style="width:100%;margin-top:4px">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <span id="sign-in-label">Sign in</span>
+      </button>
       <div class="login-footnote">Access restricted to authorized production staff</div>
-    </div>
+    </form>
   </div>
 </div>
 
 <script>
-  function signIn() {
-    const u = document.getElementById('username').value.trim();
-    const p = document.getElementById('password').value;
-    // Basic validation — replace with real auth
-    if (!u || !p) {
-      alert('Please enter your username and password.');
+  const touched = { username: false, password: false };
+  let submitAttempted = false;
+  let isSubmitting = false;
+
+  function validateUsername(value) {
+    if (!value) return 'Username is required.';
+    if (!value.includes('@') || !value.includes('.com')) {
+      return 'Username must include @ and .com (e.g. operator@maridian.com).';
+    }
+    return '';
+  }
+
+  function validatePassword(value) {
+    if (!value) return 'Password is required.';
+    if (value.length <= 6) return 'Password must be more than 6 characters.';
+    return '';
+  }
+
+  function getFieldValue(fieldId) {
+    const input = document.getElementById(fieldId);
+    return fieldId === 'username' ? input.value.trim() : input.value;
+  }
+
+  function setFieldError(fieldId, message) {
+    const input = document.getElementById(fieldId);
+    const error = document.getElementById(fieldId + '-error');
+    input.classList.add('is-invalid');
+    input.classList.remove('is-valid');
+    input.setAttribute('aria-invalid', 'true');
+    error.textContent = message;
+    error.classList.add('is-visible');
+  }
+
+  function clearFieldError(fieldId) {
+    const input = document.getElementById(fieldId);
+    const error = document.getElementById(fieldId + '-error');
+    input.classList.remove('is-invalid');
+    input.removeAttribute('aria-invalid');
+    error.textContent = '';
+    error.classList.remove('is-visible');
+  }
+
+  function markFieldValid(fieldId) {
+    const input = document.getElementById(fieldId);
+    const error = document.getElementById(fieldId + '-error');
+    input.classList.remove('is-invalid');
+    input.classList.add('is-valid');
+    input.setAttribute('aria-invalid', 'false');
+    error.textContent = '';
+    error.classList.remove('is-visible');
+  }
+
+  function validateField(fieldId, { showError } = { showError: true }) {
+    const value = getFieldValue(fieldId);
+    const message =
+      fieldId === 'username' ? validateUsername(value) : validatePassword(value);
+
+    if (message) {
+      if (showError) setFieldError(fieldId, message);
+      return message;
+    }
+    if (showError) markFieldValid(fieldId);
+    return '';
+  }
+
+  function shouldShowValidation(fieldId) {
+    return submitAttempted || touched[fieldId];
+  }
+
+  function onFieldInput(fieldId) {
+    if (!shouldShowValidation(fieldId)) {
+      clearFieldError(fieldId);
+      document.getElementById(fieldId).classList.remove('is-valid');
       return;
     }
-    window.location.href = 'roles.html';
+    validateField(fieldId, { showError: true });
   }
+
+  function onFieldBlur(fieldId) {
+    touched[fieldId] = true;
+    if (shouldShowValidation(fieldId)) {
+      validateField(fieldId, { showError: true });
+    }
+  }
+
+  function togglePasswordVisibility() {
+    const input = document.getElementById('password');
+    const toggle = document.getElementById('password-toggle');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+    input.focus();
+  }
+
+  function signIn(event) {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    submitAttempted = true;
+    touched.username = true;
+    touched.password = true;
+
+    const usernameError = validateField('username', { showError: true });
+    const passwordError = validateField('password', { showError: true });
+
+    if (usernameError || passwordError) {
+      const firstInvalid = usernameError
+        ? document.getElementById('username')
+        : document.getElementById('password');
+      firstInvalid.focus();
+      return;
+    }
+
+    const btn = document.getElementById('sign-in-btn');
+    const label = document.getElementById('sign-in-label');
+    isSubmitting = true;
+    btn.classList.add('is-loading');
+    btn.setAttribute('aria-busy', 'true');
+    label.textContent = 'Signing in…';
+
+    window.setTimeout(() => {
+      window.location.href = 'roles.html';
+    }, 350);
+  }
+
+  document.getElementById('login-form').addEventListener('submit', signIn);
+  document.getElementById('username').addEventListener('input', () => onFieldInput('username'));
+  document.getElementById('password').addEventListener('input', () => onFieldInput('password'));
+  document.getElementById('username').addEventListener('blur', () => onFieldBlur('username'));
+  document.getElementById('password').addEventListener('blur', () => onFieldBlur('password'));
+
+  document.getElementById('username').focus();
 </script>
 </body>
 </html>
