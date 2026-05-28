@@ -15,10 +15,10 @@ For day-by-day per-person view, see [TEAM.md](./TEAM.md). For the design spec, s
 
 | Marker | Meaning | Mon | Tue | Wed | Thu | Fri | Total |
 |--------|---------|-----|-----|-----|-----|-----|-------|
-| ✅ | Done (merged + deployed) | 9 | 13 | 10 | 0 | 0 | **32 / 47** |
-| 🟡 | In progress | 0 | 1 | 0 | 0 | 0 | **1** |
+| ✅ | Done (merged + deployed) | 9 | 14 | 11 | 0 | 0 | **34 / 47** |
+| 🟡 | In progress | 0 | 0 | 0 | 0 | 0 | **0** |
 | 🚫 | Blocked | 0 | 0 | 0 | 0 | 0 | **0** |
-| ⏳ | Not started | 0 | 0 | 4 | 5 | 1 | **9** |
+| ⏳ | Not started | 0 | 0 | 3 | 5 | 1 | **8** |
 
 **🎯 Mon gate: ✅ CLEARED.** End-to-end hello-world streams on deployed URLs.
 
@@ -33,14 +33,17 @@ Deployed (both live + current):
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
 ✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
+<<<<<<< HEAD
 ✅ merged Wed (⚠️ on main but NOT live — Railway stale): all 12 tools (PR #9 Saba), E2-T3 sim endpoint + E2-T4 data layer (PR #11 Bahar). Code is correct + on main; will be live once Railway redeploys.
 🟡 in flight:
 - E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
 - E5-T3 Live reasoning stream (`matin/E5-T3` — SSE panel on `/demo`, wired to simulator).
+=======
+✅ done Tue/Wed (live + verified): all 12 tools (PR #9 Saba), E2-T3 sim + E2-T4 data layer (PR #11 Bahar), full Epic 4 agent loop (PR #13 Elham), E5-T2 simulator + cleanup (PR #7 + #14 Matin), Railway hotfix (PR #12).
+>>>>>>> origin/main
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
-- `/web/app/preview/` route + `_mocks.ts` shipped in PR #5 are intentional — **delete as part of E5-T2** (live SSE simulator panel) so they don't leak to production.
 
 ---
 
@@ -195,7 +198,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 22 | ✅ | **E4-T3** | Options agent | Elham (Agent) | P0 | E4-T1, E3-T2/T3/T4/T5 | Calls run-context/spec/repack/b-grade tools; outputs viable actions with rationale. PR #13, `options.py`. Verified live. |
 | 23 | ✅ | **E4-T4** | Scorer agent | Elham (Agent) | P0 | E4-T1, E3-T6, E3-T7 | Calls recovery-value + inventory; returns ranked options. PR #13, `scorer.py`. Verified live. |
 | 24 | ✅ | **E4-T5** | Decision agent | Elham (Agent) | P0 | E4-T1, E3-T8, E3-T12 | Picks action or escalates; calls `log_decision`. PR #13, `decision.py`. Verified live (`decision_made` fires). |
-| 25 | 🟡 | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to sim endpoint; loading state; queue preview with defect icons. **Includes: delete `/web/app/preview/` and `_mocks.ts` from PR #5.** PR #7 shipped the panel (4/5 AC met) with `SimulatorPanel.tsx`, mock fallback transparent-banner, real `/sim/next-defect` POST. **Outstanding before ✅:** (1) delete `/preview` + `_mocks.ts`; (2) add real placeholder JPGs at `public/mock/defects/` or fix image_url paths — current `/mock/defects/*.jpg` 404 when anything renders them. |
+| 25 | ✅ | **E5-T2** | Defect simulator panel | Matin (FE) | P0 | E1-T5, E2-T3 | "Simulate next defect" button POSTs to `/sim/next-defect`; loading state; queue with `DefectThumbnail` (real photo or severity-colored swatch fallback). PR #7 (panel) + PR #14 (cleanup): `/preview` + `_mocks.ts` deleted, image paths fixed. All 5 AC met. |
 | 26 | ✅ | **E5-T4** | Decision card | Matin (FE) | P0 | E1-T5 | Action chip (B-grade green, Discard red, etc.); $ recovery + 2–3 line rationale; Accept/Override buttons; override modal captures reason (required non-empty trim). Merged in PR #5. **Hard-rule "overrides captured with reason" satisfied at UI layer.** `/web/app/preview/` + `_mocks.ts` from this PR must be deleted as part of E5-T2. |
 | 27 | ⏳ | **E1-T6** | Logging & error reporting | Mahyar (Infra) | P1 | E1-T5 | Backend logs every tool call `{tool, args, latency_ms}`; failed tool calls return typed error; FE shows non-scary toast |
 
@@ -209,7 +212,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 |---|--------|------|------|------|---|------|------------|
 | 28 | ✅ | **E3-T9** | `track_batch_fulfillment(batch_id)` | Saba (Backend) | P0 | E2-T4 | Returns ledger entry; writes to `batch_ledger`; flags `breached: true` when below SLA. PR #9, `batch_fulfillment.py`. |
 | 29 | ✅ | **E3-T10** | `propose_recovery_action(batch, shortfall)` | Saba (Backend) | P0 | E3-T6, E3-T9 | 1–3 options `{type: extend/substitute/partial_ship, units, estimated_time_min, raw_material_ok, cost_estimate_usd, recommended}` (field names per locked `RecoveryProposal` contract). PR #9, `recovery_action.py` — verified field-for-field against contract. |
-| 30 | ⏳ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Mahyar + Elham (**pair**) | P0 | E3-T9 | Returns `{subject, body, tone: matter-of-fact, ready_to_send: false}`; "DRAFT" badge visible in UI |
+| 30 | ✅ | **E3-T11** | `draft_fulfillment_update(customer, batch)` | Elham (Agent) | P0 | E3-T9 | Customer draft `{subject, body, tone: matter-of-fact, ready_to_send: false}`. **Folded into E4-T8 Recovery Planner (PR #13)** — `recovery_planner.py` prompt drafts the update, carried by the `draft_ready` SSE event (not a standalone tool). Confirm renders on breach-path live test. |
 | 31 | ✅ | **E4-T6** | Orchestrator | Elham (Agent) | P0 | E4-T2/T3/T4/T5 | Triage → Options → Scorer → Decision → Batch Tracker → (Recovery on breach). PR #13, `orchestrator.py`. **Verified live — full chain fires end-to-end on Railway.** |
 | 32 | ✅ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach. PR #13, `batch_tracker.py`. |
 | 33 | ✅ | **E4-T8** | Recovery Planner agent | Elham (Agent) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` w/ DRAFT badge. PR #13, `recovery_planner.py`. **Breach-path SSE still to verify.** |
@@ -219,8 +222,8 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 37 | ⏳ | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
 | 38 | ✅ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role. PR #9, `notify.py`. |
 | 39 | ⏳ | **E5-T7** | Draft queue (account manager) | Matin (FE) | P1 | E5-T6 | Inbox list of drafts; opening shows full draft with "Mark as sent" (logs review, doesn't send) |
-| 40 | ⏳ | **E6-T1** | Demo script v0 | Pitch (TBD) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
-| 41 | ⏳ | **E6-T2** | Wed EOD rehearsal | Pitch (everyone) | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
+| 40 | ⏳ | **E6-T1** | Demo script v0 | Bahar (Pitch) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
+| 41 | ⏳ | **E6-T2** | Wed EOD rehearsal | Bahar (Pitch) + everyone | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
 
 **Wed gate:** Both flows + EOD rehearsal. **No new features after Wed noon.** Miss = cut Recovery Planner, demo defect-decision only.
 
@@ -234,7 +237,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 43 | ⏳ | **E5-T8** | Aggregate analytics dashboard | Matin (FE) | P0 | E3-T12 | Cards: total decisions, % by action, $ recovery vs blanket discard, % overridden, patterns detected, batches recovered |
 | 44 | ⏳ | **E5-T9** | Override capture UI | Matin (FE) | P1 | E5-T4 | Forced reason (3 presets + free text); persists with original reasoning side-by-side; visible in audit view |
 | 45 | ⏳ | **E5-T10** | Polish pass | Matin (FE) | P1 | all FE | Loading skeletons; one-line empty states; 150–200ms transitions; no layout shift on first paint |
-| 46 | ⏳ | **E6-T4** | Submission package | Pitch | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
+| 46 | ⏳ | **E6-T4** | Submission package | Bahar (Pitch) | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
 
 **Thu gate:** Submitted by 2pm. Polish + fallbacks done. Miss = submit at deadline regardless, fix Fri AM.
 
@@ -244,7 +247,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 47 | ⏳ | **E6-T5** | Friday demo | Pitch (lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
+| 47 | ⏳ | **E6-T5** | Friday demo | Bahar (pitch lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
 
 ---
 
