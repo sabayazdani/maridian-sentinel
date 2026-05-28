@@ -33,7 +33,14 @@ Deployed (both live + current):
 ✅ done Mon: E1-T1 scaffold, E1-T4 contract, E5-T1 layout shell (PR #1), E4-T1 agent runtime (PR #2), E1-T3 Railway, E1-T5 end-to-end hello-world.
 ✅ done Tue: E2-T1 SQLite schema (PR #6 by Bahar), E2-T2 seed data (PR #6), E3-T1 triage_defect (PR #4 by Elham), E4-T2 Triage agent (PR #4), E5-T4 Decision card + override modal (PR #5 by Matin — hard-rule "overrides captured with reason" satisfied at UI layer).
 ✅ done Mon (closed Tue): E1-T2 Vercel deploy with auto-deploy on push to main (fully met all 3 AC bullets after repo move to mahyar-jbr).
+<<<<<<< HEAD
+✅ merged Wed (⚠️ on main but NOT live — Railway stale): all 12 tools (PR #9 Saba), E2-T3 sim endpoint + E2-T4 data layer (PR #11 Bahar). Code is correct + on main; will be live once Railway redeploys.
+🟡 in flight:
+- E5-T2 Defect simulator panel (PR #7 merged; 4/5 AC met. **Owed:** delete `/web/app/preview/` + `_mocks.ts`; fix placeholder image paths `/mock/defects/*.jpg` that don't exist in `public/`).
+- E5-T3 Live reasoning stream (`matin/E5-T3` — SSE panel on `/demo`, wired to simulator).
+=======
 ✅ done Tue/Wed (live + verified): all 12 tools (PR #9 Saba), E2-T3 sim + E2-T4 data layer (PR #11 Bahar), full Epic 4 agent loop (PR #13 Elham), E5-T2 simulator + cleanup (PR #7 + #14 Matin), Railway hotfix (PR #12).
+>>>>>>> origin/main
 
 **Conventions added Tue:**
 - FE imports contract types via `@shared/*` alias (wired in `web/tsconfig.json` by PR #5). Use `import type { X } from "@shared/contracts"`, not `../../../shared/*`.
@@ -210,7 +217,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 32 | ✅ | **E4-T7** | Batch Tracker agent | Elham (Agent) | P0 | E4-T1, E3-T9 | Calls `track_batch_fulfillment` with decision impact; flags breach. PR #13, `batch_tracker.py`. |
 | 33 | ✅ | **E4-T8** | Recovery Planner agent | Elham (Agent) | P0 | E4-T1, E3-T10, E3-T11 | Calls propose-recovery + draft-update; returns `{line_action_proposal, customer_draft}` w/ DRAFT badge. PR #13, `recovery_planner.py`. **Breach-path SSE still to verify.** |
 | 34 | ✅ | **E4-T9** | SSE streaming wrapper | Elham (Agent) | P0 | E4-T6 | `/agent/process-defect/stream` emits all 7 event types over SSE. PR #13, wired in `main.py`. **Verified live: 5 of 7 fired on non-breach event (2 breach-only events pending breach test).** |
-| 35 | ⏳ | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
+| 35 | 🟡 | **E5-T3** | Live reasoning stream | Matin (FE) | P0 | E4-T9 | Subscribes to SSE; renders rows with timestamp, mono tool name, args/result, right-aligned latency; auto-scroll; pause on hover |
 | 36 | ⏳ | **E5-T5** | Batch ledger live view | Matin (FE) | P0 | E4-T7 | Per-batch row: customer, SKU, units/target, fulfillment %, SLA marker; bar green → amber → red |
 | 37 | ⏳ | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
 | 38 | ✅ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role. PR #9, `notify.py`. |

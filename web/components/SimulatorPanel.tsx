@@ -120,7 +120,12 @@ function formatRelativeTime(ms: number, now: number): string {
   return `${m}m ago`;
 }
 
-export function SimulatorPanel() {
+export interface SimulatorPanelProps {
+  /** Fired after a defect is successfully simulated (live or mock). */
+  onDefectSimulated?: (defect: DefectEvent) => void;
+}
+
+export function SimulatorPanel({ onDefectSimulated }: SimulatorPanelProps) {
   const [queue, setQueue] = useState<QueueEntry[]>([]);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -167,6 +172,7 @@ export function SimulatorPanel() {
           ...prev,
         ].slice(0, MAX_QUEUE),
       );
+      onDefectSimulated?.(result.defect);
     } catch (e) {
       setError(`Failed to simulate: ${String(e)}`);
     } finally {
