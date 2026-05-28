@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maridian Group — Select Portal</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display:flex; flex-direction:column; min-height:100vh; }
+
+  .roles-body {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:36px; padding:40px;
+  }
+  .roles-heading { text-align:center; }
+  .roles-heading h1 {
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:32px; margin-top:10px;
+  }
+  .roles-heading p { font-size:14px; color:var(--muted); margin-top:8px; }
+
+  .roles-cards { display:flex; gap:24px; }
+
+  .role-card {
+    width:320px; background:var(--card);
+    border:1px solid var(--line); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-md); overflow:hidden;
+    cursor:pointer; transition:box-shadow .2s, transform .2s;
+    text-decoration:none; color:inherit; display:flex; flex-direction:column;
+  }
+  .role-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-2px); }
+
+  .role-card-bar        { height:4px; }
+  .role-card-bar.dark   { background:var(--ink); }
+  .role-card-bar.accent { background:var(--accent); }
+
+  .role-card-body { padding:28px; flex:1; }
+  .role-icon {
+    width:40px; height:40px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; margin-bottom:20px;
+  }
+  .role-icon.dark   { background:var(--bg-subtle); }
+  .role-icon.accent { background:var(--accent-soft); }
+  .role-card h3 { font-size:18px; font-weight:600; margin-bottom:12px; }
+  .role-card p  { font-size:13px; color:var(--muted); line-height:1.6; }
+
+  .role-card-footer { padding:16px 28px; border-top:1px solid var(--line); }
+  .role-card-footer .btn { width:100%; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">Maridian Group</span>
+  <span class="nav-sep">·</span>
+  <span class="nav-role">Signed in as operator@maridian.com</span>
+</nav>
+
+<div class="roles-body">
+  <div class="roles-heading">
+    <div class="eyebrow">Select your workspace</div>
+    <h1>Where are you working today?</h1>
+    <p>Each portal gives you a tailored view of the production pipeline.</p>
+  </div>
+
+  <div class="roles-cards">
+    <!-- Line Operator Portal -->
+    <a class="role-card" href="line-portal.html">
+      <div class="role-card-bar dark"></div>
+      <div class="role-card-body">
+        <div class="role-icon dark">⚙️</div>
+        <h3>Line Operator Portal</h3>
+        <p>Monitor live defect decisions, review AI triage, and accept or override recommendations.</p>
+      </div>
+      <div class="role-card-footer">
+        <button class="btn btn-dark">Enter portal →</button>
+      </div>
+    </a>
+
+    <!-- Distributor Portal -->
+    <a class="role-card" href="dist-portal.html">
+      <div class="role-card-bar accent"></div>
+      <div class="role-card-body">
+        <div class="role-icon accent">📦</div>
+        <h3>Distributor Portal</h3>
+        <p>Review order status updates, track batch fulfillment, and manage customer communications.</p>
+      </div>
+      <div class="role-card-footer">
+        <button class="btn btn-ghost">Enter portal →</button>
+      </div>
+    </a>
+  </div>
+</div>
+
+</body>
+</html>

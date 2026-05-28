@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maridian Group — Sign In</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display:flex; min-height:100vh; }
+
+  /* Left panel */
+  .login-left {
+    width:480px; flex-shrink:0; background:var(--ink);
+    display:flex; flex-direction:column; padding:56px;
+    position:relative;
+  }
+  .login-left::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width:4px; background:var(--accent);
+  }
+  .login-logo { display:flex; align-items:center; gap:12px; }
+  .login-logo-mark {
+    width:32px; height:32px; background:var(--accent);
+    border-radius:var(--radius); position:relative; flex-shrink:0;
+  }
+  .login-logo-mark::after {
+    content:''; position:absolute; top:8px; left:8px;
+    width:16px; height:16px; background:var(--ink); border-radius:2px;
+  }
+  .login-logo-name { font-size:18px; font-weight:600; color:#fff; }
+
+  .login-hero { margin-top:auto; padding-bottom:60px; }
+  .login-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:.14em;
+    color:#888; margin-bottom:16px;
+  }
+  .login-headline {
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:44px; line-height:1.15; color:#fff; margin-bottom:24px;
+  }
+  .login-desc { font-size:15px; line-height:1.65; color:#666; max-width:340px; }
+  .login-version {
+    font-family:'Geist Mono',monospace; font-size:11px; color:#444;
+    margin-top:auto;
+  }
+
+  /* Right panel */
+  .login-right {
+    flex:1; display:flex; align-items:center; justify-content:center;
+    background:var(--bg);
+  }
+  .login-card {
+    width:380px; background:var(--card);
+    border:1px solid var(--line); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-md); overflow:hidden;
+  }
+  .login-card-header {
+    padding:28px 28px 24px; border-bottom:1px solid var(--line);
+  }
+  .login-card-header h2 { font-size:22px; font-weight:600; margin-bottom:4px; }
+  .login-card-header p  { font-size:13px; color:var(--muted); }
+  .login-card-body {
+    padding:24px 28px 28px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .login-footnote {
+    font-size:11px; color:var(--muted-soft); text-align:center; margin-top:4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="login-left">
+  <div class="login-logo">
+    <div class="login-logo-mark"></div>
+    <span class="login-logo-name">Maridian Group</span>
+  </div>
+  <div class="login-hero">
+    <div class="login-eyebrow">Agentic AI decision layer</div>
+    <div class="login-headline">Production line<br>intelligence.</div>
+    <div class="login-desc">Real-time defect triage, recovery proposals, and operator oversight — all in one place.</div>
+  </div>
+  <div class="login-version">v1.0 · Hackathon Build · May 2026</div>
+</div>
+
+<div class="login-right">
+  <div class="login-card">
+    <div class="login-card-header">
+      <h2>Sign in</h2>
+      <p>Enter your credentials to continue</p>
+    </div>
+    <div class="login-card-body">
+      <div>
+        <label class="field-label">Username</label>
+        <input class="field-input" type="text" placeholder="operator@maridian.com" id="username">
+      </div>
+      <div>
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" placeholder="••••••••" id="password"
+               onkeydown="if(event.key==='Enter') signIn()">
+      </div>
+      <button class="btn btn-dark btn-lg" style="width:100%;margin-top:4px" onclick="signIn()">Sign in</button>
+      <div class="login-footnote">Access restricted to authorized production staff</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function signIn() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value;
+    // Basic validation — replace with real auth
+    if (!u || !p) {
+      alert('Please enter your username and password.');
+      return;
+    }
+    window.location.href = 'roles.html';
+  }
+</script>
+</body>
+</html>
