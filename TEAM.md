@@ -17,7 +17,7 @@ This is the single source of truth for **who is doing what, when**. Mirror BACKL
 | **Saba** | Backend | Tool layer, scoring logic, backend services (Epic 3 collaborator). |
 | **Elham** | Backend + Agent | Agent runtime, orchestrator, tool-use loop (Epic 4). |
 | **Matin** | Frontend | Entire Epic 5 — layout, simulator, reasoning stream, decision card, dashboards. |
-| **TBD** | Pitch | Demo script, rehearsal, submission (Epic 6). **Open — assign by Tue AM.** |
+| **Bahar** | Pitch (+ Data) | **Owns Epic 6 — demo script, rehearsal, submission, Fri pitch.** Data work (Epic 2) complete; now leads the demo. Assigned Wed PM. |
 
 ---
 
@@ -53,7 +53,7 @@ When you finish a task: change ⏳/🟡 to ✅ in **both** this file and BACKLOG
 
 ## 4. Open items / risks
 
-- **Pitch owner not assigned.** Epic 6 has 5 P0 tasks. Default-falls to Mahyar if not resolved Tue AM — and Mahyar can't pitch AND run ops, so this needs a name.
+- **Pitch owner — RESOLVED (Wed PM): Bahar.** Her Data epic is done; she takes Epic 6 (demo script, rehearsal, submission, Fri pitch). Frees Mahyar to run ops, not pitch.
 - **Saba/Elham backend split — RESOLVED:** Elham = agents (Epic 4), Saba = tool implementations (Epic 3). Bahar = data layer (Epic 2 + E2-T4 access layer).
 - **Mahyar pair-load:** Mon E4-T1, Tue E4-T5, Wed E3-T11 + E4-T8 + E4-T9. Confirmed by Mahyar — these are pairing slots, not takeover. Elham drives, Mahyar reviews + unblocks.
 - **Demo script deferred to Wed:** Risk that rehearsal Wed EOD happens without a script. Mitigation: E6-T1 is row 40 (Wed), strictly before E6-T2 rehearsal in row 41.

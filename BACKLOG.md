@@ -215,8 +215,8 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 37 | ⏳ | **E5-T6** | Recovery proposal modal | Matin (FE) | P0 | E4-T8 | Shows 1–3 options + drafted customer status side-by-side; "Approve line action" + "Send to account manager" (enqueues only, no email) |
 | 38 | ✅ | **E3-T13** | `notify(role, message, context)` | Saba (Backend) | P1 | E2-T4 | Pushes to notifications queue FE subscribes to; categorized by role. PR #9, `notify.py`. |
 | 39 | ⏳ | **E5-T7** | Draft queue (account manager) | Matin (FE) | P1 | E5-T6 | Inbox list of drafts; opening shows full draft with "Mark as sent" (logs review, doesn't send) |
-| 40 | ⏳ | **E6-T1** | Demo script v0 | Pitch (TBD) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
-| 41 | ⏳ | **E6-T2** | Wed EOD rehearsal | Pitch (everyone) | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
+| 40 | ⏳ | **E6-T1** | Demo script v0 | Bahar (Pitch) | P0 | — | 4-min written walkthrough in `/docs/demo-script.md`; 3 defect types; 2 "wow moments"; contingency for hung tool call. **Write before rehearsal.** |
+| 41 | ⏳ | **E6-T2** | Wed EOD rehearsal | Bahar (Pitch) + everyone | P0 | E4-T6, E4-T8, E5-T6, E6-T1 | Both flows end-to-end on **deployed URLs**; under 4 min; bugs logged for Thu |
 
 **Wed gate:** Both flows + EOD rehearsal. **No new features after Wed noon.** Miss = cut Recovery Planner, demo defect-decision only.
 
@@ -230,7 +230,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 | 43 | ⏳ | **E5-T8** | Aggregate analytics dashboard | Matin (FE) | P0 | E3-T12 | Cards: total decisions, % by action, $ recovery vs blanket discard, % overridden, patterns detected, batches recovered |
 | 44 | ⏳ | **E5-T9** | Override capture UI | Matin (FE) | P1 | E5-T4 | Forced reason (3 presets + free text); persists with original reasoning side-by-side; visible in audit view |
 | 45 | ⏳ | **E5-T10** | Polish pass | Matin (FE) | P1 | all FE | Loading skeletons; one-line empty states; 150–200ms transitions; no layout shift on first paint |
-| 46 | ⏳ | **E6-T4** | Submission package | Pitch | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
+| 46 | ⏳ | **E6-T4** | Submission package | Bahar (Pitch) | P0 | E6-T2 | **Submitted by Thu 2pm**; 90s screen recording; deployed URL + GitHub link + briefing PDF |
 
 **Thu gate:** Submitted by 2pm. Polish + fallbacks done. Miss = submit at deadline regardless, fix Fri AM.
 
@@ -240,7 +240,7 @@ Backend split: **Saba owns the tool layer (Epic 3 implementations), Bahar owns t
 
 | # | Status | ID | Task | Owner | P | Deps | AC summary |
 |---|--------|------|------|------|---|------|------------|
-| 47 | ⏳ | **E6-T5** | Friday demo | Pitch (lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
+| 47 | ⏳ | **E6-T5** | Friday demo | Bahar (pitch lead) + Mahyar (ops) | P0 | everything | Pitcher runs script; demo holds; Q&A handled. Don't improvise new features on stage |
 
 ---
 
