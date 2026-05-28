@@ -184,15 +184,11 @@
 
   function validateUsername(value) {
     if (!value) return 'Username is required.';
-    if (!value.includes('@') || !value.includes('.com')) {
-      return 'Username must include @ and .com (e.g. operator@maridian.com).';
-    }
     return '';
   }
 
   function validatePassword(value) {
     if (!value) return 'Password is required.';
-    if (value.length <= 6) return 'Password must be more than 6 characters.';
     return '';
   }
 
