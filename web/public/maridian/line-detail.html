@@ -155,6 +155,32 @@
   .write-area::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
 
   .write-header { display:flex; align-items:center; gap:10px; }
+
+  /* ── F-T3 · API HEALTH PILL ─────────────────────────────────── */
+  .api-health {
+    margin-left:auto; display:inline-flex; align-items:center; gap:6px;
+    padding:4px 10px; border-radius:var(--radius); border:1px solid var(--line);
+    background:var(--card);
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.08em;
+  }
+  .api-health-dot {
+    width:8px; height:8px; border-radius:50%; flex-shrink:0;
+    background:var(--muted-softer);
+    transition:background .2s, box-shadow .2s;
+  }
+  .api-health-unknown .api-health-dot { background:var(--muted-softer); }
+  .api-health-unknown .api-health-label { color:var(--muted); }
+  .api-health-ok      .api-health-dot {
+    background:#4caf27;
+    box-shadow:0 0 0 3px rgba(76,175,39,.18);
+  }
+  .api-health-ok      .api-health-label { color:var(--green-text); }
+  .api-health-down    .api-health-dot {
+    background:#d33;
+    box-shadow:0 0 0 3px rgba(221,51,51,.22);
+  }
+  .api-health-down    .api-health-label { color:var(--red-text); }
 </style>
 </head>
 <body>
@@ -170,6 +196,11 @@
   <span class="nav-brand">Maridian Group</span>
   <span class="nav-sep">·</span>
   <span class="nav-role">Line Operator Portal</span>
+  <!-- F-T3 — live API health indicator. Polls /health every 10s. -->
+  <span id="api-health" class="api-health api-health-unknown" title="Checking API…">
+    <span class="api-health-dot"></span>
+    <span class="api-health-label">API</span>
+  </span>
 </nav>
 
 <div class="detail-body">
@@ -573,6 +604,30 @@ OPERATOR NOTES
     snackTimer = setTimeout(() => document.getElementById('snackbar').classList.remove('show'), 3500);
   }
   function hideSnack() { document.getElementById('snackbar').classList.remove('show'); }
+
+  /* ── F-T3 · API HEALTH POLL ─────────────────────────────────── */
+  // Pings /health on page load and every 10s. Green = API up, red = down.
+  // 3-second timeout per probe so a slow Anthropic call can't mask a real outage.
+  const HEALTH_URL = 'https://fgf-sentinel-api-production.up.railway.app/health';
+  async function checkApiHealth() {
+    const pill = document.getElementById('api-health');
+    if (!pill) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3000);
+    try {
+      const res = await fetch(HEALTH_URL, { cache: 'no-store', signal: ctrl.signal });
+      const ok = res.ok && (await res.json()).ok === true;
+      pill.className = 'api-health ' + (ok ? 'api-health-ok' : 'api-health-down');
+      pill.title = ok ? 'API live · ' + HEALTH_URL : 'API returned ' + res.status;
+    } catch (err) {
+      pill.className = 'api-health api-health-down';
+      pill.title = 'API unreachable: ' + (err.name === 'AbortError' ? 'timeout' : err.message);
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  checkApiHealth();
+  setInterval(checkApiHealth, 10000);
 </script>
 </body>
 </html>
