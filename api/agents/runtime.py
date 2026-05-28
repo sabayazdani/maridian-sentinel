@@ -28,6 +28,7 @@ MODEL = "claude-haiku-4-5-20251001"
 MAX_TOKENS = 4096
 MAX_ROUNDS = 8
 _RETRY_DELAYS = [15, 30, 60]  # seconds to wait on successive 429s
+AGENT_TIMEOUT = 30.0  # seconds per Claude API call — prevents demo hangs
 
 _client_instance: anthropic.AsyncAnthropic | None = None
 
@@ -87,13 +88,19 @@ async def _execute_tool(
     if handler is None:
         result: dict[str, Any] = {"error": f"unknown tool: {block.name}"}
     else:
-        try:
-            raw = handler(**block.input)
-            if asyncio.iscoroutine(raw):
-                raw = await raw
-            result = raw if isinstance(raw, dict) else {"result": raw}
-        except Exception as exc:
-            result = {"error": str(exc)}
+        result = {"error": "not executed"}
+        for attempt in range(2):  # retry-once on transient failure
+            try:
+                raw = handler(**block.input)
+                if asyncio.iscoroutine(raw):
+                    raw = await raw
+                result = raw if isinstance(raw, dict) else {"result": raw}
+                break
+            except Exception as exc:
+                if attempt == 0:
+                    await asyncio.sleep(0.3)
+                else:
+                    result = {"error": str(exc)}
 
     record.result = result
     record.latency_ms = int((time.monotonic() - t0) * 1000)
@@ -156,8 +163,13 @@ async def run_agent(
             if delay:
                 await asyncio.sleep(delay)
             try:
-                response = await client.messages.create(**kwargs)
+                response = await asyncio.wait_for(
+                    client.messages.create(**kwargs),
+                    timeout=AGENT_TIMEOUT,
+                )
                 break
+            except asyncio.TimeoutError:
+                raise RuntimeError(f"Agent call timed out after {AGENT_TIMEOUT}s")
             except anthropic.RateLimitError:
                 if attempt == len(_RETRY_DELAYS):
                     raise
@@ -222,8 +234,14 @@ async def stream_agent(
             if delay:
                 await asyncio.sleep(delay)
             try:
-                response = await client.messages.create(**kwargs)
+                response = await asyncio.wait_for(
+                    client.messages.create(**kwargs),
+                    timeout=AGENT_TIMEOUT,
+                )
                 break
+            except asyncio.TimeoutError:
+                yield StreamEvent(type="error", data={"message": f"Agent call timed out after {AGENT_TIMEOUT}s"})
+                return
             except anthropic.RateLimitError:
                 if attempt == len(_RETRY_DELAYS):
                     yield StreamEvent(type="error", data={"message": "Rate limit: retries exhausted"})
