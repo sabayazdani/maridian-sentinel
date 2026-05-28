@@ -24,9 +24,10 @@ load_dotenv()
 # — captured in Railway's log stream for ops debugging during rehearsal/demo.
 _tool_log = logging.getLogger("sentinel.tools")
 
-MODEL = "claude-sonnet-4-5"
+MODEL = "claude-haiku-4-5-20251001"
 MAX_TOKENS = 4096
 MAX_ROUNDS = 8
+_RETRY_DELAYS = [15, 30, 60]  # seconds to wait on successive 429s
 
 _client_instance: anthropic.AsyncAnthropic | None = None
 
@@ -151,7 +152,15 @@ async def run_agent(
         if tool_specs:
             kwargs["tools"] = tool_specs
 
-        response = await client.messages.create(**kwargs)
+        for attempt, delay in enumerate([0] + _RETRY_DELAYS):
+            if delay:
+                await asyncio.sleep(delay)
+            try:
+                response = await client.messages.create(**kwargs)
+                break
+            except anthropic.RateLimitError:
+                if attempt == len(_RETRY_DELAYS):
+                    raise
         msgs.append({"role": "assistant", "content": response.content})
 
         if response.stop_reason != "tool_use":
@@ -208,11 +217,20 @@ async def stream_agent(
         if tool_specs:
             kwargs["tools"] = tool_specs
 
-        try:
-            response = await client.messages.create(**kwargs)
-        except Exception as exc:
-            yield StreamEvent(type="error", data={"message": str(exc)})
-            return
+        response = None
+        for attempt, delay in enumerate([0] + _RETRY_DELAYS):
+            if delay:
+                await asyncio.sleep(delay)
+            try:
+                response = await client.messages.create(**kwargs)
+                break
+            except anthropic.RateLimitError:
+                if attempt == len(_RETRY_DELAYS):
+                    yield StreamEvent(type="error", data={"message": "Rate limit: retries exhausted"})
+                    return
+            except Exception as exc:
+                yield StreamEvent(type="error", data={"message": str(exc)})
+                return
 
         for block in response.content:
             if hasattr(block, "text") and block.text:

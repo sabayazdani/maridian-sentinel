@@ -1,0 +1,88 @@
+# FGF Sentinel API — HTTP request file
+# Install "REST Client" extension (humao.rest-client) in VS Code to run these.
+# Click "Send Request" above any ### block.
+
+@base = http://localhost:8001
+
+###
+# ── Health check ─────────────────────────────────────────────────────────────
+GET {{base}}/health
+
+###
+# ── Sim: get next defect event (cycles through all 7 classes) ─────────────────
+# Call this repeatedly to step through: crack → burn_mark → shape_variance →
+# size_out_of_spec → contamination → missing_topping → underbaked → crack ...
+POST {{base}}/sim/next-defect
+
+###
+# ── Full agent pipeline (crack / functional) ──────────────────────────────────
+# Streams SSE. REST Client shows the raw stream in the response pane.
+POST {{base}}/agent/process-defect/stream
+Content-Type: application/json
+
+{
+  "event_id": "evt_manual_001",
+  "image_url": "https://placehold.co/640x400/8b3a1a/ffffff?text=crack",
+  "defect_class": "crack",
+  "severity_hint": "functional",
+  "line": "LINE-1",
+  "run_id": "BATCH-001",
+  "timestamp": "2026-05-27T10:00:00Z"
+}
+
+###
+# ── Full agent pipeline (contamination / food_safety) ─────────────────────────
+POST {{base}}/agent/process-defect/stream
+Content-Type: application/json
+
+{
+  "event_id": "evt_manual_002",
+  "image_url": "https://placehold.co/640x400/a32d2d/ffffff?text=contamination",
+  "defect_class": "contamination",
+  "severity_hint": "food_safety",
+  "line": "LINE-2",
+  "run_id": "BATCH-002",
+  "timestamp": "2026-05-27T10:00:00Z"
+}
+
+###
+# ── Full agent pipeline (shape_variance / cosmetic) ───────────────────────────
+POST {{base}}/agent/process-defect/stream
+Content-Type: application/json
+
+{
+  "event_id": "evt_manual_003",
+  "image_url": "https://placehold.co/640x400/27500a/ffffff?text=shape+variance",
+  "defect_class": "shape_variance",
+  "severity_hint": "cosmetic",
+  "line": "LINE-3",
+  "run_id": "BATCH-003",
+  "timestamp": "2026-05-27T10:00:00Z"
+}
+
+###
+# ── Echo (hello-world SSE, instant) ──────────────────────────────────────────
+POST {{base}}/agent/echo
+Content-Type: application/json
+
+{
+  "message": "hello"
+}
+
+###
+# ── Notifications: list all ───────────────────────────────────────────────────
+GET {{base}}/notifications
+
+###
+# ── Notifications: unread only ────────────────────────────────────────────────
+GET {{base}}/notifications?unread_only=true
+
+###
+# ── Notifications: filter by role ─────────────────────────────────────────────
+# Roles: line_lead | qa_manager | account_manager | supervisor | all
+GET {{base}}/notifications?role=qa_manager
+
+###
+# ── Notifications: mark as read ───────────────────────────────────────────────
+# Replace 1 with the notification_id from the list above
+PATCH {{base}}/notifications/1/read

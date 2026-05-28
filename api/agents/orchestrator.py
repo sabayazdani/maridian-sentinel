@@ -21,12 +21,44 @@ from agents.triage import stream_triage
 
 def _parse(text: str) -> Any:
     text = text.strip()
+    # 1. Fenced code block at start of text
     if text.startswith("```"):
         parts = text.split("```")
-        text = parts[1] if len(parts) > 1 else text
-        if text.startswith("json"):
-            text = text[4:]
-    return json.loads(text.strip())
+        inner = parts[1] if len(parts) > 1 else text
+        if inner.startswith("json"):
+            inner = inner[4:]
+        try:
+            return json.loads(inner.strip())
+        except json.JSONDecodeError:
+            pass
+    # 2. Fenced code block embedded in prose (```json ... ```)
+    if "```" in text:
+        for fence in ("```json", "```"):
+            start = text.find(fence)
+            if start != -1:
+                inner = text[start + len(fence):]
+                end = inner.find("```")
+                inner = inner[:end] if end != -1 else inner
+                try:
+                    return json.loads(inner.strip())
+                except json.JSONDecodeError:
+                    pass
+    # 3. Bare JSON — try direct parse first
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    # 4. JSON array or object embedded in prose
+    for start_char, end_char in [("[", "]"), ("{", "}")]:
+        s = text.find(start_char)
+        if s != -1:
+            e = text.rfind(end_char)
+            if e > s:
+                try:
+                    return json.loads(text[s : e + 1])
+                except json.JSONDecodeError:
+                    pass
+    raise json.JSONDecodeError("no JSON found", text, 0)
 
 
 async def _collect(
