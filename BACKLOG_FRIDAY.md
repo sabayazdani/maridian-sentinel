@@ -35,9 +35,9 @@ This is a one-day sprint backlog, separate from the main BACKLOG.md. Every task 
 
 | Marker | Count |
 |---|---|
-| ✅ Done | 1 / 19 |
-| 🟡 In progress | 1 |
-| ⏳ Not started | 17 |
+| ✅ Done | 3 / 19 (F-T1, F-T2, F-T3) |
+| 🟡 In progress | 0 |
+| ⏳ Not started | 16 |
 
 **Deployed URLs — USE EXACTLY THESE:**
 - **🎯 Demo URL:** https://fgf-sentinel-web.vercel.app/maridian/login.html (the Maridian flow — NEW UI)
@@ -92,7 +92,7 @@ that's the wow moment. Everything else is dressing.
 |---|--------|------|------|----|------|-----|
 | 1 | ✅ | **F-T1** | Move `front/*` → `web/public/maridian/` and push. Verify the 4 pages render on the deployed Vercel URL. | 9:45 AM | — | DONE 9:50 AM. All 5 pages serve 200 at `https://fgf-sentinel-web.vercel.app/maridian/<page>.html`. **Required manual `vercel --prod` — auto-deploy webhook dropped the push silently** (see auto-deploy reliability note above). |
 | 2 | ✅ | **F-T2** | CORS + Railway warm-up + Anthropic credit check. | 10:00 AM | F-T1 | DONE 9:58. CORS `*` ✅. Health 130ms ✅. Sim 133ms ✅. **Full agent SSE: 30–40s per run (NOT <8s — original AC was wrong, LLM round-trips dominate).** Credit check pending Elham (console only). ~$0.10–$0.15/run; 4 more runs budget = ~$0.50. |
-| 3 | ⏳ | **F-T3** | Add a "Live API: ✅" indicator in `line-detail.html` header that pings `/health` on page load. Turns red if API is down — at-a-glance check during demo. | 10:30 AM | F-T1 | Header shows green dot when API responds 200; turns red on failure. Doesn't block the demo if API is up. |
+| 3 | ✅ | **F-T3** | API health indicator (● API pill in nav). Polls `/health` every 10s, 3s timeout, `no-store`. Tooltip on hover. | 10:30 AM | F-T1 | DONE. Live on `line-detail.html`. **Followup: propagate to `line-portal.html` + `dist-portal.html` (5 min)** so judges see API status before clicking into a line. |
 | 4 | ⏳ | **F-T4** | **PR-queue watch + on-call from 10 AM until demo.** Mahyar pings team chat every 30 min from 11 AM asking for blockers. If any PR sits without review for 5 min, anyone merges with a `[hot]` tag in commit message (hot-fix exception per BACKLOG.md §1.5). | through demo | — | Chat shows 30-min pings 11 AM / 11:30 / 12:00 / 12:30. Zero PRs blocked >5 min. |
 
 ### MATIN (UI wiring — owns the demo screen)
