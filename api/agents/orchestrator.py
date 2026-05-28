@@ -6,6 +6,7 @@ Yields StreamEvents for the SSE endpoint.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 from typing import Any, AsyncGenerator
@@ -77,6 +78,9 @@ def _parse(text: str) -> Any:
     raise json.JSONDecodeError("no JSON found", text, 0)
 
 
+_COLLECT_TIMEOUT = 45.0  # seconds per agent stage before treating as hung
+
+
 async def _collect(
     gen: AsyncGenerator[StreamEvent, None],
     agent_name: str,
@@ -92,6 +96,28 @@ async def _collect(
     return events, last_thinking
 
 
+async def _collect_safe(
+    gen: AsyncGenerator[StreamEvent, None],
+    agent_name: str,
+) -> tuple[list[StreamEvent], str]:
+    """Like _collect but gives up after _COLLECT_TIMEOUT seconds.
+
+    Prevents rate-limit retry sleeps or hung API calls from stalling the
+    entire orchestrator indefinitely. Returns empty events + empty thinking
+    on timeout so the orchestrator can fall back to its stubs and continue.
+    """
+    try:
+        return await asyncio.wait_for(
+            _collect(gen, agent_name),
+            timeout=_COLLECT_TIMEOUT,
+        )
+    except asyncio.TimeoutError:
+        return (
+            [StreamEvent("error", {"message": f"{agent_name} timed out after {_COLLECT_TIMEOUT}s", "degraded": True})],
+            "",
+        )
+
+
 async def stream_orchestrator(
     event: dict[str, Any],
     trace_id: str = "",
@@ -100,7 +126,7 @@ async def stream_orchestrator(
         trace_id = uuid.uuid4().hex[:8]
 
     # ── Triage ────────────────────────────────────────────────────────────────
-    events, last_thinking = await _collect(stream_triage(event, trace_id=trace_id), "triage")
+    events, last_thinking = await _collect_safe(stream_triage(event, trace_id=trace_id), "triage")
     for evt in events:
         yield evt
 
@@ -115,7 +141,7 @@ async def stream_orchestrator(
             triage = _TRIAGE_STUB
 
     # ── Options ───────────────────────────────────────────────────────────────
-    events, last_thinking = await _collect(stream_options(event, triage, trace_id=trace_id), "options")
+    events, last_thinking = await _collect_safe(stream_options(event, triage, trace_id=trace_id), "options")
     for evt in events:
         yield evt
 
@@ -130,7 +156,7 @@ async def stream_orchestrator(
             options = _OPTIONS_STUB
 
     # ── Scorer ────────────────────────────────────────────────────────────────
-    events, last_thinking = await _collect(
+    events, last_thinking = await _collect_safe(
         stream_scorer(event, triage, options, units_affected=1, trace_id=trace_id), "scorer"
     )
     for evt in events:
@@ -147,7 +173,7 @@ async def stream_orchestrator(
             scored = _SCORED_STUB
 
     # ── Decision ──────────────────────────────────────────────────────────────
-    events, last_thinking = await _collect(
+    events, last_thinking = await _collect_safe(
         stream_decision(event, triage, scored, trace_id=trace_id), "decision"
     )
     for evt in events:
@@ -169,7 +195,7 @@ async def stream_orchestrator(
         yield StreamEvent("done", {"trace_id": trace_id})
         return
 
-    events, last_thinking = await _collect(
+    events, last_thinking = await _collect_safe(
         stream_batch_tracker(batch_id, trace_id=trace_id), "batch_tracker"
     )
     for evt in events:
@@ -187,7 +213,7 @@ async def stream_orchestrator(
 
     # ── Recovery Planner (only on SLA breach) ────────────────────────────────
     if batch_ledger and batch_ledger.get("breached"):
-        events, last_thinking = await _collect(
+        events, last_thinking = await _collect_safe(
             stream_recovery_planner(batch_ledger, trace_id=trace_id), "recovery_planner"
         )
         for evt in events:
