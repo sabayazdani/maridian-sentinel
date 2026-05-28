@@ -1,11 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import type { DefectEvent } from "@shared/contracts";
+import { ReasoningStream } from "@/components/ReasoningStream";
 import { SimulatorPanel } from "@/components/SimulatorPanel";
 
 export default function DemoPage() {
   const [output, setOutput] = useState<string>("");
   const [running, setRunning] = useState(false);
+  const [activeDefect, setActiveDefect] = useState<DefectEvent | null>(null);
+  const [streamKey, setStreamKey] = useState(0);
+
+  const handleDefectSimulated = (defect: DefectEvent) => {
+    setActiveDefect(defect);
+    setStreamKey((k) => k + 1);
+  };
 
   const runEcho = async () => {
     setOutput("");
@@ -53,13 +62,14 @@ export default function DemoPage() {
           Decision loop
         </h1>
         <p className="text-[15px] text-muted leading-relaxed">
-          Simulate a defect; watch the agent reason; review the recovery
-          decision. Reasoning stream and decision card wire in via E5-T3 and
-          E5-T4.
+          Simulate a defect, watch the agent reason in real time, then review
+          the recovery decision. Decision card wires in via E5-T4 follow-up.
         </p>
       </header>
 
-      <SimulatorPanel />
+      <SimulatorPanel onDefectSimulated={handleDefectSimulated} />
+
+      <ReasoningStream defect={activeDefect} runKey={streamKey} />
 
       <section
         className="bg-card border border-line rounded-md p-6 flex flex-col gap-4"
