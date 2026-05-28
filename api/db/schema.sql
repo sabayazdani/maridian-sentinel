@@ -102,6 +102,18 @@ CREATE TABLE IF NOT EXISTS users (
     email        TEXT    NOT NULL UNIQUE
 );
 
+-- ── involved_customers ───────────────────────────────────────────────────────
+-- One row per customer per problem. Powers Distributor Detail — Involved People.
+CREATE TABLE IF NOT EXISTS involved_customers (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    deadline   TEXT    NOT NULL,   -- ISO 8601 date
+    station    TEXT    NOT NULL,
+    priority   TEXT    NOT NULL DEFAULT 'mid'
+               CHECK(priority IN ('high','mid','low'))
+);
+
 -- ── notify_people ────────────────────────────────────────────────────────────
 -- One row per user per problem. Powers the Line Detail — Notify tab.
 CREATE TABLE IF NOT EXISTS notify_people (

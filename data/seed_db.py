@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS decision_log;
 DROP TABLE IF EXISTS qc_results;
 DROP TABLE IF EXISTS customer_specs;
 DROP TABLE IF EXISTS batches;
+DROP TABLE IF EXISTS involved_customers;
 DROP TABLE IF EXISTS notify_people;
 DROP TABLE IF EXISTS actions;
 DROP TABLE IF EXISTS involved_people;
@@ -123,6 +124,17 @@ CREATE TABLE users (
     line_id      TEXT,
     location     TEXT,
     email        TEXT    NOT NULL UNIQUE
+);
+
+-- ── involved_customers ───────────────────────────────────────────────────────
+CREATE TABLE involved_customers (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT    NOT NULL REFERENCES problems(problem_id),
+    name       TEXT    NOT NULL,
+    deadline   TEXT    NOT NULL,   -- ISO 8601 date
+    station    TEXT    NOT NULL,
+    priority   TEXT    NOT NULL DEFAULT 'mid'
+               CHECK(priority IN ('high','mid','low'))
 );
 
 -- ── notify_people ────────────────────────────────────────────────────────────
@@ -791,6 +803,41 @@ cur.executemany(
     problems,
 )
 
+# ── SEED: INVOLVED_CUSTOMERS ─────────────────────────────────────────────────
+# Build customer lookup: name → (location, importance)
+_cust_info = {
+    row[0]: (row[1], row[2])
+    for row in cur.execute("SELECT name, location, importance FROM customers")
+}
+
+# Build product → customers map: sku_id → JSON customer name list
+_prod_custs = {
+    row[0]: json.loads(row[1])
+    for row in cur.execute("SELECT sku_id, customers FROM products")
+}
+
+_BASE_DATE = datetime(2026, 5, 28)
+
+inv_custs = []
+for prob_id, sku_id in cur.execute("SELECT problem_id, sku_id FROM problems"):
+    for cname in _prod_custs.get(sku_id, []):
+        if cname in _cust_info:
+            location, importance = _cust_info[cname]
+            # closer deadline for high-importance customers, further for low
+            if importance == "high":
+                days_ahead = random.randint(2, 7)
+            elif importance == "mid":
+                days_ahead = random.randint(5, 14)
+            else:
+                days_ahead = random.randint(10, 21)
+            deadline = (_BASE_DATE + timedelta(days=days_ahead)).strftime("%Y-%m-%d")
+            inv_custs.append((prob_id, cname, deadline, location, importance))
+
+cur.executemany(
+    "INSERT INTO involved_customers(problem_id,name,deadline,station,priority) VALUES (?,?,?,?,?)",
+    inv_custs,
+)
+
 # ── SEED: NOTIFY_PEOPLE ──────────────────────────────────────────────────────
 _ONCALL_ROLES  = {"line supervisor","shift supervisor","qa lead","qa manager","plant manager"}
 _PRIMARY_ROLES = {"quality inspector","qa inspector","food safety officer",
@@ -974,7 +1021,7 @@ print("✅ sentinel.db created successfully")
 # ── SANITY CHECK ─────────────────────────────────────────────────────────────
 db2 = sqlite3.connect(DB_PATH)
 db2.row_factory = sqlite3.Row
-for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log", "users", "problems", "actions", "notify_people", "involved_people", "line_status"]:
+for table in ["products", "customers", "customer_specs", "batches", "qc_results", "decision_log", "users", "problems", "actions", "involved_customers", "notify_people", "involved_people", "line_status"]:
     count = db2.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     print(f"  {table:<20} {count:>3} rows")
 db2.close()
