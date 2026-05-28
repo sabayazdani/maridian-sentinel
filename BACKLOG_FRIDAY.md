@@ -127,7 +127,7 @@ that's the wow moment. Everything else is dressing.
 
 | # | Status | ID | Task | By | Deps | AC |
 |---|--------|------|------|----|------|-----|
-| 17 | ✅ | **F-T17** | Breach payload verified + curl commands in `api/smoke_test.py`. Math checks out (BATCH-003 4% vs 3% threshold → `breached: true`). `ready_to_send: false` hard rule asserted. | 10:30 AM HARD | — | DONE. Smoke test passes 26/26 on Railway. Breach payload at `api/smoke_test.py` lines 22-39. Bahar (F-T11) + Saba (F-T16) unblocked. |
+| 17 | 🟡 | **F-T17** | Breach payload + smoke test merged + live on Railway. **20/23 assertions pass. 2 real failures Elham needs to fix:** (1) non-breach run NEVER emits `decision_made` or `done` — the stream trails off mid-reasoning (demo-breaking for LINE-1/3/5/6 cosmetic paths). (2) `batch_updated.breached` is `None`, not `true` (orchestrator emits breach-only follow-up events but the breach flag itself is missing). Breach path works end-to-end + `ready_to_send: false` holds. Bahar (F-T11) + Saba (F-T16) can start on the breach payload; demo can't ship with the non-breach path silently dying. | 10:30 AM HARD | — | 23/23 smoke passes against deployed Railway URL. Non-breach run completes with `decision_made` + `done`. `batch_updated.breached` is `true` on breach. |
 | 18 | ✅ | **F-T18** | Reliability hardening: 30s per-agent-call timeout, malformed-JSON fallback degrades to `warn` (not `escalate` — conservative), retry-once on tool failure. **No prompt changes.** | 11:30 AM | F-T17 | DONE (in same PR as F-T17). Pipeline survives one stalled tool. Malformed model output logs + continues. Aligned with observed 30-40s/run reality. |
 
 ---
