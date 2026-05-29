@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maridian Group — Distributor Portal</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display:flex; flex-direction:column; min-height:100vh; }
+
+  .portal-body {
+    flex:1; padding:40px;
+    max-width:1200px; margin:0 auto; width:100%;
+  }
+  .portal-header { margin-bottom:24px; }
+  .portal-header h1 {
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:28px; margin-top:6px;
+  }
+
+  .table-card { overflow:hidden; }
+  .table-header {
+    display:grid; grid-template-columns:1fr 220px;
+    padding:0 32px; height:48px; align-items:center;
+    background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  .th {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.08em; color:var(--muted-soft);
+  }
+  .th-right { display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+
+  .table-row {
+    display:grid; grid-template-columns:1fr 220px;
+    padding:0 32px; height:56px; align-items:center;
+    border-bottom:1px solid var(--line);
+    cursor:pointer; transition:background .12s;
+    text-decoration:none; color:inherit;
+  }
+  .table-row:last-child { border-bottom:none; }
+  .table-row:nth-child(even) { background:rgba(0,0,0,.015); }
+  .table-row:hover { background:var(--accent-soft); }
+  .row-line  { font-size:14px; font-weight:500; }
+  .row-right { display:flex; justify-content:flex-end; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">Maridian Group</span>
+  <span class="nav-sep">·</span>
+  <span class="nav-role">Distributor Portal</span>
+</nav>
+
+<div class="portal-body">
+  <div class="portal-header">
+    <div class="eyebrow">Distribution Status</div>
+    <h1>Production Lines</h1>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-header">
+      <span class="th">Line</span>
+      <div class="th-right">
+        <span class="th">Status</span>
+        <div class="filter-wrap">
+          <button class="filter-pill" onclick="toggleFilter()">
+            <span id="filter-label">All</span> ▾
+          </button>
+          <div id="filter-dd" class="filter-dropdown">
+            <div class="filter-option active" onclick="setFilter('all',this)">All</div>
+            <div class="filter-option" onclick="setFilter('safe',this)">Safe</div>
+            <div class="filter-option" onclick="setFilter('action',this)">Action Required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="table-body"></div>
+  </div>
+</div>
+
+<script>
+  const lines = [
+    { id:'LINE-1', safe:true  },
+    { id:'LINE-2', safe:false },
+    { id:'LINE-3', safe:true  },
+    { id:'LINE-4', safe:false },
+    { id:'LINE-5', safe:true  },
+    { id:'LINE-6', safe:true  },
+    { id:'LINE-7', safe:false },
+  ];
+
+  let currentFilter = 'all';
+
+  function render() {
+    const body = document.getElementById('table-body');
+    body.innerHTML = '';
+    lines
+      .filter(r => currentFilter === 'all' || (currentFilter === 'safe' ? r.safe : !r.safe))
+      .forEach(r => {
+        const a = document.createElement('a');
+        a.className = 'table-row';
+        a.href = `dist-detail.html?line=${r.id}&safe=${r.safe}`;
+        a.innerHTML = `
+          <span class="row-line">${r.id}</span>
+          <div class="row-right">
+            <span class="chip ${r.safe ? 'chip-green' : 'chip-amber'}">
+              ${r.safe ? 'Safe' : 'Action Required'}
+            </span>
+          </div>`;
+        body.appendChild(a);
+      });
+  }
+
+  function toggleFilter() {
+    document.getElementById('filter-dd').classList.toggle('open');
+  }
+
+  function setFilter(val, el) {
+    currentFilter = val;
+    document.querySelectorAll('.filter-option').forEach(o => o.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('filter-label').textContent = el.textContent.trim();
+    document.getElementById('filter-dd').classList.remove('open');
+    render();
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.filter-wrap'))
+      document.getElementById('filter-dd').classList.remove('open');
+  });
+
+  render();
+</script>
+</body>
+</html>
