@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Maridian Group — Line Detail</title>
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -321,7 +324,7 @@
         <div class="map-road-v" style="left:62%"></div>
         <div class="map-pin" style="top:40%;left:47%">
           <div class="map-pin-dot"></div>
-          <div class="map-label">Maridian Group — LINE-2</div>
+          <div class="map-label" id="map-pin-label">Maridian Group — LINE-2</div>
         </div>
         <div class="map-watermark">Google Maps</div>
       </div>
@@ -548,6 +551,8 @@ OPERATOR NOTES
   const params = new URLSearchParams(location.search);
   const lineId = params.get('line') || 'LINE-1';
   document.getElementById('page-title').textContent = lineId;
+  const mapPinLabel = document.getElementById('map-pin-label');
+  if (mapPinLabel) mapPinLabel.textContent = `Maridian Group — ${lineId}`;
 
   /* ── OUTER TABS ─────────────────────────────────────────── */
   function switchOuter(mode, tab) {
@@ -674,17 +679,21 @@ OPERATOR NOTES
       return;
     }
 
-    const problem = problems[0];
-    currentProblem  = problem;
-    const pid = problem.problem_id;
+    const pid = problems[0].problem_id;
 
-    const [actions, people, notify, impact, decisionRes] = await Promise.all([
+    // Fetch full detail — list endpoint omits batch + product fields
+    const [problem, actions, people, notify, impact, decisionRes, qcData] = await Promise.all([
+      fetch(`${API}/problems/${pid}`).then(r => r.json()).catch(() => null),
       fetch(`${API}/problems/${pid}/actions`).then(r => r.json()).catch(() => []),
       fetch(`${API}/problems/${pid}/involved-people`).then(r => r.json()).catch(() => []),
       fetch(`${API}/problems/${pid}/notify`).then(r => r.json()).catch(() => []),
       fetch(`${API}/problems/${pid}/impact`).then(r => r.json()).catch(() => ({})),
       fetch(`${API}/problems/${pid}/decision`).then(r => r.json()).catch(() => ({})),
+      fetch(`${API}/problems/${pid}/qc`).then(r => r.json()).catch(() => ({})),
     ]);
+
+    if (!problem) return;
+    currentProblem = problem;
 
     renderProblem(problem);
     renderPeople(people);
@@ -692,6 +701,7 @@ OPERATOR NOTES
     renderNotify(notify);
     renderImpact(impact);
     renderReport(problem, impact);
+    renderTech(qcData, problem);
 
     if (decisionRes.decision) showDecision(decisionRes.decision);
   }
@@ -823,23 +833,30 @@ OPERATOR NOTES
 
   /* ── RENDER: PROBLEM STATEMENT ──────────────────────────── */
   function renderProblem(p) {
-    const b = p.batch;
+    const b    = p.batch;
+    const prod = p.product;
 
     document.querySelector('#ip-desc .info-scroll-box').textContent = p.description;
 
-    if (b) {
+    // Involved Products — direct from products table for the problem's own SKU
+    if (prod) {
+      const ingredients = (prod.ingredients || []).join(', ');
+      const lines       = (prod.line       || []).join(', ');
+      const customers   = (prod.customers  || []).join(', ');
       document.querySelector('#ip-products .info-scroll-box').innerHTML =
-        `<strong>${b.product_name}</strong> (${p.sku_id}) is the primary product affected on ${p.line_id}.<br><br>` +
-        `· Batch: <strong>${b.batch_id}</strong> &nbsp;·&nbsp; Customer: <strong>${b.customer_name}</strong><br>` +
-        `· Defects flagged: <strong>${b.defect_qty} units</strong> (${b.defect_rate_pct}% defect rate)<br>` +
-        `· SLA limit: ${b.sla_max_defect_pct}% — ` +
-        (b.sla_breached
-          ? `<span style="color:var(--red-text);font-weight:600">SLA BREACHED</span>`
-          : `<span style="color:var(--green-text)">Within limit</span>`) +
-        `<br><br>` +
-        (b.repack_approved ? '· Repack approved for non-conforming units.<br>' : '') +
-        (b.b_grade_approved ? '· B-grade routing approved.' : '');
+        `<strong>${prod.name}</strong> (${prod.sku_id})<br>` +
+        `Category: ${prod.category} &nbsp;·&nbsp; Shape: ${prod.shape} &nbsp;·&nbsp; Pack: ${prod.pack_format}<br>` +
+        `Weight: ${prod.weight_target_g} g ± ${prod.weight_tolerance_g} g<br><br>` +
+        `<strong>Ingredients:</strong> ${ingredients}<br><br>` +
+        `<strong>Production process:</strong><br>${prod.production_desc}<br><br>` +
+        `<strong>Assigned lines:</strong> ${lines}<br>` +
+        `<strong>Customers:</strong> ${customers}<br>` +
+        `Daily target: ${prod.daily_production_qty.toLocaleString()} units &nbsp;·&nbsp; ` +
+        `$${prod.price_per_unit_cad.toFixed(2)} CAD/unit`;
+    }
 
+    // Involved Capacity — from the active batch (production run numbers)
+    if (b) {
       document.querySelector('#ip-capacity .info-scroll-box').innerHTML =
         `Batch <strong>${b.batch_id}</strong> — ${b.product_name} (${p.sku_id})<br><br>` +
         `· Produced: <strong>${b.produced_qty}</strong> / ${b.target_qty} units (${b.fulfillment_pct}% fulfillment)<br>` +
@@ -850,7 +867,47 @@ OPERATOR NOTES
           : `<span style="color:var(--green-text)">OK — ${b.defect_rate_pct}% within ${b.sla_max_defect_pct}% limit</span>`) +
         `<br><br>· Customer: <strong>${b.customer_name}</strong> (${b.customer_type})<br>` +
         `· Expected completion: ${b.expected_completion ? b.expected_completion.replace('T',' ').slice(0,16) + ' UTC' : '—'}`;
+    } else {
+      document.querySelector('#ip-capacity .info-scroll-box').textContent =
+        `No active batch found for ${p.line_id} — capacity data unavailable.`;
     }
+  }
+
+  /* ── RENDER: TECHNICAL LINE DETAILS ────────────────────── */
+  function renderTech(qc, problem) {
+    const box = document.querySelector('#ip-tech .info-scroll-box');
+    if (!box) return;
+    if (!qc || qc.error || !qc.batch_id) {
+      box.textContent = `No QC batch data available for ${problem.line_id} — technical details unavailable.`;
+      return;
+    }
+
+    const fmtTs = ts => ts ? ts.replace('T', ' ').slice(0, 16) + ' UTC' : '—';
+    const defLabel = s => s.replace(/_/g, ' ');
+
+    const typeLines = (qc.by_type || [])
+      .map(t => `· ${defLabel(t.defect_type)}: <strong>${t.count}</strong> event${t.count !== 1 ? 's' : ''}`)
+      .join('<br>') || '· No defect events recorded';
+
+    const sevLines = Object.entries(qc.by_severity || {})
+      .map(([s, c]) => `· ${s}: <strong>${c}</strong>`)
+      .join('<br>') || '· None recorded';
+
+    const topDef = (qc.recent_events || []).reduce(
+      (a, b) => (!a || b.confidence_score > a.confidence_score) ? b : a, null
+    );
+
+    box.innerHTML =
+      `<strong>${problem.line_id}</strong> — QC data for batch <strong>${qc.batch_id}</strong><br><br>` +
+      `Total defect events recorded: <strong>${qc.total_events}</strong><br>` +
+      `First detected: ${fmtTs(qc.first_seen)}<br>` +
+      `Last detected: ${fmtTs(qc.last_seen)}<br><br>` +
+      `<strong>Defects by type:</strong><br>${typeLines}<br><br>` +
+      `<strong>Defects by severity:</strong><br>${sevLines}` +
+      (topDef
+        ? `<br><br>Highest-confidence detection: <strong>${defLabel(topDef.defect_type)}</strong>` +
+          ` (${(topDef.confidence_score * 100).toFixed(0)}% confidence — ${topDef.severity})`
+        : '');
   }
 
   /* ── RENDER: INVOLVED PEOPLE ────────────────────────────── */
@@ -932,7 +989,14 @@ OPERATOR NOTES
 
   /* ── RENDER: COST TAB ───────────────────────────────────── */
   function renderImpact(impact) {
-    if (!impact || impact.error) return;
+    if (!impact || impact.error) {
+      const msg = 'No batch data available — cost metrics unavailable.';
+      ['#cost-h','#cost-f','#cost-b','#cost-e'].forEach(id => {
+        const box = document.querySelector(`${id} .info-scroll-box`);
+        if (box) box.textContent = msg;
+      });
+      return;
+    }
     const fin = impact.financial || {};
     const breached = impact.sla_breached;
     const breachHtml = breached === true
@@ -953,6 +1017,26 @@ OPERATOR NOTES
       `SLA status: ${breachHtml}<br><br>` +
       `Repack approved: ${impact.repack_approved ? 'Yes' : 'No'} &nbsp;·&nbsp; ` +
       `B-grade approved: ${impact.b_grade_approved ? 'Yes' : 'No'}`;
+
+    // Health tab — driven by QC severity distribution
+    const risk = impact.health_risk || 'unknown';
+    const riskColor = risk === 'high' ? 'var(--red-text)' : risk === 'moderate' ? '#b86e00' : 'var(--green-text)';
+    const riskLabel = risk.charAt(0).toUpperCase() + risk.slice(1);
+    document.querySelector('#cost-h .info-scroll-box').innerHTML =
+      `Health risk level: <strong style="color:${riskColor}">${riskLabel}</strong><br><br>` +
+      `· Defective units detected: <strong>${impact.defect_qty}</strong> (${impact.defect_rate_pct}% defect rate)<br>` +
+      `· Food-safety severity events: <strong>${impact.food_safety_units ?? 0}</strong><br>` +
+      (impact.food_safety_units > 0
+        ? `<br><strong style="color:var(--red-text)">Food-safety flagged units detected — immediate QA hold recommended.</strong>`
+        : `<br>No food-safety threshold exceedances recorded in current batch.`);
+
+    // Environment tab — derived from defect quantity × product weight
+    document.querySelector('#cost-e .info-scroll-box').innerHTML =
+      `<strong>Defective units:</strong> ${impact.defect_qty} (avg. weight ${impact.weight_target_g ?? '—'} g each)<br><br>` +
+      `· Estimated food waste: <strong>${impact.food_waste_kg ?? '—'} kg</strong><br>` +
+      `· Estimated CO₂e (avoidable): <strong>${impact.co2e_kg ?? '—'} kg</strong><br><br>` +
+      `Waste figures are based on defect quantity and product unit weight.<br>` +
+      `Will be logged in the monthly sustainability report.`;
   }
 
   /* ── RENDER: INCIDENT REPORT (WRITE TAB) ────────────────── */

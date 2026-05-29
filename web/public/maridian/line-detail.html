@@ -292,6 +292,20 @@
           the next 30 minutes if the Zone 3 issue is not resolved.
         </div>
       </div>
+
+      <!-- ── RUN AI ANALYSIS footer ─────────────────────────── -->
+      <div style="padding:16px 24px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;flex-shrink:0">
+        <button class="btn btn-dark" id="btn-analyze" onclick="runAnalysis()">Run AI Analysis</button>
+        <div id="analysis-progress" style="display:none;font-size:12px;font-family:'Geist Mono',monospace;color:var(--muted);gap:10px;align-items:center">
+          <span id="prog-triage"   style="opacity:.35">Triage</span>
+          <span style="opacity:.35">→</span>
+          <span id="prog-options"  style="opacity:.35">Options</span>
+          <span style="opacity:.35">→</span>
+          <span id="prog-scorer"   style="opacity:.35">Scorer</span>
+          <span style="opacity:.35">→</span>
+          <span id="prog-decision" style="opacity:.35">Decision</span>
+        </div>
+      </div>
     </div>
 
     <!-- ══ LOCATION ════════════════════════════════════════════ -->
@@ -307,7 +321,7 @@
         <div class="map-road-v" style="left:62%"></div>
         <div class="map-pin" style="top:40%;left:47%">
           <div class="map-pin-dot"></div>
-          <div class="map-label">Maridian Group — LINE-2</div>
+          <div class="map-label" id="map-pin-label">Maridian Group — LINE-2</div>
         </div>
         <div class="map-watermark">Google Maps</div>
       </div>
@@ -393,6 +407,21 @@
 
     <!-- ══ DECIDE ══════════════════════════════════════════════ -->
     <div id="c-decide" class="content-area">
+
+      <!-- AI Recommendation panel — hidden until analysis runs or a decision exists -->
+      <div id="ai-rec" style="display:none;padding:16px 24px;background:var(--accent-soft);border-bottom:1px solid var(--line);flex-shrink:0">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="section-label" style="margin:0">AI Recommendation</span>
+          <span id="ai-action-chip" class="chip"></span>
+          <span id="ai-status-chip" class="chip" style="margin-left:auto"></span>
+        </div>
+        <p id="ai-reasoning" style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:12px"></p>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-dark"  id="btn-accept"   onclick="acceptDecision()">Accept</button>
+          <button class="btn btn-ghost" id="btn-override" onclick="overrideDecision()">Override</button>
+        </div>
+      </div>
+
       <div class="action-wrap">
         <div>
           <div class="section-label">Select Action</div>
@@ -454,7 +483,7 @@
                 <th>Name</th><th>Role</th><th>Availability</th><th>Responsibility</th>
                 <th style="width:48px"></th>
               </tr></thead>
-              <tbody>
+              <tbody id="notify-rows">
                 <tr><td>Sarah Mitchell</td><td>Line Supervisor</td>    <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
                 <tr><td>James Okafor</td>  <td>Quality Inspector</td>  <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
                 <tr><td>Priya Nair</td>    <td>Maintenance Tech</td>   <td><span class="chip chip-amber">On break</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
@@ -513,20 +542,22 @@ OPERATOR NOTES
 </div><!-- /detail-body -->
 
 <script>
+  const API = 'http://localhost:8001';
+
   /* ── URL PARAMS ─────────────────────────────────────────── */
   const params = new URLSearchParams(location.search);
-  const lineId = params.get('line') || 'LINE-2';
+  const lineId = params.get('line') || 'LINE-1';
   document.getElementById('page-title').textContent = lineId;
+  const mapPinLabel = document.getElementById('map-pin-label');
+  if (mapPinLabel) mapPinLabel.textContent = `Maridian Group — ${lineId}`;
 
   /* ── OUTER TABS ─────────────────────────────────────────── */
   function switchOuter(mode, tab) {
     document.querySelectorAll('.outer-tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
-
     const sideInfo   = document.getElementById('side-info');
     const sideAction = document.getElementById('side-action');
     const allContent = document.querySelectorAll('.content-area');
-
     if (mode === 'info') {
       sideInfo.style.display   = 'block';
       sideAction.style.display = 'none';
@@ -559,9 +590,10 @@ OPERATOR NOTES
     document.getElementById(fieldId).classList.add('active');
   }
 
-  /* ── CALENDAR ────────────────────────────────────────────── */
+  /* ── CALENDAR ───────────────────────────────────────────── */
   function buildCalendar() {
     const grid = document.getElementById('cal-grid');
+    const today = new Date().getDate();
     const dates = [
       [null,null,null,null,1,2,3],
       [4,5,6,7,8,9,10],
@@ -573,14 +605,11 @@ OPERATOR NOTES
       const cell = document.createElement('div');
       cell.className = 'cal-cell';
       if (d) {
-        cell.innerHTML = `<div class="cal-date${d===27?' today':''}">${d}</div>`;
-        if (d===27) cell.innerHTML += `<div class="cal-event blue">Line 2 Audit</div>`;
-        if (d===29) cell.innerHTML += `<div class="cal-event amber">Team Review</div>`;
+        cell.innerHTML = `<div class="cal-date${d===today?' today':''}">${d}</div>`;
       }
       grid.appendChild(cell);
     });
   }
-  buildCalendar();
 
   function selectPerson(row, name, slug) {
     document.querySelectorAll('#people-rows tr').forEach(r => r.classList.remove('selected'));
@@ -589,7 +618,7 @@ OPERATOR NOTES
     document.getElementById('cal-url').textContent = `calendar.maridian.com/staff/${slug}`;
   }
 
-  /* ── DECIDE ──────────────────────────────────────────────── */
+  /* ── DECIDE ─────────────────────────────────────────────── */
   function pickDecide(row, name, detail) {
     document.querySelectorAll('#decide-rows tr').forEach(r => r.classList.remove('selected'));
     row.classList.add('selected');
@@ -597,14 +626,14 @@ OPERATOR NOTES
     document.getElementById('decide-detail').textContent = detail;
   }
 
-  /* ── CHECKBOX ────────────────────────────────────────────── */
+  /* ── CHECKBOX ───────────────────────────────────────────── */
   function toggleCb(e, cb) {
     e.stopPropagation();
     cb.classList.toggle('checked');
     cb.textContent = cb.classList.contains('checked') ? '✓' : '';
   }
 
-  /* ── SNACKBAR ────────────────────────────────────────────── */
+  /* ── SNACKBAR ───────────────────────────────────────────── */
   let snackTimer;
   function showSnack(msg) {
     document.getElementById('snackbar-msg').textContent = msg;
@@ -614,29 +643,427 @@ OPERATOR NOTES
   }
   function hideSnack() { document.getElementById('snackbar').classList.remove('show'); }
 
-  /* ── F-T3 · API HEALTH POLL ─────────────────────────────────── */
-  // Pings /health on page load and every 10s. Green = API up, red = down.
-  // 3-second timeout per probe so a slow Anthropic call can't mask a real outage.
-  const HEALTH_URL = 'https://fgf-sentinel-api-production.up.railway.app/health';
+  /* ── API HEALTH POLL ────────────────────────────────────── */
   async function checkApiHealth() {
     const pill = document.getElementById('api-health');
     if (!pill) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 3000);
     try {
-      const res = await fetch(HEALTH_URL, { cache: 'no-store', signal: ctrl.signal });
+      const res = await fetch(`${API}/health`, { cache: 'no-store', signal: ctrl.signal });
       const ok = res.ok && (await res.json()).ok === true;
       pill.className = 'api-health ' + (ok ? 'api-health-ok' : 'api-health-down');
-      pill.title = ok ? 'API live · ' + HEALTH_URL : 'API returned ' + res.status;
+      pill.title = ok ? 'API live' : 'API returned ' + res.status;
     } catch (err) {
       pill.className = 'api-health api-health-down';
       pill.title = 'API unreachable: ' + (err.name === 'AbortError' ? 'timeout' : err.message);
-    } finally {
-      clearTimeout(t);
-    }
+    } finally { clearTimeout(t); }
   }
   checkApiHealth();
   setInterval(checkApiHealth, 10000);
+
+  /* ── DATA LOADING ───────────────────────────────────────── */
+  let currentProblem    = null;
+  let currentDecisionId = null;
+
+  async function init() {
+    const problems = await fetch(`${API}/lines/${lineId}/problems`)
+      .then(r => r.json()).catch(() => []);
+
+    if (!problems.length) {
+      document.querySelector('#ip-desc .info-scroll-box').textContent =
+        `No active problems on ${lineId} — all clear.`;
+      return;
+    }
+
+    const pid = problems[0].problem_id;
+
+    // Fetch full detail — list endpoint omits batch + product fields
+    const [problem, actions, people, notify, impact, decisionRes, qcData] = await Promise.all([
+      fetch(`${API}/problems/${pid}`).then(r => r.json()).catch(() => null),
+      fetch(`${API}/problems/${pid}/actions`).then(r => r.json()).catch(() => []),
+      fetch(`${API}/problems/${pid}/involved-people`).then(r => r.json()).catch(() => []),
+      fetch(`${API}/problems/${pid}/notify`).then(r => r.json()).catch(() => []),
+      fetch(`${API}/problems/${pid}/impact`).then(r => r.json()).catch(() => ({})),
+      fetch(`${API}/problems/${pid}/decision`).then(r => r.json()).catch(() => ({})),
+      fetch(`${API}/problems/${pid}/qc`).then(r => r.json()).catch(() => ({})),
+    ]);
+
+    if (!problem) return;
+    currentProblem = problem;
+
+    renderProblem(problem);
+    renderPeople(people);
+    renderActions(actions);
+    renderNotify(notify);
+    renderImpact(impact);
+    renderReport(problem, impact);
+    renderTech(qcData, problem);
+
+    if (decisionRes.decision) showDecision(decisionRes.decision);
+  }
+
+  /* ── AGENT ANALYSIS ─────────────────────────────────────── */
+  async function runAnalysis() {
+    if (!currentProblem) return;
+    const btn  = document.getElementById('btn-analyze');
+    const prog = document.getElementById('analysis-progress');
+    btn.disabled = true;
+    btn.textContent = 'Analyzing…';
+    prog.style.display = 'flex';
+    ['triage','options','scorer','decision'].forEach(s =>
+      document.getElementById('prog-' + s).style.opacity = '.35'
+    );
+
+    try {
+      const res = await fetch(
+        `${API}/problems/${currentProblem.problem_id}/analyze/stream`,
+        { method: 'POST' }
+      );
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop();
+        for (const part of parts) {
+          const em = part.match(/^event: (.+)$/m);
+          const dm = part.match(/^data: (.+)$/m);
+          if (!em || !dm) continue;
+          if (em[1].trim() === 'agent_thinking') {
+            const data = JSON.parse(dm[1]);
+            const el = document.getElementById('prog-' + data.agent);
+            if (el) el.style.opacity = '1';
+          }
+        }
+      }
+    } catch {
+      showSnack('Analysis failed — is the API running?');
+      btn.disabled = false;
+      btn.textContent = 'Run AI Analysis';
+      return;
+    }
+
+    const decRes = await fetch(`${API}/problems/${currentProblem.problem_id}/decision`)
+      .then(r => r.json()).catch(() => ({}));
+    if (decRes.decision) showDecision(decRes.decision);
+
+    const actionTab = document.querySelectorAll('.outer-tab')[1];
+    switchOuter('action', actionTab);
+
+    btn.disabled = false;
+    btn.textContent = 'Re-run Analysis';
+  }
+
+  function showDecision(dec) {
+    currentDecisionId = dec.decision_id ?? null;
+    const actionMap = {
+      continue:            ['Continue',      'chip-green'],
+      warn:                ['Warn',          'chip-amber'],
+      repack:              ['Repack',        'chip-amber'],
+      route_b_grade:       ['B-Grade Route', 'chip-amber'],
+      extend_run:          ['Extend Run',    'chip-amber'],
+      escalate:            ['Escalate',      'chip-red'],
+      scrap:               ['Scrap',         'chip-red'],
+      trigger_line_action: ['Line Action',   'chip-red'],
+    };
+    const action = dec.recommended_action || dec.action || '';
+    const [label, chipCls] = actionMap[action] || [action, 'chip-amber'];
+    const statusMap = {
+      pending:    ['Pending',    'chip-amber'],
+      accepted:   ['Accepted',   'chip-green'],
+      overridden: ['Overridden', 'chip-red'],
+    };
+    const [statusLabel, statusCls] = statusMap[dec.status] || ['Pending', 'chip-amber'];
+
+    document.getElementById('ai-action-chip').textContent = label;
+    document.getElementById('ai-action-chip').className   = 'chip ' + chipCls;
+    document.getElementById('ai-status-chip').textContent = statusLabel;
+    document.getElementById('ai-status-chip').className   = 'chip ' + statusCls;
+
+    const reasoning = (dec.reasoning || '')
+      .replace(/\n\n\[agent_chain:[\s\S]*$/, '').trim();
+    document.getElementById('ai-reasoning').textContent = reasoning;
+
+    const resolved = dec.status === 'accepted' || dec.status === 'overridden';
+    document.getElementById('btn-accept').style.display   = resolved ? 'none' : '';
+    document.getElementById('btn-override').style.display = resolved ? 'none' : '';
+    document.getElementById('ai-rec').style.display = 'block';
+  }
+
+  async function acceptDecision() {
+    if (!currentDecisionId) return;
+    const ok = await fetch(`${API}/decisions/${currentDecisionId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'accepted' }),
+    }).then(r => r.ok).catch(() => false);
+    if (ok) {
+      showSnack('Decision accepted');
+      document.getElementById('ai-status-chip').textContent = 'Accepted';
+      document.getElementById('ai-status-chip').className   = 'chip chip-green';
+      document.getElementById('btn-accept').style.display   = 'none';
+      document.getElementById('btn-override').style.display = 'none';
+    }
+  }
+
+  async function overrideDecision() {
+    if (!currentDecisionId) return;
+    const ok = await fetch(`${API}/decisions/${currentDecisionId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'overridden' }),
+    }).then(r => r.ok).catch(() => false);
+    if (ok) {
+      showSnack('Decision overridden — select an alternative action below');
+      document.getElementById('ai-status-chip').textContent = 'Overridden';
+      document.getElementById('ai-status-chip').className   = 'chip chip-red';
+      document.getElementById('btn-accept').style.display   = 'none';
+      document.getElementById('btn-override').style.display = 'none';
+    }
+  }
+
+  /* ── RENDER: PROBLEM STATEMENT ──────────────────────────── */
+  function renderProblem(p) {
+    const b    = p.batch;
+    const prod = p.product;
+
+    document.querySelector('#ip-desc .info-scroll-box').textContent = p.description;
+
+    // Involved Products — direct from products table for the problem's own SKU
+    if (prod) {
+      const ingredients = (prod.ingredients || []).join(', ');
+      const lines       = (prod.line       || []).join(', ');
+      const customers   = (prod.customers  || []).join(', ');
+      document.querySelector('#ip-products .info-scroll-box').innerHTML =
+        `<strong>${prod.name}</strong> (${prod.sku_id})<br>` +
+        `Category: ${prod.category} &nbsp;·&nbsp; Shape: ${prod.shape} &nbsp;·&nbsp; Pack: ${prod.pack_format}<br>` +
+        `Weight: ${prod.weight_target_g} g ± ${prod.weight_tolerance_g} g<br><br>` +
+        `<strong>Ingredients:</strong> ${ingredients}<br><br>` +
+        `<strong>Production process:</strong><br>${prod.production_desc}<br><br>` +
+        `<strong>Assigned lines:</strong> ${lines}<br>` +
+        `<strong>Customers:</strong> ${customers}<br>` +
+        `Daily target: ${prod.daily_production_qty.toLocaleString()} units &nbsp;·&nbsp; ` +
+        `$${prod.price_per_unit_cad.toFixed(2)} CAD/unit`;
+    }
+
+    // Involved Capacity — from the active batch (production run numbers)
+    if (b) {
+      document.querySelector('#ip-capacity .info-scroll-box').innerHTML =
+        `Batch <strong>${b.batch_id}</strong> — ${b.product_name} (${p.sku_id})<br><br>` +
+        `· Produced: <strong>${b.produced_qty}</strong> / ${b.target_qty} units (${b.fulfillment_pct}% fulfillment)<br>` +
+        `· Defects detected: <strong>${b.defect_qty} units</strong> (${b.defect_rate_pct}%)<br>` +
+        `· SLA status: ` +
+        (b.sla_breached
+          ? `<span style="color:var(--red-text);font-weight:600">BREACHED — ${b.defect_rate_pct}% exceeds ${b.sla_max_defect_pct}% limit</span>`
+          : `<span style="color:var(--green-text)">OK — ${b.defect_rate_pct}% within ${b.sla_max_defect_pct}% limit</span>`) +
+        `<br><br>· Customer: <strong>${b.customer_name}</strong> (${b.customer_type})<br>` +
+        `· Expected completion: ${b.expected_completion ? b.expected_completion.replace('T',' ').slice(0,16) + ' UTC' : '—'}`;
+    } else {
+      document.querySelector('#ip-capacity .info-scroll-box').textContent =
+        `No active batch found for ${p.line_id} — capacity data unavailable.`;
+    }
+  }
+
+  /* ── RENDER: TECHNICAL LINE DETAILS ────────────────────── */
+  function renderTech(qc, problem) {
+    const box = document.querySelector('#ip-tech .info-scroll-box');
+    if (!box) return;
+    if (!qc || qc.error || !qc.batch_id) {
+      box.textContent = `No QC batch data available for ${problem.line_id} — technical details unavailable.`;
+      return;
+    }
+
+    const fmtTs = ts => ts ? ts.replace('T', ' ').slice(0, 16) + ' UTC' : '—';
+    const defLabel = s => s.replace(/_/g, ' ');
+
+    const typeLines = (qc.by_type || [])
+      .map(t => `· ${defLabel(t.defect_type)}: <strong>${t.count}</strong> event${t.count !== 1 ? 's' : ''}`)
+      .join('<br>') || '· No defect events recorded';
+
+    const sevLines = Object.entries(qc.by_severity || {})
+      .map(([s, c]) => `· ${s}: <strong>${c}</strong>`)
+      .join('<br>') || '· None recorded';
+
+    const topDef = (qc.recent_events || []).reduce(
+      (a, b) => (!a || b.confidence_score > a.confidence_score) ? b : a, null
+    );
+
+    box.innerHTML =
+      `<strong>${problem.line_id}</strong> — QC data for batch <strong>${qc.batch_id}</strong><br><br>` +
+      `Total defect events recorded: <strong>${qc.total_events}</strong><br>` +
+      `First detected: ${fmtTs(qc.first_seen)}<br>` +
+      `Last detected: ${fmtTs(qc.last_seen)}<br><br>` +
+      `<strong>Defects by type:</strong><br>${typeLines}<br><br>` +
+      `<strong>Defects by severity:</strong><br>${sevLines}` +
+      (topDef
+        ? `<br><br>Highest-confidence detection: <strong>${defLabel(topDef.defect_type)}</strong>` +
+          ` (${(topDef.confidence_score * 100).toFixed(0)}% confidence — ${topDef.severity})`
+        : '');
+  }
+
+  /* ── RENDER: INVOLVED PEOPLE ────────────────────────────── */
+  function renderPeople(people) {
+    const tbody = document.getElementById('people-rows');
+    tbody.innerHTML = '';
+    const priorityChip = p => ({
+      high: '<span class="chip chip-red">High</span>',
+      mid:  '<span class="chip chip-amber">Medium</span>',
+      low:  '<span class="chip chip-green">Low</span>',
+    }[p] || `<span class="chip">${p}</span>`);
+
+    people.forEach((p, i) => {
+      const slug = p.name.toLowerCase().replace(/\s+/g, '-');
+      const tr = document.createElement('tr');
+      if (i === 0) tr.classList.add('selected');
+      tr.onclick = () => selectPerson(tr, p.name, slug);
+      tr.innerHTML = `<td>${p.name}</td><td>${p.role}</td><td>${p.station}</td><td>${priorityChip(p.priority)}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    if (people.length) {
+      const slug = people[0].name.toLowerCase().replace(/\s+/g, '-');
+      document.getElementById('cal-name').textContent = people[0].name;
+      document.getElementById('cal-url').textContent = `calendar.maridian.com/staff/${slug}`;
+    }
+  }
+
+  /* ── RENDER: ACTIONS (DECIDE TAB) ───────────────────────── */
+  function renderActions(actions) {
+    const tbody = document.getElementById('decide-rows');
+    tbody.innerHTML = '';
+    const qualityChip = q => ({
+      good:     '<span class="chip chip-green">Recommended</span>',
+      semigood: '<span class="chip chip-amber">Consider</span>',
+      bad:      '<span class="chip chip-red">Last Resort</span>',
+    }[q] || `<span class="chip">${q}</span>`);
+
+    actions.forEach((a, i) => {
+      const tr = document.createElement('tr');
+      if (i === 0) tr.classList.add('selected');
+      tr.onclick = () => pickDecide(tr, a.name, a.work);
+      const checked = i === 0;
+      tr.innerHTML =
+        `<td>${a.name}</td>` +
+        `<td>${a.work.length > 55 ? a.work.slice(0,55) + '…' : a.work}</td>` +
+        `<td>${qualityChip(a.quality)}</td>` +
+        `<td><div class="cb${checked?' checked':''}" onclick="toggleCb(event,this)">${checked?'✓':''}</div></td>`;
+      tbody.appendChild(tr);
+    });
+
+    if (actions.length) {
+      document.getElementById('decide-name').textContent = actions[0].name;
+      document.getElementById('decide-detail').textContent = actions[0].work;
+    }
+  }
+
+  /* ── RENDER: NOTIFY TAB ─────────────────────────────────── */
+  function renderNotify(notify) {
+    const tbody = document.getElementById('notify-rows');
+    tbody.innerHTML = '';
+    const availChip = av => ({
+      online:  '<span class="chip chip-green">Online</span>',
+      busy:    '<span class="chip chip-amber">Busy</span>',
+      offline: '<span class="chip chip-red">Offline</span>',
+    }[av] || `<span class="chip">${av}</span>`);
+
+    notify.forEach(n => {
+      const checked = n.responsibility === 'oncall' || n.responsibility === 'primary';
+      const respLabel = n.responsibility.charAt(0).toUpperCase() + n.responsibility.slice(1);
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td>${n.name}</td><td>${n.role}</td>` +
+        `<td>${availChip(n.availability)}</td><td>${respLabel}</td>` +
+        `<td><div class="cb${checked?' checked':''}" onclick="toggleCb(event,this)">${checked?'✓':''}</div></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ── RENDER: COST TAB ───────────────────────────────────── */
+  function renderImpact(impact) {
+    if (!impact || impact.error) {
+      const msg = 'No batch data available — cost metrics unavailable.';
+      ['#cost-h','#cost-f','#cost-b','#cost-e'].forEach(id => {
+        const box = document.querySelector(`${id} .info-scroll-box`);
+        if (box) box.textContent = msg;
+      });
+      return;
+    }
+    const fin = impact.financial || {};
+    const breached = impact.sla_breached;
+    const breachHtml = breached === true
+      ? `<span style="color:var(--red-text);font-weight:600">SLA BREACHED</span>`
+      : breached === false
+        ? `<span style="color:var(--green-text)">Within SLA</span>`
+        : '—';
+
+    document.querySelector('#cost-f .info-scroll-box').innerHTML =
+      `<strong>Unit price:</strong> $${fin.price_per_unit_cad?.toFixed(2) ?? '—'} CAD<br>` +
+      `<strong>Defective units:</strong> ${impact.defect_qty} (${impact.defect_rate_pct}% defect rate)<br>` +
+      `<strong>Estimated direct loss:</strong> $${fin.direct_loss_cad?.toFixed(2) ?? '—'} CAD<br><br>` +
+      `SLA limit: ${impact.sla_max_defect_pct ?? '—'}% &nbsp;·&nbsp; ${breachHtml}`;
+
+    document.querySelector('#cost-b .info-scroll-box').innerHTML =
+      `Customer: <strong>${impact.customer_name}</strong> (${impact.customer_importance} importance)<br>` +
+      `Defect rate: <strong>${impact.defect_rate_pct}%</strong> against SLA limit of <strong>${impact.sla_max_defect_pct}%</strong><br>` +
+      `SLA status: ${breachHtml}<br><br>` +
+      `Repack approved: ${impact.repack_approved ? 'Yes' : 'No'} &nbsp;·&nbsp; ` +
+      `B-grade approved: ${impact.b_grade_approved ? 'Yes' : 'No'}`;
+
+    const risk = impact.health_risk || 'unknown';
+    const riskColor = risk === 'high' ? 'var(--red-text)' : risk === 'moderate' ? '#b86e00' : 'var(--green-text)';
+    const riskLabel = risk.charAt(0).toUpperCase() + risk.slice(1);
+    document.querySelector('#cost-h .info-scroll-box').innerHTML =
+      `Health risk level: <strong style="color:${riskColor}">${riskLabel}</strong><br><br>` +
+      `· Defective units detected: <strong>${impact.defect_qty}</strong> (${impact.defect_rate_pct}% defect rate)<br>` +
+      `· Food-safety severity events: <strong>${impact.food_safety_units ?? 0}</strong><br>` +
+      (impact.food_safety_units > 0
+        ? `<br><strong style="color:var(--red-text)">Food-safety flagged units detected — immediate QA hold recommended.</strong>`
+        : `<br>No food-safety threshold exceedances recorded in current batch.`);
+
+    document.querySelector('#cost-e .info-scroll-box').innerHTML =
+      `<strong>Defective units:</strong> ${impact.defect_qty} (avg. weight ${impact.weight_target_g ?? '—'} g each)<br><br>` +
+      `· Estimated food waste: <strong>${impact.food_waste_kg ?? '—'} kg</strong><br>` +
+      `· Estimated CO₂e (avoidable): <strong>${impact.co2e_kg ?? '—'} kg</strong><br><br>` +
+      `Waste figures are based on defect quantity and product unit weight.<br>` +
+      `Will be logged in the monthly sustainability report.`;
+  }
+
+  /* ── RENDER: INCIDENT REPORT (WRITE TAB) ────────────────── */
+  function renderReport(problem, impact) {
+    const b = problem.batch || {};
+    const fin = (impact && impact.financial) || {};
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `INCIDENT REPORT — ${problem.line_id}`,
+      `Date: ${today}    Problem: ${problem.problem_id}    Batch: ${b.batch_id || '—'}`,
+      '─────────────────────────────────────────────',
+      '',
+      'PROBLEM',
+      problem.description,
+      '',
+      'BATCH STATUS',
+      `Product:      ${b.product_name || '—'} (${problem.sku_id})`,
+      `Produced:     ${b.produced_qty ?? '—'} / ${b.target_qty ?? '—'} units (${b.fulfillment_pct ?? '—'}% fulfillment)`,
+      `Defects:      ${b.defect_qty ?? '—'} units (${b.defect_rate_pct ?? '—'}%)`,
+      `SLA:          ${b.sla_max_defect_pct ?? '—'}% max — ${b.sla_breached ? 'BREACHED' : 'Within limit'}`,
+      `Customer:     ${b.customer_name || '—'} (${b.customer_type || '—'})`,
+      '',
+      'FINANCIAL IMPACT',
+      `Unit price:   $${fin.price_per_unit_cad?.toFixed(2) ?? '—'} CAD`,
+      `Direct loss:  $${fin.direct_loss_cad?.toFixed(2) ?? '—'} CAD`,
+      '',
+      'OPERATOR NOTES',
+      '[ Add additional notes here... ]',
+    ];
+    document.querySelector('.write-area').textContent = lines.join('\n');
+  }
+
+  buildCalendar();
+  init();
 </script>
 </body>
 </html>

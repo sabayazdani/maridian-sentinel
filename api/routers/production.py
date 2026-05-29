@@ -84,7 +84,33 @@ def get_problem(problem_id: str) -> dict:
         prob["users"] = json.loads(prob["users"])
         prob["customers"] = json.loads(prob["customers"])
 
+        # Direct product lookup for the problem's own SKU — independent of whatever
+        # batch happens to be running on the line right now.
+        prod_row = db.execute(
+            "SELECT * FROM products WHERE sku_id = ?", (prob["sku_id"],)
+        ).fetchone()
+
         batch = _fetch_batch(db, prob["sku_id"], prob["line_id"])
+
+    if prod_row:
+        p = dict(prod_row)
+        prob["product"] = {
+            "sku_id": p["sku_id"],
+            "name": p["name"],
+            "category": p["category"],
+            "shape": p["shape"],
+            "weight_target_g": p["weight_target_g"],
+            "weight_tolerance_g": p["weight_tolerance_g"],
+            "pack_format": p["pack_format"],
+            "ingredients": json.loads(p["ingredients"]),
+            "production_desc": p["production_desc"],
+            "daily_production_qty": p["daily_production_qty"],
+            "price_per_unit_cad": p["price_per_unit_cad"],
+            "line": json.loads(p["line"]),
+            "customers": json.loads(p["customers"]),
+        }
+    else:
+        prob["product"] = None
 
     if batch:
         b = dict(batch)
@@ -186,6 +212,17 @@ def get_problem_impact(problem_id: str) -> dict:
 
         row = _fetch_batch(db, prob["sku_id"], prob["line_id"])
 
+        sev_rows: list = []
+        if row:
+            sev_rows = db.execute(
+                """
+                SELECT severity, COUNT(*) AS cnt
+                FROM qc_results WHERE batch_id = ?
+                GROUP BY severity
+                """,
+                (dict(row)["batch_id"],),
+            ).fetchall()
+
     if not row:
         return {"error": "No batch found for this problem"}
 
@@ -193,10 +230,21 @@ def get_problem_impact(problem_id: str) -> dict:
     defect_qty = r["defect_qty"]
     produced_qty = r["produced_qty"]
     price = r["price_per_unit_cad"] or 0.0
+    weight_g = r.get("weight_target_g") or 0.0
     defect_rate = round(100.0 * defect_qty / produced_qty, 2) if produced_qty else 0
     sla_pct = round(r["max_defect_pct"] * 100, 1) if r["max_defect_pct"] else None
 
     direct_loss = round(defect_qty * price, 2)
+    food_waste_kg = round(defect_qty * weight_g / 1000, 2)
+    co2e_kg = round(food_waste_kg * 1.2, 2)
+
+    sev_dist = {s["severity"]: s["cnt"] for s in sev_rows}
+    food_safety_units = sev_dist.get("food_safety", 0)
+    health_risk = (
+        "high" if food_safety_units > 0
+        else "moderate" if sev_dist.get("functional", 0) > 0
+        else "low"
+    )
 
     return {
         "defect_qty": defect_qty,
@@ -211,6 +259,83 @@ def get_problem_impact(problem_id: str) -> dict:
             "price_per_unit_cad": price,
             "direct_loss_cad": direct_loss,
         },
+        "health_risk": health_risk,
+        "food_safety_units": food_safety_units,
+        "weight_target_g": weight_g,
+        "food_waste_kg": food_waste_kg,
+        "co2e_kg": co2e_kg,
+    }
+
+
+# ── /problems/{problem_id}/qc ────────────────────────────────────────────────
+
+@router.get("/problems/{problem_id}/qc")
+def get_problem_qc(problem_id: str) -> dict:
+    """QC defect event summary from qc_results for the batch linked to this problem.
+
+    Powers the Technical Line Details tab in the frontend.
+    Returns defect counts by type and severity, recent events, and the time
+    range over which defects were recorded.
+    """
+    with get_db_conn() as db:
+        prob = db.execute(
+            "SELECT sku_id, line_id FROM problems WHERE problem_id = ?",
+            (problem_id,),
+        ).fetchone()
+        if not prob:
+            raise HTTPException(status_code=404, detail="Problem not found")
+
+        batch = _fetch_batch(db, prob["sku_id"], prob["line_id"])
+        if not batch:
+            return {"error": "No batch found for this problem"}
+
+        batch_id = dict(batch)["batch_id"]
+
+        by_type = db.execute(
+            """
+            SELECT defect_type, COUNT(*) AS count
+            FROM qc_results WHERE batch_id = ?
+            GROUP BY defect_type ORDER BY count DESC
+            """,
+            (batch_id,),
+        ).fetchall()
+
+        by_sev = db.execute(
+            """
+            SELECT severity, COUNT(*) AS count
+            FROM qc_results WHERE batch_id = ?
+            GROUP BY severity
+            """,
+            (batch_id,),
+        ).fetchall()
+
+        recent = db.execute(
+            """
+            SELECT defect_type, severity, confidence_score, timestamp
+            FROM qc_results WHERE batch_id = ?
+            ORDER BY timestamp DESC LIMIT 10
+            """,
+            (batch_id,),
+        ).fetchall()
+
+        summary = db.execute(
+            """
+            SELECT MIN(timestamp) AS first_seen,
+                   MAX(timestamp) AS last_seen,
+                   COUNT(*)       AS total_events
+            FROM qc_results WHERE batch_id = ?
+            """,
+            (batch_id,),
+        ).fetchone()
+
+    return {
+        "batch_id": batch_id,
+        "by_type": [dict(r) for r in by_type],
+        "by_severity": {r["severity"]: r["count"] for r in by_sev},
+        "recent_events": [dict(r) for r in recent],
+        "first_seen": summary["first_seen"] if summary else None,
+        "last_seen": summary["last_seen"] if summary else None,
+        "total_events": summary["total_events"] if summary else 0,
     }
 
 
@@ -357,7 +482,7 @@ def _fetch_batch(db, sku_id: str, line_id: str):
     the same line (needed when a problem's SKU has no dedicated batch yet).
     """
     _BATCH_SQL = """
-        SELECT b.*, p.name AS product_name, p.price_per_unit_cad,
+        SELECT b.*, p.name AS product_name, p.price_per_unit_cad, p.weight_target_g,
                c.name AS customer_name, c.type AS customer_type,
                c.importance AS customer_importance,
                cs.max_defect_pct, cs.repack_approved, cs.b_grade_approved
