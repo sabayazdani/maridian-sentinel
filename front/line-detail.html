@@ -309,12 +309,23 @@
     padding:40px 20px; text-align:center; gap:14px;
     color:var(--muted);
   }
+  .reasoning-empty {
+    cursor:pointer;
+    transition:opacity .15s;
+  }
+  .reasoning-empty:hover { opacity:.75; }
+  .reasoning-empty:hover .empty-mark {
+    border-color:var(--ink);
+    color:var(--ink);
+    border-style:solid;
+  }
   .reasoning-empty .empty-mark {
     width:48px; height:48px; border-radius:50%;
     border:1.5px dashed var(--muted-softer);
     display:flex; align-items:center; justify-content:center;
     color:var(--muted-soft); font-family:'Geist Mono',monospace;
     font-size:18px; font-weight:500;
+    transition:border-color .15s, color .15s, border-style .15s;
   }
   .reasoning-empty .empty-title {
     font-size:15px; font-weight:500; color:var(--ink);
@@ -920,7 +931,7 @@
         <span class="reasoning-head-status" id="reasoning-status">Idle</span>
       </div>
       <div class="reasoning-body" id="reasoning-body">
-        <div class="reasoning-empty" id="reasoning-empty">
+        <div class="reasoning-empty" id="reasoning-empty" onclick="runAnalysis()" role="button" tabindex="0" aria-label="Run AI Analysis" onkeydown="if(event.key==='Enter'||event.key===' ')runAnalysis()">
           <div class="empty-mark" aria-hidden="true">▷</div>
           <div class="empty-title">Awaiting analysis</div>
           <div class="empty-msg">Click <strong>Run AI Analysis</strong> to start the agent chain. Triage, Options, Scorer, and Decision will reason through this problem live.</div>
@@ -1341,14 +1352,45 @@
     document.getElementById('notify-summary').textContent =
       `${n} of ${checks.length} selected`;
   }
-  function sendNotify() {
-    const n = Array.from(document.querySelectorAll('#notify-list input[type="checkbox"]'))
-      .filter(c => c.checked).length;
-    if (n === 0) {
-      showSnack('Select at least one person');
-      return;
+  async function sendNotify() {
+    if (!currentProblem) { showSnack('No active problem loaded'); return; }
+
+    const checkedRows = Array.from(document.querySelectorAll('#notify-list input[type="checkbox"]'))
+      .filter(c => c.checked)
+      .map(c => {
+        const row = c.closest('tr') || c.closest('li') || c.parentElement;
+        const cells = row ? row.querySelectorAll('td') : [];
+        return {
+          name: cells[0]?.textContent.trim() || c.dataset.name || 'Team Member',
+          role: cells[1]?.textContent.trim() || c.dataset.role || 'Staff',
+        };
+      });
+
+    if (!checkedRows.length) { showSnack('Select at least one person'); return; }
+
+    const actionTexts = (currentActions || []).map(a => `${a.name}: ${a.work}`);
+    let sent = 0, failed = 0;
+
+    for (const person of checkedRows) {
+      try {
+        const res = await fetch(`${API}/notifications/send-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipient_name:      person.name,
+            recipient_role:      person.role,
+            line_id:             currentProblem.line_id,
+            problem_id:          currentProblem.problem_id,
+            problem_description: currentProblem.description,
+            actions:             actionTexts,
+          }),
+        });
+        if (res.ok) sent++; else failed++;
+      } catch { failed++; }
     }
-    showSnack(`Notification queued for ${n} ${n === 1 ? 'person' : 'people'}`);
+
+    if (failed === 0) showSnack(`Email${sent > 1 ? 's' : ''} sent to ${sent} person${sent > 1 ? 's' : ''}`);
+    else showSnack(`${sent} sent, ${failed} failed — check API logs`);
   }
 
   // ── Incident report ───────────────────────────────────────────
