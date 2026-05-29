@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maridian Group · Distributor Portal</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display:flex; flex-direction:column; min-height:100vh; }
+
+  .portal-body {
+    flex:1; padding:32px 40px 40px;
+    max-width:1200px; margin:0 auto; width:100%;
+  }
+
+  /* Header row: title left + stat strip right */
+  .portal-header-row {
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:32px; margin-bottom:20px;
+  }
+  .portal-header h1 {
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:32px; line-height:1.05; letter-spacing:-.015em;
+    margin-top:8px;
+  }
+
+  /* ── STAT STRIP ─────────────────────────────────────────────────── */
+  .stat-strip { display:grid; grid-template-columns:repeat(4, auto); gap:0; }
+  .stat-tile {
+    padding:0 28px; border-left:1px solid var(--line); min-width:120px;
+  }
+  .stat-tile:first-child { border-left:none; padding-left:0; }
+  .stat-tile:last-child  { padding-right:0; }
+  .stat-value {
+    font-family:'Fraunces',serif; font-weight:380;
+    font-size:34px; line-height:1; letter-spacing:-.02em;
+    color:var(--ink); margin-bottom:8px;
+    display:flex; align-items:baseline; gap:4px;
+    font-variant-numeric:tabular-nums;
+    transition:color .2s;
+  }
+  .stat-value .stat-of {
+    font-size:13px; color:var(--muted-soft); font-weight:400;
+    font-family:'Geist',sans-serif; font-variant-numeric:tabular-nums;
+  }
+  .stat-tile.is-alert .stat-value    { color:var(--amber-text); }
+  .stat-tile.is-critical .stat-value { color:var(--red-text); }
+  .stat-tile.is-loading .stat-value  { color:var(--muted-softer); }
+  .stat-label {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.12em; color:var(--muted-soft);
+    line-height:1.4; white-space:nowrap;
+  }
+
+  /* ── TABLE CARD ─────────────────────────────────────────────────── */
+  .table-card { overflow:hidden; }
+  .table-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 32px; height:48px;
+    background:var(--bg-subtle); border-bottom:1px solid var(--line);
+  }
+  .th {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.08em; color:var(--muted-soft);
+  }
+  .th-right { display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+
+  /* Scrollable body w/ edge fades */
+  .table-scroll { position:relative; }
+  .table-scroll::before,
+  .table-scroll::after {
+    content:''; position:absolute; left:0; right:0; height:36px;
+    pointer-events:none; z-index:2;
+    opacity:0; transition:opacity .15s;
+  }
+  .table-scroll::before {
+    top:0;
+    background:linear-gradient(to bottom,
+      rgba(0,0,0,.10) 0%, rgba(0,0,0,.04) 40%, rgba(0,0,0,0) 100%);
+  }
+  .table-scroll::after {
+    bottom:0;
+    background:linear-gradient(to top,
+      rgba(0,0,0,.10) 0%, rgba(0,0,0,.04) 40%, rgba(0,0,0,0) 100%);
+  }
+  .table-scroll.has-scroll-top::before    { opacity:1; }
+  .table-scroll.has-scroll-bottom::after  { opacity:1; }
+
+  .table-body {
+    max-height:404px; overflow-y:auto;
+    scrollbar-width:thin;
+    scrollbar-color:var(--muted-softer) transparent;
+  }
+  .table-body::-webkit-scrollbar { width:6px; }
+  .table-body::-webkit-scrollbar-track { background:transparent; }
+  .table-body::-webkit-scrollbar-thumb {
+    background:var(--muted-softer); border-radius:3px;
+  }
+
+  /* Two-line table row */
+  .table-row {
+    display:grid; grid-template-columns:1fr auto;
+    column-gap:24px;
+    padding:14px 32px; min-height:64px; align-items:center;
+    border-bottom:1px solid var(--line);
+    cursor:pointer; transition:background .12s;
+    text-decoration:none; color:inherit;
+  }
+  .table-row:last-child { border-bottom:none; }
+  .table-row:nth-child(even) { background:rgba(0,0,0,.015); }
+  .table-row:hover { background:var(--accent-soft); }
+  .table-row:focus-visible {
+    outline:none; background:var(--accent-soft);
+    box-shadow:inset 0 0 0 2px var(--ink);
+  }
+  .row-id    { font-size:14px; font-weight:500; color:var(--ink); }
+  .row-meta  {
+    font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.45;
+    display:flex; flex-wrap:wrap; align-items:center; gap:0;
+  }
+  .row-meta .meta-lead { color:var(--ink); font-weight:500; }
+  .row-meta .meta-sep  { color:var(--muted-softer); margin:0 8px; }
+  .row-meta .meta-deadline {
+    color:var(--ink); font-weight:500;
+    font-variant-numeric:tabular-nums;
+  }
+  .row-meta .meta-deadline.is-urgent { color:var(--red-text); }
+  .row-meta .meta-more {
+    display:inline-flex; align-items:center;
+    font-family:'Geist Mono',monospace; font-size:10.5px;
+    color:var(--muted-soft);
+    padding:2px 7px; border-radius:var(--radius);
+    background:var(--bg-subtle);
+    margin-left:10px;
+  }
+  .row-meta-loading { color:var(--muted-soft); font-style:italic; }
+  .row-meta-clear   { color:var(--muted-soft); }
+
+  .row-right { display:flex; align-items:center; gap:12px; justify-content:flex-end; }
+  .row-chev  {
+    font-family:'Geist Mono',monospace;
+    color:var(--muted-softer); font-size:18px;
+    line-height:1;
+    transition:color .12s, transform .12s;
+  }
+  .table-row:hover .row-chev,
+  .table-row:focus-visible .row-chev {
+    color:var(--accent); transform:translateX(2px);
+  }
+
+  /* ── FILTER PILL ─────────────────────────────────────────────────── */
+  .filter-pill { transition:background .12s, border-color .12s; }
+  .filter-pill:hover { background:var(--bg); border-color:var(--ink); }
+  .filter-pill:focus-visible {
+    outline:none; border-color:var(--ink);
+    box-shadow:0 0 0 2px rgba(26,26,24,.12);
+  }
+  .filter-pill .caret { display:inline-block; transition:transform .15s; }
+  .filter-pill[aria-expanded="true"] .caret { transform:rotate(180deg); }
+
+  .filter-option:focus-visible {
+    outline:none; background:var(--bg);
+    box-shadow:inset 2px 0 0 var(--ink);
+  }
+  .filter-option[aria-selected="true"] {
+    background:var(--accent-soft); color:var(--accent); font-weight:500;
+  }
+
+  /* ── EMPTY + LOADING ─────────────────────────────────────────────── */
+  .empty-state {
+    padding:48px 32px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .empty-state .empty-icon {
+    font-size:28px; line-height:1; color:var(--muted-soft);
+  }
+  .empty-state .empty-title { font-size:14px; font-weight:500; color:var(--ink); }
+  .empty-state .empty-msg {
+    font-size:13px; color:var(--muted); max-width:340px; line-height:1.5;
+  }
+  .empty-state .btn { margin-top:6px; }
+  .loading-text {
+    padding:48px 32px; text-align:center;
+    font-size:13px; color:var(--muted);
+    font-family:'Geist Mono',monospace; letter-spacing:.05em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .table-row, .row-chev, .filter-pill, .filter-pill .caret { transition:none; }
+    .table-row:hover .row-chev,
+    .table-row:focus-visible .row-chev { transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <span class="nav-brand">Maridian Group</span>
+    <span class="nav-sep">·</span>
+    <span class="nav-role">Distributor Portal</span>
+  </div>
+  <div class="nav-right">
+    <span id="nav-user" class="nav-user" hidden>Signed in as <span class="nav-user-name" id="nav-user-name"></span></span>
+  </div>
+</nav>
+
+<div class="portal-body">
+  <div class="portal-header-row">
+    <div class="portal-header">
+      <div class="eyebrow">Distribution Status</div>
+      <h1>Production Lines</h1>
+    </div>
+
+    <div class="stat-strip" id="stat-strip" aria-label="Distribution summary">
+      <div class="stat-tile is-loading" id="stat-running">
+        <div class="stat-value"><span class="stat-num">·</span><span class="stat-of"></span></div>
+        <div class="stat-label">Lines running</div>
+      </div>
+      <div class="stat-tile is-loading" id="stat-action">
+        <div class="stat-value"><span class="stat-num">·</span></div>
+        <div class="stat-label">Action required</div>
+      </div>
+      <div class="stat-tile is-loading" id="stat-problems">
+        <div class="stat-value"><span class="stat-num">·</span></div>
+        <div class="stat-label">Active problems</div>
+      </div>
+      <div class="stat-tile is-loading" id="stat-customers">
+        <div class="stat-value"><span class="stat-num">·</span></div>
+        <div class="stat-label">Customers at risk</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-header">
+      <span class="th">Line</span>
+      <div class="th-right">
+        <span class="th">Status</span>
+        <div class="filter-wrap">
+          <button class="filter-pill" id="filter-btn"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="filter-dd">
+            <span id="filter-label">All</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="filter-dd" class="filter-dropdown" role="listbox" aria-label="Filter lines by status">
+            <div class="filter-option" role="option" aria-selected="true"  tabindex="-1" data-val="all">All</div>
+            <div class="filter-option" role="option" aria-selected="false" tabindex="-1" data-val="safe">Safe</div>
+            <div class="filter-option" role="option" aria-selected="false" tabindex="-1" data-val="action">Action Required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="table-scroll" id="table-scroll">
+      <div id="table-body" class="table-body" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Local dev hits localhost:8001; production (Vercel) hits Railway.
+  const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:8001'
+    : 'https://fgf-sentinel-api-production.up.railway.app';
+  // line state: { id, safe, problems[], topCustomer }
+  let lines = [];
+  let currentFilter = 'all';
+
+  // Username pill from login (graceful fallback).
+  try {
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
+    if (u) {
+      document.getElementById('nav-user-name').textContent = u;
+      document.getElementById('nav-user').hidden = false;
+    }
+  } catch (e) { /* localStorage unavailable, nav stays clean */ }
+
+  // ── Load lines (with distributor enrichment) + per-line top customer ──
+  async function loadLines() {
+    const body = document.getElementById('table-body');
+    body.innerHTML = '<div class="loading-text">Loading lines…</div>';
+    updateScrollFades();
+    resetTiles();
+    try {
+      const res = await fetch(`${API}/lines/dist-status`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      lines = data.map(r => ({
+        id: r.line_id,
+        safe: r.status === 'safe',
+        activeProblems: r.active_problems || 0,
+        affectedCustomers: r.affected_customers || 0,
+        problems: null,        // null = still loading; [] = loaded
+        topCustomer: null,     // top affected customer (earliest deadline, highest priority)
+      }));
+      render();
+      enrich();
+    } catch (err) {
+      body.innerHTML = `
+        <div class="empty-state" role="status">
+          <div class="empty-icon" aria-hidden="true">⚠</div>
+          <div class="empty-title">Unable to load distribution data</div>
+          <div class="empty-msg">Check that the API is running on port 8001 and try again.</div>
+          <button class="btn btn-ghost" id="retry-btn" type="button">Retry</button>
+        </div>`;
+      updateScrollFades();
+      document.getElementById('retry-btn').addEventListener('click', loadLines);
+    }
+  }
+
+  // Fetch problems for each non-safe line in parallel, then fetch involved-customers
+  // for the first problem. The "top customer" surfaced on the row is the earliest
+  // upcoming deadline among high-priority customers.
+  async function enrich() {
+    await Promise.all(lines.filter(l => !l.safe).map(async line => {
+      try {
+        const probsRes = await fetch(`${API}/lines/${line.id}/problems`);
+        line.problems = probsRes.ok ? await probsRes.json() : [];
+      } catch { line.problems = []; }
+
+      if (!line.problems.length) return;
+
+      // Pull involved customers for each active problem in parallel, then pick
+      // the most urgent (high priority + earliest deadline) as the row preview.
+      const custLists = await Promise.all(line.problems.map(p =>
+        fetch(`${API}/problems/${p.problem_id}/involved-customers`)
+          .then(r => r.ok ? r.json() : [])
+          .catch(() => [])
+      ));
+      const allCustomers = custLists.flat();
+      const ranked = allCustomers
+        .slice()
+        .sort((a, b) => {
+          const pri = { high: 0, mid: 1, low: 2 };
+          const dp = (pri[a.priority] ?? 9) - (pri[b.priority] ?? 9);
+          if (dp !== 0) return dp;
+          return (a.deadline || '').localeCompare(b.deadline || '');
+        });
+      if (ranked.length) {
+        line.topCustomer = ranked[0];
+        line.topProblem = line.problems.find(p =>
+          custLists[line.problems.indexOf(p)]?.some(c => c.name === line.topCustomer.name)
+        ) || line.problems[0];
+      } else {
+        line.topProblem = line.problems[0];
+      }
+    }));
+
+    render();
+    updateTiles();
+  }
+
+  // ── Render the table ──────────────────────────────────────────────
+  function render() {
+    const body = document.getElementById('table-body');
+    const filtered = lines.filter(r =>
+      currentFilter === 'all' || (currentFilter === 'safe' ? r.safe : !r.safe)
+    );
+
+    if (!filtered.length) {
+      const label = currentFilter === 'safe' ? 'Safe' : 'Action Required';
+      body.innerHTML = `
+        <div class="empty-state" role="status">
+          <div class="empty-title">No lines match the "${label}" filter</div>
+          <div class="empty-msg">Adjust the filter to see all distribution lines.</div>
+          <button class="btn btn-ghost" id="clear-filter-btn" type="button">Clear filter</button>
+        </div>`;
+      document.getElementById('clear-filter-btn').addEventListener('click', () => setFilterValue('all'));
+      updateScrollFades();
+      return;
+    }
+
+    body.innerHTML = '';
+    filtered.forEach(r => {
+      const a = document.createElement('a');
+      a.className = 'table-row';
+      a.href = `dist-detail.html?line=${r.id}`;
+      const statusLabel = r.safe ? 'Safe' : 'Action Required';
+
+      let meta = '';
+      let ariaExtra = '';
+      if (r.safe) {
+        meta = `<div class="row-meta row-meta-clear">All deliveries on track</div>`;
+      } else if (r.problems === null) {
+        meta = `<div class="row-meta row-meta-loading">Loading…</div>`;
+      } else if (!r.problems.length) {
+        meta = `<div class="row-meta">Status flagged, no problem record</div>`;
+      } else if (r.topCustomer) {
+        const c        = r.topCustomer;
+        const due      = c.deadline ? formatDeadline(c.deadline) : null;
+        const urgent   = isUrgent(c.deadline);
+        const dueCls   = urgent ? 'meta-deadline is-urgent' : 'meta-deadline';
+        const product  = esc(r.topProblem?.product_name || r.topProblem?.sku_id || 'Affected SKU');
+        const more     = (r.affectedCustomers || 0) > 1 ? `<span class="meta-more">+${r.affectedCustomers - 1} more</span>` : '';
+        meta = `
+          <div class="row-meta">
+            <span class="meta-lead">${esc(c.name)}</span>
+            <span class="meta-sep">·</span>
+            <span>${product}</span>
+            ${due ? `<span class="meta-sep">·</span><span class="${dueCls}">Due ${esc(due)}</span>` : ''}
+            ${more}
+          </div>`;
+        ariaExtra = `, ${c.name} affected, ${product}${due ? `, due ${due}` : ''}`;
+      } else {
+        const n = r.activeProblems;
+        meta = `<div class="row-meta">${n} active problem${n === 1 ? '' : 's'}</div>`;
+      }
+
+      a.setAttribute('aria-label', `Open ${r.id}, ${statusLabel}${ariaExtra}`);
+      a.innerHTML = `
+        <div>
+          <div class="row-id">${r.id}</div>
+          ${meta}
+        </div>
+        <div class="row-right">
+          <span class="chip ${r.safe ? 'chip-green' : 'chip-amber'}" aria-hidden="true">${statusLabel}</span>
+          <span class="row-chev" aria-hidden="true">›</span>
+        </div>`;
+      body.appendChild(a);
+    });
+    updateScrollFades();
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  function formatDeadline(iso) {
+    // YYYY-MM-DD -> Jun 1, 2026
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    } catch { return iso; }
+  }
+  function isUrgent(iso) {
+    if (!iso) return false;
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return false;
+      const days = (d.getTime() - Date.now()) / 86400000;
+      return days <= 3;
+    } catch { return false; }
+  }
+
+  // ── Stat tiles ─────────────────────────────────────────────────────
+  function resetTiles() {
+    ['stat-running','stat-action','stat-problems','stat-customers'].forEach(id => {
+      const tile = document.getElementById(id);
+      tile.classList.add('is-loading');
+      tile.classList.remove('is-alert','is-critical');
+      tile.querySelector('.stat-num').textContent = '·';
+      const of = tile.querySelector('.stat-of');
+      if (of) of.textContent = '';
+    });
+  }
+  function updateTiles() {
+    const total       = lines.length;
+    const safe        = lines.filter(l => l.safe).length;
+    const action      = lines.filter(l => !l.safe).length;
+    const problems    = lines.reduce((s, l) => s + (l.activeProblems || 0), 0);
+    const customers   = lines.reduce((s, l) => s + (l.affectedCustomers || 0), 0);
+
+    const setTile = (id, num, opts = {}) => {
+      const tile = document.getElementById(id);
+      tile.classList.remove('is-loading');
+      tile.querySelector('.stat-num').textContent = num;
+      const of = tile.querySelector('.stat-of');
+      if (of) of.textContent = opts.of || '';
+      tile.classList.toggle('is-alert',    !!opts.alert);
+      tile.classList.toggle('is-critical', !!opts.critical);
+    };
+
+    setTile('stat-running',   safe, { of: `of ${total}` });
+    setTile('stat-action',    action, { alert: action > 0 });
+    setTile('stat-problems',  problems, { alert: problems > 0 });
+    setTile('stat-customers', customers, { critical: customers > 0 });
+  }
+
+  // ── Filter dropdown ───────────────────────────────────────────────
+  function openFilter() {
+    document.getElementById('filter-dd').classList.add('open');
+    document.getElementById('filter-btn').setAttribute('aria-expanded', 'true');
+    const sel = document.querySelector('.filter-option[aria-selected="true"]');
+    if (sel) sel.focus();
+  }
+  function closeFilter() {
+    document.getElementById('filter-dd').classList.remove('open');
+    document.getElementById('filter-btn').setAttribute('aria-expanded', 'false');
+  }
+  function toggleFilter() {
+    const open = document.getElementById('filter-dd').classList.contains('open');
+    if (open) closeFilter(); else openFilter();
+  }
+  function setFilterValue(val) {
+    currentFilter = val;
+    const label = { all:'All', safe:'Safe', action:'Action Required' }[val] || 'All';
+    document.getElementById('filter-label').textContent = label;
+    document.querySelectorAll('.filter-option').forEach(o => {
+      const isSel = o.dataset.val === val;
+      o.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      o.classList.toggle('active', isSel);
+    });
+    closeFilter();
+    render();
+  }
+
+  document.getElementById('filter-btn').addEventListener('click', toggleFilter);
+  document.querySelectorAll('.filter-option').forEach(o => {
+    o.addEventListener('click', () => setFilterValue(o.dataset.val));
+    o.addEventListener('keydown', (e) => {
+      const opts = Array.from(document.querySelectorAll('.filter-option'));
+      const idx = opts.indexOf(e.target);
+      if (e.key === 'ArrowDown') { e.preventDefault(); opts[(idx + 1) % opts.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); opts[(idx - 1 + opts.length) % opts.length].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFilterValue(e.target.dataset.val); document.getElementById('filter-btn').focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeFilter(); document.getElementById('filter-btn').focus(); }
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.filter-wrap')) closeFilter();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeFilter();
+  });
+
+  // ── Scroll-edge fade hints ────────────────────────────────────────
+  function updateScrollFades() {
+    const wrap = document.getElementById('table-scroll');
+    const body = document.getElementById('table-body');
+    if (!wrap || !body) return;
+    const overflowing = body.scrollHeight > body.clientHeight + 1;
+    const atTop       = body.scrollTop <= 1;
+    const atBottom    = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+    wrap.classList.toggle('has-scroll-top',    overflowing && !atTop);
+    wrap.classList.toggle('has-scroll-bottom', overflowing && !atBottom);
+  }
+  document.getElementById('table-body').addEventListener('scroll', updateScrollFades, { passive: true });
+  window.addEventListener('resize', updateScrollFades);
+
+  loadLines();
+</script>
+</body>
+</html>

@@ -17,6 +17,8 @@ import json
 from agents.orchestrator import stream_orchestrator
 from agents.runtime import StreamEvent
 from db.connection import init_db
+from routers.distributor import router as distributor_router
+from routers.production import router as production_router
 from sim.router import router as sim_router
 from tools.notify import get_notifications, mark_read
 
@@ -43,6 +45,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="FGF Sentinel API", version="0.1.0", lifespan=lifespan)
 app.include_router(sim_router)
+app.include_router(production_router)
+app.include_router(distributor_router)
 
 
 def _cors_origins() -> list[str]:

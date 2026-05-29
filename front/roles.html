@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maridian Group — Select Portal</title>
+<title>Maridian Group · Select Portal</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   body { display:flex; flex-direction:column; min-height:100vh; }
@@ -27,8 +27,13 @@
     box-shadow:var(--shadow-md); overflow:hidden;
     cursor:pointer; transition:box-shadow .2s, transform .2s;
     text-decoration:none; color:inherit; display:flex; flex-direction:column;
+    position:relative;
   }
   .role-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-2px); }
+  .role-card:focus-visible {
+    outline:none;
+    box-shadow:var(--shadow-lg), 0 0 0 2px var(--ink);
+  }
 
   .role-card-bar        { height:4px; }
   .role-card-bar.dark   { background:var(--ink); }
@@ -40,21 +45,29 @@
     display:flex; align-items:center; justify-content:center;
     font-size:20px; margin-bottom:20px;
   }
-  .role-icon.dark   { background:var(--bg-subtle); }
-  .role-icon.accent { background:var(--accent-soft); }
+  .role-icon.dark   { background:var(--bg-subtle); color:var(--ink); }
+  .role-icon.accent { background:var(--accent-soft); color:var(--accent); }
   .role-card h3 { font-size:18px; font-weight:600; margin-bottom:12px; }
   .role-card p  { font-size:13px; color:var(--muted); line-height:1.6; }
 
   .role-card-footer { padding:16px 28px; border-top:1px solid var(--line); }
   .role-card-footer .btn { width:100%; pointer-events:none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .role-card { transition:none; }
+    .role-card:hover { transform:none; }
+  }
 </style>
 </head>
 <body>
 
 <nav class="nav">
-  <span class="nav-brand">Maridian Group</span>
-  <span class="nav-sep">·</span>
-  <span class="nav-role">Signed in as operator@maridian.com</span>
+  <div class="nav-left">
+    <span class="nav-brand">Maridian Group</span>
+  </div>
+  <div class="nav-right">
+    <span id="nav-user" class="nav-user" hidden>Signed in as <span class="nav-user-name" id="nav-user-name"></span></span>
+  </div>
 </nav>
 
 <div class="roles-body">
@@ -66,32 +79,46 @@
 
   <div class="roles-cards">
     <!-- Line Operator Portal -->
-    <a class="role-card" href="line-portal.html">
+    <a class="role-card" href="line-portal.html"
+       aria-label="Enter Line Operator Portal">
       <div class="role-card-bar dark"></div>
       <div class="role-card-body">
-        <div class="role-icon dark">⚙️</div>
+        <div class="role-icon dark" aria-hidden="true">⚙️</div>
         <h3>Line Operator Portal</h3>
         <p>Monitor live defect decisions, review AI triage, and accept or override recommendations.</p>
       </div>
       <div class="role-card-footer">
-        <button class="btn btn-dark">Enter portal →</button>
+        <button class="btn btn-dark" tabindex="-1" aria-hidden="true">Enter portal →</button>
       </div>
     </a>
 
     <!-- Distributor Portal -->
-    <a class="role-card" href="dist-portal.html">
+    <a class="role-card" href="dist-portal.html"
+       aria-label="Enter Distributor Portal">
       <div class="role-card-bar accent"></div>
       <div class="role-card-body">
-        <div class="role-icon accent">📦</div>
+        <div class="role-icon accent" aria-hidden="true">📦</div>
         <h3>Distributor Portal</h3>
         <p>Review order status updates, track batch fulfillment, and manage customer communications.</p>
       </div>
       <div class="role-card-footer">
-        <button class="btn btn-ghost">Enter portal →</button>
+        <button class="btn btn-ghost" tabindex="-1" aria-hidden="true">Enter portal →</button>
       </div>
     </a>
   </div>
 </div>
+
+<script>
+  // Display the username chosen on the login page, if any.
+  try {
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
+    if (u) {
+      document.getElementById('nav-user-name').textContent = u;
+      document.getElementById('nav-user').hidden = false;
+    }
+  } catch (e) { /* localStorage unavailable, nav stays clean */ }
+</script>
 
 </body>
 </html>

@@ -35,15 +35,19 @@ a { text-decoration: none; color: inherit; }
 
 /* ── NAV ─────────────────────────────────────────────────────────── */
 .nav {
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 56px; height: 72px;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 56px; height: 72px; flex-shrink: 0;
   background: var(--card); border-bottom: 1px solid var(--line);
   position: relative;
 }
 .nav::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent); }
-.nav-brand { font-size:16px; font-weight:600; }
-.nav-sep   { color: var(--muted-softer); }
-.nav-role  { font-size:12px; color:var(--muted-soft); }
+.nav-left  { display:flex; align-items:center; gap:12px; }
+.nav-right { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.nav-brand { font-size:15px; font-weight:600; color:var(--ink); letter-spacing:-.005em; }
+.nav-sep   { color: var(--muted-softer); font-size:14px; }
+.nav-role  { font-size:14px; font-weight:500; color:var(--ink); }
+.nav-user  { font-size:13px; color:var(--muted); }
+.nav-user .nav-user-name { color:var(--ink); font-weight:500; }
 
 /* ── BUTTONS ─────────────────────────────────────────────────────── */
 .btn {
