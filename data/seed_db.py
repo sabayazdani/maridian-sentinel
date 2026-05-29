@@ -586,6 +586,12 @@ specs = [
     # Second Harvest — food bank, very flexible
     ("CUST-006", "SKU-001", 0.20, 1, 1),
     ("CUST-006", "SKU-006", 0.18, 1, 1),
+    # Metro — Sourdough Flatbread (LINE-5, deck oven burn scenario)
+    ("CUST-003", "SKU-116", 0.05, 1, 0),
+    # Loblaws — Garlic Herb Bun (LINE-6, convection fan scenario)
+    ("CUST-001", "SKU-164", 0.04, 1, 1),
+    # Tim Hortons — Plain Croissant (LINE-7, lamination failure scenario)
+    ("CUST-002", "SKU-181", 0.06, 0, 1),
 ]
 cur.executemany(
     "INSERT OR IGNORE INTO customer_specs(customer_id,sku_id,max_defect_pct,repack_approved,b_grade_approved) VALUES (?,?,?,?,?)",
@@ -695,6 +701,110 @@ cur.execute("""INSERT INTO decision_log(batch_id,recommended_action,reasoning,st
     'BATCH-004','repack',
     'BATCH-004 completed with 5.2% defect rate, exceeding CUST-003 Metro SLA threshold of 5.0% by a small margin. Defects are cosmetic only (shape variance). Metro spec allows repack. Recommend segregating 62 non-conforming units for repack before shipment.',
     'accepted',?)""", (fmt(base_time - timedelta(hours=1)),))
+
+# --- Scenario 5: DECK OVEN BURN on LINE-5 (Metro Sourdough Flatbread) ---
+# 7.78% burn_mark rate — breaches Metro 5% SLA. 5 food_safety events (high-temp acrylamide risk).
+# Deck oven Zone 2 thermocouple fault. Running at 90% capacity.
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-005','SKU-116','CUST-003','LINE-5',
+    1800,1350,105,'at_risk',?,?)""",
+    (fmt(base_time + timedelta(hours=1)), fmt(base_time + timedelta(hours=5))))
+
+_b5_start = base_time + timedelta(hours=1, minutes=5)
+for i in range(50):    # burn_mark cosmetic
+    t = _b5_start + timedelta(minutes=i * 1.6 + random.uniform(-0.5, 0.5))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-005","SKU-116",fmt(t),"burn_mark","cosmetic",round(random.uniform(0.72,0.92),2)))
+for i in range(15):    # burn_mark functional
+    t = _b5_start + timedelta(minutes=10 + i * 4 + random.uniform(-0.5, 0.5))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-005","SKU-116",fmt(t),"burn_mark","functional",round(random.uniform(0.80,0.95),2)))
+for i in range(5):     # burn_mark food_safety — high-temp acrylamide risk
+    t = _b5_start + timedelta(minutes=60 + i * 8 + random.uniform(-0.3, 0.3))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-005","SKU-116",fmt(t),"burn_mark","food_safety",round(random.uniform(0.88,0.97),2)))
+for i in range(20):    # shape_variance cosmetic (uneven heat warping flatbread)
+    t = _b5_start + timedelta(minutes=i * 3 + 5 + random.uniform(-1, 1))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-005","SKU-116",fmt(t),"shape_variance","cosmetic",round(random.uniform(0.65,0.87),2)))
+for i in range(5):     # shape_variance functional
+    t = _b5_start + timedelta(minutes=20 + i * 10 + random.uniform(-1, 1))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-005","SKU-116",fmt(t),"shape_variance","functional",round(random.uniform(0.75,0.90),2)))
+for i in range(10):    # size_out_of_spec cosmetic (thermal expansion causing size variance)
+    t = _b5_start + timedelta(minutes=i * 6 + 2 + random.uniform(-0.5, 0.5))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-005","SKU-116",fmt(t),"size_out_of_spec","cosmetic",round(random.uniform(0.70,0.85),2)))
+
+# --- Scenario 6: CONVECTION FAN ISSUE on LINE-6 (Loblaws Garlic Herb Bun) ---
+# 6.2% defect rate — breaches Loblaws strict 4% SLA. Fan motor speed drop causes
+# uneven heat: some zones over-bake (burn_mark), others under-bake (underbaked).
+# Missing topping (missing_topping) where fan disrupts seed adhesion.
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-006','SKU-164','CUST-001','LINE-6',
+    2400,1872,116,'at_risk',?,?)""",
+    (fmt(base_time + timedelta(minutes=30)), fmt(base_time + timedelta(hours=4, minutes=30))))
+
+_b6_start = base_time + timedelta(minutes=35)
+for i in range(30):    # burn_mark cosmetic (hot zones from uneven fan)
+    t = _b6_start + timedelta(minutes=i * 2 + random.uniform(-0.8, 0.8))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-006","SKU-164",fmt(t),"burn_mark","cosmetic",round(random.uniform(0.71,0.89),2)))
+for i in range(25):    # burn_mark functional
+    t = _b6_start + timedelta(minutes=15 + i * 5 + random.uniform(-0.5, 0.5))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-006","SKU-164",fmt(t),"burn_mark","functional",round(random.uniform(0.79,0.94),2)))
+for i in range(5):     # burn_mark food_safety (severe hot zones)
+    t = _b6_start + timedelta(minutes=90 + i * 6 + random.uniform(-0.3, 0.3))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-006","SKU-164",fmt(t),"burn_mark","food_safety",round(random.uniform(0.85,0.96),2)))
+for i in range(18):    # underbaked cosmetic (cold zones from low fan speed)
+    t = _b6_start + timedelta(minutes=i * 4 + 8 + random.uniform(-1, 1))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-006","SKU-164",fmt(t),"underbaked","cosmetic",round(random.uniform(0.68,0.86),2)))
+for i in range(17):    # underbaked functional
+    t = _b6_start + timedelta(minutes=30 + i * 5 + random.uniform(-0.8, 0.8))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-006","SKU-164",fmt(t),"underbaked","functional",round(random.uniform(0.77,0.93),2)))
+for i in range(21):    # missing_topping cosmetic (fan disrupts seed curtain)
+    t = _b6_start + timedelta(minutes=i * 7 + 3 + random.uniform(-1, 1))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-006","SKU-164",fmt(t),"missing_topping","cosmetic",round(random.uniform(0.66,0.84),2)))
+
+# --- Scenario 7: LAMINATION FAILURE on LINE-7 (Tim Hortons Plain Croissant) ---
+# 8.1% defect rate — breaches Tim Hortons 6% SLA. Butter block too warm during lamination
+# causes butter smearing, collapsing 27-layer structure. Shape variance is primary defect
+# (layers merge → irregular shape). Crack secondary (weakened lamination separates during bake).
+cur.execute("""INSERT OR IGNORE INTO batches VALUES (
+    'BATCH-007','SKU-181','CUST-002','LINE-7',
+    1500,1050,85,'at_risk',?,?)""",
+    (fmt(base_time - timedelta(hours=2)), fmt(base_time + timedelta(hours=2))))
+
+_b7_start = base_time - timedelta(hours=2) + timedelta(minutes=5)
+for i in range(15):    # shape_variance cosmetic (minor layer merge, visible but not structural)
+    t = _b7_start + timedelta(minutes=i * 3 + random.uniform(-0.8, 0.8))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-007","SKU-181",fmt(t),"shape_variance","cosmetic",round(random.uniform(0.73,0.88),2)))
+for i in range(35):    # shape_variance functional (severe layer collapse — dominant defect)
+    t = _b7_start + timedelta(minutes=5 + i * 3.5 + random.uniform(-0.5, 0.5))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-007","SKU-181",fmt(t),"shape_variance","functional",round(random.uniform(0.82,0.96),2)))
+for i in range(10):    # crack cosmetic (surface splits from weak layers)
+    t = _b7_start + timedelta(minutes=i * 4 + 10 + random.uniform(-1, 1))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-007","SKU-181",fmt(t),"crack","cosmetic",round(random.uniform(0.70,0.85),2)))
+for i in range(15):    # crack functional (deep structural cracks during bake expansion)
+    t = _b7_start + timedelta(minutes=20 + i * 5 + random.uniform(-0.8, 0.8))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-007","SKU-181",fmt(t),"crack","functional",round(random.uniform(0.80,0.95),2)))
+for i in range(4):     # size_out_of_spec cosmetic (compressed by butter smear)
+    t = _b7_start + timedelta(minutes=i * 8 + 15 + random.uniform(-1, 1))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-007","SKU-181",fmt(t),"size_out_of_spec","cosmetic",round(random.uniform(0.68,0.83),2)))
+for i in range(6):     # size_out_of_spec functional
+    t = _b7_start + timedelta(minutes=30 + i * 6 + random.uniform(-0.8, 0.8))
+    cur.execute("INSERT INTO qc_results(batch_id,sku_id,timestamp,defect_type,severity,confidence_score) VALUES (?,?,?,?,?,?)",
+        ("BATCH-007","SKU-181",fmt(t),"size_out_of_spec","functional",round(random.uniform(0.76,0.91),2)))
 
 # ── SEED: USERS ──────────────────────────────────────────────────────────────
 # (name, role, username, password, availability, line_id, location, email)
