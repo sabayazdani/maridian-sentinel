@@ -41,8 +41,83 @@
   .table-row:last-child { border-bottom:none; }
   .table-row:nth-child(even) { background:rgba(0,0,0,.015); }
   .table-row:hover { background:var(--accent-soft); }
+  .table-row--safe { cursor:default; }
+  .table-row--safe:hover { background:inherit; }
+  .table-row--safe .row-line { color:var(--muted); }
   .row-line  { font-size:14px; font-weight:500; }
   .row-right { display:flex; justify-content:flex-end; }
+
+  /* ── SIMULATE DEFECT BUTTON ─────────────────────────────── */
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(3,192,74,.40); }
+    50%      { box-shadow: 0 0 0 12px rgba(3,192,74,0); }
+  }
+  .sim-btn-wrap { display:flex; justify-content:center; }
+  .sim-btn {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px;
+    width:140px; height:140px; border-radius:50%;
+    background:#99EDC3; color:#000;
+    border:2.5px solid #03C04A;
+    font-size:13px; font-weight:700; letter-spacing:.02em;
+    cursor:pointer; text-align:center;
+    animation:pulse-border 2s ease-in-out infinite;
+    transition:opacity .15s, transform .15s;
+  }
+  .sim-btn .sim-icon { font-size:26px; line-height:1; }
+  .sim-btn:not(:disabled):hover { opacity:.88; transform:scale(1.04); }
+  .sim-btn:disabled { opacity:.5; cursor:not-allowed; animation:none; transform:none; }
+
+  /* ── SIM LIVE PANEL ─────────────────────────────────────── */
+  .sim-panel {
+    background:#111110; border-radius:var(--radius);
+    padding:20px 24px; margin-bottom:16px;
+  }
+  .sim-stages {
+    display:flex; align-items:center; gap:8px;
+    padding-bottom:14px; margin-bottom:14px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .sim-stage {
+    font-size:13px; font-weight:500;
+    color:#444; transition:color .2s;
+  }
+  .sim-stage.active { color:#f5c542; }
+  .sim-stage.done   { color:#52bf41; }
+  .sim-sep { color:#2e2e2c; font-size:13px; }
+  .sim-status {
+    font-size:14px; color:#9e9c99; line-height:1.5;
+  }
+  .sim-status .dot {
+    display:inline-block; width:7px; height:7px;
+    border-radius:50%; background:#f5c542;
+    margin-right:8px; animation:blink .9s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ── TABLE LOCK ─────────────────────────────────────────── */
+  .table-locked { pointer-events:none; opacity:.4; transition:opacity .2s; }
+
+  /* ── TOAST ──────────────────────────────────────────────── */
+  .sim-toast {
+    position:fixed; bottom:36px; left:50%;
+    transform:translateX(-50%) translateY(16px);
+    padding:20px 36px; border-radius:14px;
+    font-size:16px; font-weight:600; line-height:1.5;
+    text-align:center; max-width:480px; width:max-content;
+    box-shadow:0 8px 32px rgba(0,0,0,.18);
+    opacity:0; pointer-events:none;
+    transition:opacity .3s, transform .3s; z-index:999;
+  }
+  .sim-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .sim-toast.success {
+    background:#d6f5e3; color:#145c2e;
+    border:1.5px solid #03C04A;
+  }
+  .sim-toast.fail {
+    background:#fde8e8; color:#7a1f1f;
+    border:1.5px solid #e05555;
+  }
 </style>
 </head>
 <body>
@@ -58,6 +133,29 @@
     <div class="eyebrow">Production Line Status</div>
     <h1>Production Lines</h1>
   </div>
+
+  <div class="sim-btn-wrap" style="margin-bottom:24px">
+    <button id="agent-trigger-btn" class="sim-btn" onclick="triggerDefect()">
+      <span class="sim-icon">▶</span>
+      <span>Simulate<br>Defect</span>
+    </button>
+  </div>
+
+  <!-- Live pipeline panel — hidden until a run starts -->
+  <div id="sim-panel" class="sim-panel" style="display:none">
+    <div class="sim-stages">
+      <span class="sim-stage" id="stage-triage">Assess</span>
+      <span class="sim-sep">→</span>
+      <span class="sim-stage" id="stage-options">Explore</span>
+      <span class="sim-sep">→</span>
+      <span class="sim-stage" id="stage-scorer">Evaluate</span>
+      <span class="sim-sep">→</span>
+      <span class="sim-stage" id="stage-decision">Decide</span>
+    </div>
+    <div id="sim-status" class="sim-status"></div>
+  </div>
+
+  <div id="sim-toast" class="sim-toast"></div>
 
   <div class="card table-card">
     <div class="table-header">
@@ -81,7 +179,9 @@
 </div>
 
 <script>
-  const API = 'http://localhost:8001';
+  const API_BASE = 'http://localhost:8001';
+  const lineId   = 'LINE-1';
+
   let lines = [];
   let currentFilter = 'all';
 
@@ -89,12 +189,11 @@
     const body = document.getElementById('table-body');
     body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Loading…</div>';
     try {
-      const res = await fetch(`${API}/lines`);
-      const data = await res.json();
+      const data = await fetch(`${API_BASE}/lines`).then(r => r.json());
       lines = data.map(r => ({ id: r.line_id, safe: r.status === 'safe' }));
       render();
     } catch {
-      body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Unable to load lines — is the API running on port 8000?</div>';
+      body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Unable to load lines — is the API running?</div>';
     }
   }
 
@@ -104,17 +203,17 @@
     lines
       .filter(r => currentFilter === 'all' || (currentFilter === 'safe' ? r.safe : !r.safe))
       .forEach(r => {
-        const a = document.createElement('a');
-        a.className = 'table-row';
-        a.href = `line-detail.html?line=${r.id}`;
-        a.innerHTML = `
+        const el = document.createElement(r.safe ? 'div' : 'a');
+        el.className = 'table-row' + (r.safe ? ' table-row--safe' : '');
+        if (!r.safe) el.href = `line-detail.html?line=${r.id}`;
+        el.innerHTML = `
           <span class="row-line">${r.id}</span>
           <div class="row-right">
             <span class="chip ${r.safe ? 'chip-green' : 'chip-amber'}">
               ${r.safe ? 'Safe' : 'Action Required'}
             </span>
           </div>`;
-        body.appendChild(a);
+        body.appendChild(el);
       });
   }
 
@@ -135,6 +234,157 @@
     if (!e.target.closest('.filter-wrap'))
       document.getElementById('filter-dd').classList.remove('open');
   });
+
+  /* ── helpers ───────────────────────────────────────────── */
+  const STAGES = ['triage','options','scorer','decision'];
+
+  function setStatus(msg) {
+    document.getElementById('sim-status').innerHTML =
+      `<span class="dot"></span>${msg}`;
+  }
+
+  function simStage(name) {
+    STAGES.forEach(s => {
+      const el = document.getElementById('stage-' + s);
+      if (!el) return;
+      const idx = STAGES.indexOf(s), cur = STAGES.indexOf(name);
+      el.className = 'sim-stage' + (s === name ? ' active' : idx < cur ? ' done' : '');
+    });
+  }
+
+  function allStagesDone() {
+    STAGES.forEach(s => {
+      const el = document.getElementById('stage-' + s);
+      if (el) el.className = 'sim-stage done';
+    });
+    document.getElementById('sim-status').innerHTML = '';
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('sim-toast');
+    t.textContent = msg;
+    t.className = 'sim-toast ' + type + ' show';
+    setTimeout(() => { t.className = 'sim-toast ' + type; }, 7000);
+  }
+
+  function lockUI(on) {
+    document.querySelector('.table-card').classList.toggle('table-locked', on);
+    const filterBtn = document.querySelector('.filter-wrap button');
+    if (filterBtn) filterBtn.disabled = on;
+  }
+
+  const ACTION_LABELS = {
+    continue:      'Continue production',
+    warn:          'Issue a warning',
+    repack:        'Repack affected units',
+    route_b_grade: 'Route to B-grade',
+    extend_run:    'Extend the run',
+    escalate:      'Escalate to supervisor',
+    scrap:         'Scrap the batch',
+  };
+
+  /* ── main ───────────────────────────────────────────────── */
+  async function triggerDefect() {
+    const btn   = document.getElementById('agent-trigger-btn');
+    const panel = document.getElementById('sim-panel');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="sim-icon" style="font-size:20px">●</span><span>Running…</span>';
+    panel.style.display = 'block';
+    STAGES.forEach(s => document.getElementById('stage-' + s).className = 'sim-stage');
+    setStatus('Detecting defect on the production line…');
+    lockUI(true);
+
+    try {
+      const simRes = await fetch(`${API_BASE}/sim/next-defect`, { method: 'POST' });
+      if (!simRes.ok) throw new Error(`Simulator unavailable (${simRes.status})`);
+      const event = await simRes.json();
+      event.line = lineId;
+
+      const defectLabel = event.defect_class.replace(/_/g, ' ');
+      setStatus(`Defect detected on ${event.line}: ${defectLabel}. Starting AI analysis…`);
+
+      const streamRes = await fetch(`${API_BASE}/agent/process-defect/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(event),
+      });
+      if (!streamRes.ok) throw new Error(`Analysis service unavailable (${streamRes.status})`);
+
+      const reader  = streamRes.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const chunks = buf.split('\n\n');
+        buf = chunks.pop();
+
+        for (const chunk of chunks) {
+          let evtType = '', evtData = '';
+          for (const ln of chunk.split('\n')) {
+            if (ln.startsWith('event:')) evtType = ln.slice(6).trim();
+            if (ln.startsWith('data:'))  evtData = ln.slice(5).trim();
+          }
+          if (!evtType && !evtData) continue;
+
+          let parsed = evtData;
+          try { parsed = JSON.parse(evtData); } catch {}
+          console.log('[agent]', evtType, parsed);
+
+          if (evtType === 'agent_thinking') {
+            const agent = (parsed && parsed.agent) || '';
+            simStage(agent);
+            const msgs = {
+              triage:   'Identifying what kind of defect this is and how serious it is…',
+              options:  'Looking into what actions can be taken to fix this…',
+              scorer:   'Weighing each option to find the most effective response…',
+              decision: 'Selecting the best course of action and recording it…',
+            };
+            setStatus(msgs[agent] || 'Processing…');
+          } else if (evtType === 'error') {
+            throw new Error((parsed && parsed.message) || 'Something went wrong during analysis');
+          } else if (evtType === 'done') {
+            allStagesDone();
+            // Fetch the decision that was just logged and show it in the toast
+            try {
+              const probs = await fetch(`${API_BASE}/lines/${lineId}/problems`)
+                .then(r => r.json());
+              if (probs.length) {
+                const dec = await fetch(`${API_BASE}/problems/${probs[0].problem_id}/decision`)
+                  .then(r => r.json());
+                if (dec.decision) {
+                  const action = ACTION_LABELS[dec.decision.recommended_action]
+                    || dec.decision.recommended_action;
+                  showToast(`AI recommendation for ${lineId}: ${action}`, 'success');
+                } else {
+                  showToast('Analysis complete — recommendation recorded for ' + lineId, 'success');
+                }
+              } else {
+                showToast('Analysis complete — recommendation recorded for ' + lineId, 'success');
+              }
+            } catch {
+              showToast('Analysis complete — recommendation recorded for ' + lineId, 'success');
+            }
+            lockUI(false);
+            btn.disabled = false;
+            btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+            return;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[triggerDefect]', err);
+      setStatus('');
+      showToast('Something went wrong — please try again', 'fail');
+    }
+
+    lockUI(false);
+    btn.disabled = false;
+    btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+  }
 
   loadLines();
 </script>

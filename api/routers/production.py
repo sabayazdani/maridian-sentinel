@@ -16,6 +16,7 @@ import json
 from datetime import datetime, timezone
 from typing import Annotated, Optional
 
+import mailtrap as mt
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -25,6 +26,11 @@ from agents.runtime import StreamEvent
 from db.connection import get_db_conn
 
 router = APIRouter()
+
+_MAILTRAP_TOKEN  = "83eedddb86ac4ea224dbeaf3ab769d8d"
+_SENDER_EMAIL    = "hello@demomailtrap.co"
+_SENDER_NAME     = "Maridian Sentinel"
+_TEST_RECIPIENT  = "maridian.agent@gmail.com"
 
 
 # ── /lines ───────────────────────────────────────────────────────────────────
@@ -471,6 +477,68 @@ def update_decision_status(decision_id: int, body: DecisionStatusUpdate) -> dict
         )
 
     return {"decision_id": decision_id, "status": body.status}
+
+
+# ── /notifications/send-email ────────────────────────────────────────────────
+
+class EmailNotificationRequest(BaseModel):
+    recipient_name: str
+    recipient_role: str
+    line_id: str
+    problem_id: str
+    problem_description: str
+    actions: list[str]
+
+
+@router.post("/notifications/send-email")
+def send_notification_email(req: EmailNotificationRequest) -> dict:
+    """Send an email notification to a staff member about an active quality issue."""
+    action_lines = "\n".join(f"  • {a}" for a in req.actions) if req.actions else "  • No actions specified"
+
+    body = f"""\
+Dear {req.recipient_name},
+
+This is an automated alert from the Maridian Sentinel quality monitoring system.
+Your attention is required as {req.recipient_role} for an active issue on {req.line_id}.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ISSUE — {req.problem_id} on {req.line_id}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{req.problem_description}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RECOMMENDED ACTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{action_lines}
+
+Please review this issue promptly and coordinate with your team.
+You can view the full incident in the Line Operator Portal:
+http://localhost:5501/line-detail.html?line={req.line_id}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Maridian Group — Sentinel Quality System
+This is an automated notification. Do not reply to this email.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+"""
+
+    subject = f"[Action Required] Quality Issue on {req.line_id} — {req.problem_id}"
+
+    mail = mt.Mail(
+        sender=mt.Address(email=_SENDER_EMAIL, name=_SENDER_NAME),
+        to=[mt.Address(email=_TEST_RECIPIENT)],
+        subject=subject,
+        text=body,
+    )
+
+    try:
+        client = mt.MailtrapClient(token=_MAILTRAP_TOKEN)
+        client.send(mail)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Email failed: {exc}")
+
+    return {"sent": True, "recipient_name": req.recipient_name, "to": _TEST_RECIPIENT}
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────

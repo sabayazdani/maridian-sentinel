@@ -3,9 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>Maridian Group — Line Detail</title>
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -502,7 +499,7 @@
           </div>
         </div>
         <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Announcement sent successfully')">Announce</button>
+          <button class="btn btn-dark" onclick="sendNotifications()">Announce</button>
         </div>
       </div>
     </div>
@@ -666,8 +663,9 @@ OPERATOR NOTES
   setInterval(checkApiHealth, 10000);
 
   /* ── DATA LOADING ───────────────────────────────────────── */
-  let currentProblem  = null;
+  let currentProblem    = null;
   let currentDecisionId = null;
+  let currentActions    = [];
 
   async function init() {
     const problems = await fetch(`${API}/lines/${lineId}/problems`)
@@ -750,12 +748,10 @@ OPERATOR NOTES
       return;
     }
 
-    // Decision agent called log_decision internally — fetch the persisted record
     const decRes = await fetch(`${API}/problems/${currentProblem.problem_id}/decision`)
       .then(r => r.json()).catch(() => ({}));
     if (decRes.decision) showDecision(decRes.decision);
 
-    // Always switch to Action → Decide tab after analysis completes
     const actionTab = document.querySelectorAll('.outer-tab')[1];
     switchOuter('action', actionTab);
 
@@ -938,6 +934,7 @@ OPERATOR NOTES
 
   /* ── RENDER: ACTIONS (DECIDE TAB) ───────────────────────── */
   function renderActions(actions) {
+    currentActions = actions;
     const tbody = document.getElementById('decide-rows');
     tbody.innerHTML = '';
     const qualityChip = q => ({
@@ -987,6 +984,46 @@ OPERATOR NOTES
     });
   }
 
+  /* ── SEND EMAIL NOTIFICATIONS ──────────────────────────── */
+  async function sendNotifications() {
+    if (!currentProblem) { showSnack('No active problem loaded'); return; }
+
+    const checkedRows = [...document.querySelectorAll('#notify-rows tr')]
+      .filter(tr => tr.querySelector('.cb.checked'));
+
+    if (!checkedRows.length) { showSnack('No people selected to notify'); return; }
+
+    const actionTexts = currentActions.map(a => `${a.name}: ${a.work}`);
+
+    let sent = 0, failed = 0;
+    for (const tr of checkedRows) {
+      const name = tr.cells[0].textContent.trim();
+      const role = tr.cells[1].textContent.trim();
+      try {
+        const res = await fetch(`${API}/notifications/send-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipient_name:       name,
+            recipient_role:       role,
+            line_id:              currentProblem.line_id,
+            problem_id:           currentProblem.problem_id,
+            problem_description:  currentProblem.description,
+            actions:              actionTexts,
+          }),
+        });
+        if (res.ok) sent++;
+        else failed++;
+      } catch { failed++; }
+    }
+
+    if (failed === 0) {
+      showSnack(`Email${sent > 1 ? 's' : ''} sent to ${sent} person${sent > 1 ? 's' : ''}`);
+    } else {
+      showSnack(`${sent} sent, ${failed} failed — check API logs`);
+    }
+  }
+
   /* ── RENDER: COST TAB ───────────────────────────────────── */
   function renderImpact(impact) {
     if (!impact || impact.error) {
@@ -1018,7 +1055,6 @@ OPERATOR NOTES
       `Repack approved: ${impact.repack_approved ? 'Yes' : 'No'} &nbsp;·&nbsp; ` +
       `B-grade approved: ${impact.b_grade_approved ? 'Yes' : 'No'}`;
 
-    // Health tab — driven by QC severity distribution
     const risk = impact.health_risk || 'unknown';
     const riskColor = risk === 'high' ? 'var(--red-text)' : risk === 'moderate' ? '#b86e00' : 'var(--green-text)';
     const riskLabel = risk.charAt(0).toUpperCase() + risk.slice(1);
@@ -1030,7 +1066,6 @@ OPERATOR NOTES
         ? `<br><strong style="color:var(--red-text)">Food-safety flagged units detected — immediate QA hold recommended.</strong>`
         : `<br>No food-safety threshold exceedances recorded in current batch.`);
 
-    // Environment tab — derived from defect quantity × product weight
     document.querySelector('#cost-e .info-scroll-box').innerHTML =
       `<strong>Defective units:</strong> ${impact.defect_qty} (avg. weight ${impact.weight_target_g ?? '—'} g each)<br><br>` +
       `· Estimated food waste: <strong>${impact.food_waste_kg ?? '—'} kg</strong><br>` +
