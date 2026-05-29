@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maridian Group — Sign In</title>
+<title>Maridian Group · Sign In</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   body { display:flex; min-height:100vh; }
 
+  /* Left panel */
   .login-left {
     width:480px; flex-shrink:0; background:var(--ink);
     display:flex; flex-direction:column; padding:56px;
@@ -44,12 +45,13 @@
     margin-top:auto;
   }
 
+  /* Right panel */
   .login-right {
     flex:1; display:flex; align-items:center; justify-content:center;
-    background:var(--bg); padding:24px;
+    background:var(--bg);
   }
   .login-card {
-    width:100%; max-width:380px; background:var(--card);
+    width:380px; background:var(--card);
     border:1px solid var(--line); border-radius:var(--radius-lg);
     box-shadow:var(--shadow-md); overflow:hidden;
   }
@@ -66,12 +68,13 @@
     font-size:11px; color:var(--muted-soft); text-align:center; margin-top:4px;
   }
 
+  /* Field group with hint + error states */
   .field-group { display:flex; flex-direction:column; gap:4px; }
   .field-hint {
     font-size:11px; line-height:1.4; color:var(--muted-soft); margin:0;
   }
   .field-input-wrap { position:relative; }
-  .field-input-wrap .field-input { padding-right:44px; }
+  .field-input-wrap .field-input { padding-right:52px; }
   .field-input.is-invalid {
     border-color:var(--red-border);
     background:var(--red-bg);
@@ -79,19 +82,6 @@
   .field-input.is-invalid:focus {
     border-color:var(--red-text);
     box-shadow:0 0 0 2px rgba(163,45,45,.15);
-  }
-  .field-input.is-valid:not(:focus) {
-    border-color:var(--green-border);
-  }
-  .field-toggle {
-    position:absolute; right:4px; top:50%; transform:translateY(-50%);
-    height:32px; padding:0 10px; border:none; background:transparent;
-    font-size:11px; font-weight:500; color:var(--muted);
-    border-radius:var(--radius); transition:color .15s, background .15s;
-  }
-  .field-toggle:hover { color:var(--ink); background:var(--bg-subtle); }
-  .field-toggle:focus-visible {
-    outline:2px solid var(--ink); outline-offset:2px;
   }
   .field-error {
     font-size:12px; line-height:1.4; color:var(--red-text); margin:0;
@@ -102,23 +92,42 @@
     max-height:48px; opacity:1; margin-top:2px;
   }
 
+  /* Password show/hide toggle */
+  .field-toggle {
+    position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    height:32px; padding:0 10px; border:none; background:transparent;
+    font-size:11px; font-weight:500; color:var(--muted);
+    border-radius:var(--radius); cursor:pointer;
+    transition:color .15s, background .15s;
+  }
+  .field-toggle:hover { color:var(--ink); background:var(--bg-subtle); }
+  .field-toggle:focus-visible {
+    outline:none;
+    box-shadow:0 0 0 2px var(--ink);
+  }
+
+  /* Sign-in button focus + loading state */
   #sign-in-btn { position:relative; }
+  #sign-in-btn:focus-visible {
+    outline:none;
+    box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+  }
   #sign-in-btn .btn-spinner {
-    display:none; width:16px; height:16px; margin-right:8px;
+    display:none; width:14px; height:14px; margin-right:8px;
     border:2px solid rgba(255,255,255,.35);
     border-top-color:#fff; border-radius:50%;
     animation:spin .7s linear infinite;
+    vertical-align:middle;
   }
   #sign-in-btn.is-loading .btn-spinner { display:inline-block; }
-  #sign-in-btn.is-loading { opacity:.85; pointer-events:none; }
+  #sign-in-btn.is-loading { opacity:.9; pointer-events:none; }
 
   @keyframes spin { to { transform:rotate(360deg); } }
 
-  @media (max-width: 860px) {
-    body { flex-direction:column; }
-    .login-left { width:100%; padding:40px 32px; min-height:auto; }
-    .login-hero { margin-top:32px; padding-bottom:32px; }
-    .login-version { margin-top:24px; }
+  /* Reduced motion: skip spinner + transitions */
+  @media (prefers-reduced-motion: reduce) {
+    #sign-in-btn .btn-spinner { animation:none; border-top-color:rgba(255,255,255,.6); }
+    .field-error, .field-toggle, .field-input { transition:none; }
   }
 </style>
 </head>
@@ -126,15 +135,15 @@
 
 <div class="login-left">
   <div class="login-logo">
-    <div class="login-logo-mark"></div>
+    <div class="login-logo-mark" role="img" aria-label="Maridian Group"></div>
     <span class="login-logo-name">Maridian Group</span>
   </div>
   <div class="login-hero">
     <div class="login-eyebrow">Agentic AI decision layer</div>
     <div class="login-headline">Production line<br>intelligence.</div>
-    <div class="login-desc">Real-time defect triage, recovery proposals, and operator oversight — all in one place.</div>
+    <div class="login-desc">Real-time defect triage, recovery proposals, and operator oversight, all in one place.</div>
   </div>
-  <div class="login-version">v1.0 · Hackathon Build · May 2026</div>
+  <div class="login-version">v1.0 · Internal preview</div>
 </div>
 
 <div class="login-right">
@@ -146,8 +155,8 @@
     <form class="login-card-body" id="login-form" novalidate>
       <div class="field-group">
         <label class="field-label" for="username">Username</label>
-        <p class="field-hint" id="username-hint">Use your work email (must include @ and .com)</p>
-        <input class="field-input" type="text" placeholder="operator@maridian.com" id="username"
+        <p class="field-hint" id="username-hint">Use your plant username (e.g. sarah.mitchell)</p>
+        <input class="field-input" type="text" placeholder="sarah.mitchell" id="username"
                name="username" autocomplete="username" required
                aria-describedby="username-hint username-error">
         <p class="field-error" id="username-error" role="alert"></p>
@@ -155,14 +164,13 @@
 
       <div class="field-group">
         <label class="field-label" for="password">Password</label>
-        <p class="field-hint" id="password-hint">More than 6 characters</p>
+        <p class="field-hint" id="password-hint">Any non-empty password works in the preview build</p>
         <div class="field-input-wrap">
           <input class="field-input" type="password" placeholder="••••••••" id="password"
                  name="password" autocomplete="current-password" required
                  aria-describedby="password-hint password-error">
           <button type="button" class="field-toggle" id="password-toggle"
-                  aria-label="Show password" aria-pressed="false"
-                  onclick="togglePasswordVisibility()">Show</button>
+                  aria-label="Show password" aria-pressed="false">Show</button>
         </div>
         <p class="field-error" id="password-error" role="alert"></p>
       </div>
@@ -182,26 +190,25 @@
   let submitAttempted = false;
   let isSubmitting = false;
 
-  function validateUsername(value) {
-    if (!value) return 'Username is required.';
-    return '';
-  }
-
-  function validatePassword(value) {
-    if (!value) return 'Password is required.';
-    return '';
-  }
-
   function getFieldValue(fieldId) {
     const input = document.getElementById(fieldId);
     return fieldId === 'username' ? input.value.trim() : input.value;
+  }
+
+  function validateField(fieldId) {
+    const value = getFieldValue(fieldId);
+    if (!value) {
+      return fieldId === 'username'
+        ? 'Username is required.'
+        : 'Password is required.';
+    }
+    return '';
   }
 
   function setFieldError(fieldId, message) {
     const input = document.getElementById(fieldId);
     const error = document.getElementById(fieldId + '-error');
     input.classList.add('is-invalid');
-    input.classList.remove('is-valid');
     input.setAttribute('aria-invalid', 'true');
     error.textContent = message;
     error.classList.add('is-visible');
@@ -216,29 +223,6 @@
     error.classList.remove('is-visible');
   }
 
-  function markFieldValid(fieldId) {
-    const input = document.getElementById(fieldId);
-    const error = document.getElementById(fieldId + '-error');
-    input.classList.remove('is-invalid');
-    input.classList.add('is-valid');
-    input.setAttribute('aria-invalid', 'false');
-    error.textContent = '';
-    error.classList.remove('is-visible');
-  }
-
-  function validateField(fieldId, { showError } = { showError: true }) {
-    const value = getFieldValue(fieldId);
-    const message =
-      fieldId === 'username' ? validateUsername(value) : validatePassword(value);
-
-    if (message) {
-      if (showError) setFieldError(fieldId, message);
-      return message;
-    }
-    if (showError) markFieldValid(fieldId);
-    return '';
-  }
-
   function shouldShowValidation(fieldId) {
     return submitAttempted || touched[fieldId];
   }
@@ -246,17 +230,22 @@
   function onFieldInput(fieldId) {
     if (!shouldShowValidation(fieldId)) {
       clearFieldError(fieldId);
-      document.getElementById(fieldId).classList.remove('is-valid');
       return;
     }
-    validateField(fieldId, { showError: true });
+    const message = validateField(fieldId);
+    if (message) {
+      setFieldError(fieldId, message);
+    } else {
+      clearFieldError(fieldId);
+    }
   }
 
   function onFieldBlur(fieldId) {
     touched[fieldId] = true;
-    if (shouldShowValidation(fieldId)) {
-      validateField(fieldId, { showError: true });
-    }
+    if (!shouldShowValidation(fieldId)) return;
+    const message = validateField(fieldId);
+    if (message) setFieldError(fieldId, message);
+    else clearFieldError(fieldId);
   }
 
   function togglePasswordVisibility() {
@@ -278,8 +267,13 @@
     touched.username = true;
     touched.password = true;
 
-    const usernameError = validateField('username', { showError: true });
-    const passwordError = validateField('password', { showError: true });
+    const usernameError = validateField('username');
+    const passwordError = validateField('password');
+
+    if (usernameError) setFieldError('username', usernameError);
+    else clearFieldError('username');
+    if (passwordError) setFieldError('password', passwordError);
+    else clearFieldError('password');
 
     if (usernameError || passwordError) {
       const firstInvalid = usernameError
@@ -296,12 +290,22 @@
     btn.setAttribute('aria-busy', 'true');
     label.textContent = 'Signing in…';
 
+    try {
+      // Strip the email domain so "jaberi.mahyar@gmail.com" stores as
+      // "jaberi.mahyar". Keeps the nav username compact across the portal.
+      const raw = getFieldValue('username');
+      const display = raw.includes('@') ? raw.split('@')[0] : raw;
+      localStorage.setItem('maridian.username', display);
+    } catch (e) { /* localStorage unavailable, fall through */ }
+
     window.setTimeout(() => {
       window.location.href = 'roles.html';
     }, 350);
   }
 
   document.getElementById('login-form').addEventListener('submit', signIn);
+  document.getElementById('password-toggle').addEventListener('click', togglePasswordVisibility);
+
   document.getElementById('username').addEventListener('input', () => onFieldInput('username'));
   document.getElementById('password').addEventListener('input', () => onFieldInput('password'));
   document.getElementById('username').addEventListener('blur', () => onFieldBlur('username'));

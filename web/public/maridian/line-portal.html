@@ -3,37 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maridian Group — Line Operator Portal</title>
+<title>Maridian Group · Line Operator Portal</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   body { display:flex; flex-direction:column; min-height:100vh; }
 
   .portal-body {
-    flex:1; padding:40px;
+    flex:1; padding:32px 40px 40px;
     max-width:1200px; margin:0 auto; width:100%;
   }
-  .portal-header { margin-bottom:24px; }
+
+  /* Header row: title left + stat strip right, sharing one band */
+  .portal-header-row {
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:32px; margin-bottom:20px;
+  }
   .portal-header h1 {
     font-family:'Fraunces',serif; font-weight:300;
-    font-size:28px; margin-top:6px;
+    font-size:32px; line-height:1.05; letter-spacing:-.015em;
+    margin-top:8px;
   }
 
-  /* Table card */
+  /* ── STAT STRIP (Tier 2) ─────────────────────────────────────────── */
+  .stat-strip {
+    display:grid; grid-template-columns:repeat(4, auto);
+    gap:0;
+  }
+  .stat-tile {
+    padding:0 28px;
+    border-left:1px solid var(--line);
+    min-width:120px;
+  }
+  .stat-tile:first-child { border-left:none; padding-left:0; }
+  .stat-tile:last-child  { padding-right:0; }
+  .stat-value {
+    font-family:'Fraunces',serif; font-weight:380;
+    font-size:34px; line-height:1; letter-spacing:-.02em;
+    color:var(--ink); margin-bottom:8px;
+    display:flex; align-items:baseline; gap:4px;
+    font-variant-numeric:tabular-nums;
+    transition:color .2s;
+  }
+  .stat-value .stat-of {
+    font-size:13px; color:var(--muted-soft); font-weight:400;
+    font-family:'Geist',sans-serif; font-variant-numeric:tabular-nums;
+  }
+  .stat-tile.is-alert .stat-value    { color:var(--amber-text); }
+  .stat-tile.is-critical .stat-value { color:var(--red-text); }
+  .stat-tile.is-loading .stat-value  { color:var(--muted-softer); }
+  .stat-label {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.12em; color:var(--muted-soft);
+    line-height:1.4; white-space:nowrap;
+  }
+
+  /* ── TABLE CARD ──────────────────────────────────────────────────── */
   .table-card { overflow:hidden; }
   .table-header {
-    display:grid; grid-template-columns:1fr 220px;
-    padding:0 32px; height:48px; align-items:center;
-    background:var(--bg); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 32px; height:48px;
+    background:var(--bg-subtle); border-bottom:1px solid var(--line);
   }
+  /* Scrollable body wrapper. Edge fades hint at hidden content above/below. */
+  .table-scroll {
+    position:relative;
+  }
+  .table-scroll::before,
+  .table-scroll::after {
+    content:''; position:absolute; left:0; right:0; height:36px;
+    pointer-events:none; z-index:2;
+    opacity:0; transition:opacity .15s;
+  }
+  .table-scroll::before {
+    top:0;
+    background:linear-gradient(to bottom,
+      rgba(0,0,0,.10) 0%,
+      rgba(0,0,0,.04) 40%,
+      rgba(0,0,0,0) 100%);
+  }
+  .table-scroll::after {
+    bottom:0;
+    background:linear-gradient(to top,
+      rgba(0,0,0,.10) 0%,
+      rgba(0,0,0,.04) 40%,
+      rgba(0,0,0,0) 100%);
+  }
+  .table-scroll.has-scroll-top::before    { opacity:1; }
+  .table-scroll.has-scroll-bottom::after  { opacity:1; }
+
+  /* ~6 rows visible (each row min-height 64px), the 7th peeks. */
+  .table-body {
+    max-height:404px; overflow-y:auto;
+    scrollbar-width:thin;
+    scrollbar-color:var(--muted-softer) transparent;
+  }
+  .table-body::-webkit-scrollbar { width:6px; }
+  .table-body::-webkit-scrollbar-track { background:transparent; }
+  .table-body::-webkit-scrollbar-thumb {
+    background:var(--muted-softer); border-radius:3px;
+  }
+  .table-body::-webkit-scrollbar-thumb:hover { background:var(--muted-soft); }
   .th {
     font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
     text-transform:uppercase; letter-spacing:.08em; color:var(--muted-soft);
   }
   .th-right { display:flex; align-items:center; gap:10px; justify-content:flex-end; }
 
+  /* Two-line table row */
   .table-row {
-    display:grid; grid-template-columns:1fr 220px;
-    padding:0 32px; height:56px; align-items:center;
+    display:grid; grid-template-columns:1fr auto;
+    column-gap:24px;
+    padding:14px 32px; min-height:64px; align-items:center;
     border-bottom:1px solid var(--line);
     cursor:pointer; transition:background .12s;
     text-decoration:none; color:inherit;
@@ -41,22 +121,126 @@
   .table-row:last-child { border-bottom:none; }
   .table-row:nth-child(even) { background:rgba(0,0,0,.015); }
   .table-row:hover { background:var(--accent-soft); }
+  .table-row:focus-visible {
+    outline:none; background:var(--accent-soft);
+    box-shadow:inset 0 0 0 2px var(--ink);
+  }
+  .row-id    { font-size:14px; font-weight:500; color:var(--ink); }
+  .row-meta  {
+    font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.45;
+    display:flex; flex-wrap:wrap; align-items:center; gap:0;
+  }
+  .row-meta .meta-lead   { color:var(--ink); font-weight:500; }
+  .row-meta .meta-sep    { color:var(--muted-softer); margin:0 8px; }
+  .row-meta .meta-rate   {
+    color:var(--ink); font-weight:500;
+    font-variant-numeric:tabular-nums;
+  }
+  .row-meta .meta-rate.is-breach { color:var(--red-text); }
+  .row-meta .meta-breach-tag {
+    color:var(--red-text); font-size:11px; font-weight:500;
+    margin-left:6px;
+  }
+  .row-meta .meta-more   {
+    display:inline-flex; align-items:center;
+    font-family:'Geist Mono',monospace; font-size:10.5px;
+    color:var(--muted-soft);
+    padding:2px 7px; border-radius:var(--radius);
+    background:var(--bg-subtle);
+    margin-left:10px;
+  }
+  .row-meta-loading { color:var(--muted-soft); font-style:italic; }
+  .row-meta-clear   { color:var(--muted-soft); }
+
+  .row-right {
+    display:flex; align-items:center; gap:12px;
+    justify-content:flex-end;
+  }
+  .row-chev  {
+    font-family:'Geist Mono',monospace;
+    color:var(--muted-softer); font-size:18px;
+    line-height:1;
+    transition:color .12s, transform .12s;
+  }
+  .table-row:hover .row-chev,
+  .table-row:focus-visible .row-chev {
+    color:var(--accent); transform:translateX(2px);
+  }
+
+  /* ── FILTER PILL ─────────────────────────────────────────────────── */
+  .filter-pill { transition:background .12s, border-color .12s; }
+  .filter-pill:hover { background:var(--bg); border-color:var(--ink); }
+  .filter-pill:focus-visible {
+    outline:none; border-color:var(--ink);
+    box-shadow:0 0 0 2px rgba(26,26,24,.12);
+  }
+  .filter-pill .caret { display:inline-block; transition:transform .15s; }
+  .filter-pill[aria-expanded="true"] .caret { transform:rotate(180deg); }
+
+  .filter-option:focus-visible {
+    outline:none; background:var(--bg);
+    box-shadow:inset 2px 0 0 var(--ink);
+  }
+  .filter-option[aria-selected="true"] {
+    background:var(--accent-soft); color:var(--accent); font-weight:500;
+  }
+
+  /* ── EMPTY + LOADING STATES ──────────────────────────────────────── */
+  .empty-state {
+    padding:48px 32px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .empty-state .empty-icon {
+    font-size:28px; line-height:1; color:var(--muted-soft);
+  }
+  .empty-state .empty-title { font-size:14px; font-weight:500; color:var(--ink); }
+  .empty-state .empty-msg {
+    font-size:13px; color:var(--muted); max-width:340px; line-height:1.5;
+  }
+  .empty-state .btn { margin-top:6px; }
+  .loading-text {
+    padding:48px 32px; text-align:center;
+    font-size:13px; color:var(--muted);
+    font-family:'Geist Mono',monospace; letter-spacing:.05em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .table-row, .row-chev, .filter-pill, .filter-pill .caret { transition:none; }
+    .table-row:hover .row-chev,
+    .table-row:focus-visible .row-chev { transform:none; }
+  }
+
+  /* ── table-row--safe: non-clickable ─────────────────────── */
   .table-row--safe { cursor:default; }
   .table-row--safe:hover { background:inherit; }
-  .table-row--safe .row-line { color:var(--muted); }
-  .row-line  { font-size:14px; font-weight:500; }
-  .row-right { display:flex; justify-content:flex-end; }
+  .table-row--safe .row-id { color:var(--muted); }
+
+  /* ── table locked during sim run ───────────────────────── */
+  .table-locked {
+    pointer-events:none !important;
+    opacity:.35;
+    transition:opacity .2s;
+    user-select:none;
+  }
+
+  /* ── sim button cancel state ────────────────────────────── */
+  .sim-btn.cancelling {
+    background:#fde8e8;
+    border-color:#e05555;
+    color:#7a1f1f;
+    animation:none;
+  }
+  .sim-btn.cancelling:hover { opacity:.88; transform:scale(1.04); }
 
   /* ── SIMULATE DEFECT BUTTON ─────────────────────────────── */
   @keyframes pulse-border {
     0%,100% { box-shadow: 0 0 0 0 rgba(3,192,74,.40); }
     50%      { box-shadow: 0 0 0 12px rgba(3,192,74,0); }
   }
-  .sim-btn-wrap { display:flex; justify-content:center; }
+  .sim-btn-wrap { display:flex; justify-content:center; margin-bottom:24px; }
   .sim-btn {
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:6px;
-    width:140px; height:140px; border-radius:50%;
+    gap:6px; width:140px; height:140px; border-radius:50%;
     background:#99EDC3; color:#000;
     border:2.5px solid #03C04A;
     font-size:13px; font-weight:700; letter-spacing:.02em;
@@ -71,32 +255,24 @@
   /* ── SIM LIVE PANEL ─────────────────────────────────────── */
   .sim-panel {
     background:#111110; border-radius:var(--radius);
-    padding:20px 24px; margin-bottom:16px;
+    padding:20px 24px; margin-bottom:20px;
   }
   .sim-stages {
     display:flex; align-items:center; gap:8px;
     padding-bottom:14px; margin-bottom:14px;
     border-bottom:1px solid rgba(255,255,255,.08);
   }
-  .sim-stage {
-    font-size:13px; font-weight:500;
-    color:#444; transition:color .2s;
-  }
+  .sim-stage { font-size:13px; font-weight:500; color:#444; transition:color .2s; }
   .sim-stage.active { color:#f5c542; }
   .sim-stage.done   { color:#52bf41; }
   .sim-sep { color:#2e2e2c; font-size:13px; }
-  .sim-status {
-    font-size:14px; color:#9e9c99; line-height:1.5;
-  }
+  .sim-status { font-size:14px; color:#9e9c99; line-height:1.5; }
   .sim-status .dot {
-    display:inline-block; width:7px; height:7px;
-    border-radius:50%; background:#f5c542;
-    margin-right:8px; animation:blink .9s ease-in-out infinite;
+    display:inline-block; width:7px; height:7px; border-radius:50%;
+    background:#f5c542; margin-right:8px;
+    animation:blink .9s ease-in-out infinite;
   }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
-
-  /* ── TABLE LOCK ─────────────────────────────────────────── */
-  .table-locked { pointer-events:none; opacity:.4; transition:opacity .2s; }
 
   /* ── TOAST ──────────────────────────────────────────────── */
   .sim-toast {
@@ -110,38 +286,60 @@
     transition:opacity .3s, transform .3s; z-index:999;
   }
   .sim-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  .sim-toast.success {
-    background:#d6f5e3; color:#145c2e;
-    border:1.5px solid #03C04A;
-  }
-  .sim-toast.fail {
-    background:#fde8e8; color:#7a1f1f;
-    border:1.5px solid #e05555;
-  }
+  .sim-toast.success { background:#d6f5e3; color:#145c2e; border:1.5px solid #03C04A; }
+  .sim-toast.fail    { background:#fde8e8; color:#7a1f1f; border:1.5px solid #e05555; }
 </style>
 </head>
 <body>
 
 <nav class="nav">
-  <span class="nav-brand">Maridian Group</span>
-  <span class="nav-sep">·</span>
-  <span class="nav-role">Line Operator Portal</span>
+  <div class="nav-left">
+    <span class="nav-brand">Maridian Group</span>
+    <span class="nav-sep">·</span>
+    <span class="nav-role">Line Operator Portal</span>
+  </div>
+  <div class="nav-right">
+    <span id="nav-user" class="nav-user" hidden>Signed in as <span class="nav-user-name" id="nav-user-name"></span></span>
+  </div>
 </nav>
 
 <div class="portal-body">
-  <div class="portal-header">
-    <div class="eyebrow">Production Line Status</div>
-    <h1>Production Lines</h1>
+  <div class="portal-header-row">
+    <div class="portal-header">
+      <div class="eyebrow">Production Line Status</div>
+      <h1>Production Lines</h1>
+    </div>
+
+    <!-- Tier 2: stat strip, inline with the title -->
+    <div class="stat-strip" id="stat-strip" aria-label="Production summary">
+      <div class="stat-tile is-loading" id="stat-running">
+        <div class="stat-value">
+          <span class="stat-num">·</span><span class="stat-of"></span>
+        </div>
+        <div class="stat-label">Lines running</div>
+      </div>
+      <div class="stat-tile is-loading" id="stat-action">
+        <div class="stat-value"><span class="stat-num">·</span></div>
+        <div class="stat-label">Action required</div>
+      </div>
+      <div class="stat-tile is-loading" id="stat-problems">
+        <div class="stat-value"><span class="stat-num">·</span></div>
+        <div class="stat-label">Active problems</div>
+      </div>
+      <div class="stat-tile is-loading" id="stat-breaches">
+        <div class="stat-value"><span class="stat-num">·</span></div>
+        <div class="stat-label">SLA breaches</div>
+      </div>
+    </div>
   </div>
 
-  <div class="sim-btn-wrap" style="margin-bottom:24px">
+  <div class="sim-btn-wrap">
     <button id="agent-trigger-btn" class="sim-btn" onclick="triggerDefect()">
       <span class="sim-icon">▶</span>
       <span>Simulate<br>Defect</span>
     </button>
   </div>
 
-  <!-- Live pipeline panel — hidden until a run starts -->
   <div id="sim-panel" class="sim-panel" style="display:none">
     <div class="sim-stages">
       <span class="sim-stage" id="stage-triage">Assess</span>
@@ -154,7 +352,6 @@
     </div>
     <div id="sim-status" class="sim-status"></div>
   </div>
-
   <div id="sim-toast" class="sim-toast"></div>
 
   <div class="card table-card">
@@ -163,86 +360,313 @@
       <div class="th-right">
         <span class="th">Status</span>
         <div class="filter-wrap">
-          <button class="filter-pill" onclick="toggleFilter()">
-            <span id="filter-label">All</span> ▾
+          <button class="filter-pill" id="filter-btn"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="filter-dd">
+            <span id="filter-label">All</span>
+            <span class="caret" aria-hidden="true">▾</span>
           </button>
-          <div id="filter-dd" class="filter-dropdown">
-            <div class="filter-option active" onclick="setFilter('all',this)">All</div>
-            <div class="filter-option" onclick="setFilter('safe',this)">Safe</div>
-            <div class="filter-option" onclick="setFilter('action',this)">Action Required</div>
+          <div id="filter-dd" class="filter-dropdown" role="listbox" aria-label="Filter lines by status">
+            <div class="filter-option" role="option" aria-selected="true"  tabindex="-1" data-val="all">All</div>
+            <div class="filter-option" role="option" aria-selected="false" tabindex="-1" data-val="safe">Safe</div>
+            <div class="filter-option" role="option" aria-selected="false" tabindex="-1" data-val="action">Action Required</div>
           </div>
         </div>
       </div>
     </div>
-    <div id="table-body"></div>
+    <div class="table-scroll" id="table-scroll">
+      <div id="table-body" class="table-body" aria-live="polite"></div>
+    </div>
   </div>
 </div>
 
 <script>
-  const API_BASE = 'http://localhost:8001';
-  const lineId   = 'LINE-1';
-
+  // Local dev hits localhost:8001; production (Vercel) hits Railway.
+  const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:8001'
+    : 'https://fgf-sentinel-api-production.up.railway.app';
+  // line state: { id, safe, problems[], topProblem, topImpact }
   let lines = [];
   let currentFilter = 'all';
 
+  // ── Username from login (graceful fallback) ───────────────────────
+  try {
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
+    if (u) {
+      document.getElementById('nav-user-name').textContent = u;
+      document.getElementById('nav-user').hidden = false;
+    }
+  } catch (e) { /* localStorage unavailable, nav stays clean */ }
+
+  // ── Load lines, then enrich each in parallel ──────────────────────
   async function loadLines() {
     const body = document.getElementById('table-body');
-    body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Loading…</div>';
+    body.innerHTML = '<div class="loading-text">Loading lines…</div>';
+    updateScrollFades();
+    resetTiles();
     try {
-      const data = await fetch(`${API_BASE}/lines`).then(r => r.json());
-      lines = data.map(r => ({ id: r.line_id, safe: r.status === 'safe' }));
+      const res = await fetch(`${API}/lines`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      lines = data.map(r => ({
+        id: r.line_id,
+        safe: r.status === 'safe',
+        problems: null,      // null = still loading; [] = loaded, no problems
+        topProblem: null,    // populated for action-required lines
+        topImpact: null,     // /impact result for top problem (defect_rate_pct, sla_breached, customer_name)
+      }));
       render();
-    } catch {
-      body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Unable to load lines — is the API running?</div>';
+      enrich();              // async, updates rows + tiles as it goes
+    } catch (err) {
+      body.innerHTML = `
+        <div class="empty-state" role="status">
+          <div class="empty-icon" aria-hidden="true">⚠</div>
+          <div class="empty-title">Unable to load lines</div>
+          <div class="empty-msg">Check that the API is running on port 8001 and try again.</div>
+          <button class="btn btn-ghost" id="retry-btn" type="button">Retry</button>
+        </div>`;
+      updateScrollFades();
+      document.getElementById('retry-btn').addEventListener('click', loadLines);
     }
   }
 
+  // Fetch /problems for every line in parallel, then /impact for the top
+  // problem on each action-required line. Updates DOM as it arrives.
+  async function enrich() {
+    // Step 1: problems per line
+    await Promise.all(lines.map(async line => {
+      try {
+        const res = await fetch(`${API}/lines/${line.id}/problems`);
+        line.problems = res.ok ? await res.json() : [];
+      } catch { line.problems = []; }
+    }));
+
+    // For action-required lines, fetch impact on each problem in parallel,
+    // then keep the one with the highest defect rate as the row's "top problem".
+    await Promise.all(lines.filter(l => !l.safe && l.problems.length).map(async line => {
+      const impacts = await Promise.all(line.problems.map(p =>
+        fetch(`${API}/problems/${p.problem_id}/impact`)
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null)
+      ));
+      // Pair each problem with its impact (skip errors).
+      const ranked = line.problems
+        .map((p, i) => ({ problem: p, impact: impacts[i] }))
+        .filter(x => x.impact && !x.impact.error)
+        .sort((a, b) => (b.impact.defect_rate_pct ?? 0) - (a.impact.defect_rate_pct ?? 0));
+      if (ranked.length) {
+        line.topProblem = ranked[0].problem;
+        line.topImpact = ranked[0].impact;
+      } else {
+        // Couldn't compute impact for any problem; fall back to the first one.
+        line.topProblem = line.problems[0];
+      }
+    }));
+
+    render();
+    updateTiles();
+  }
+
+  // ── Render the table ──────────────────────────────────────────────
   function render() {
     const body = document.getElementById('table-body');
+    const filtered = lines.filter(r =>
+      currentFilter === 'all' || (currentFilter === 'safe' ? r.safe : !r.safe)
+    );
+
+    if (!filtered.length) {
+      const label = currentFilter === 'safe' ? 'Safe' : 'Action Required';
+      body.innerHTML = `
+        <div class="empty-state" role="status">
+          <div class="empty-title">No lines match the "${label}" filter</div>
+          <div class="empty-msg">Adjust the filter to see all production lines.</div>
+          <button class="btn btn-ghost" id="clear-filter-btn" type="button">Clear filter</button>
+        </div>`;
+      document.getElementById('clear-filter-btn').addEventListener('click', () => setFilterValue('all'));
+      updateScrollFades();
+      return;
+    }
+
     body.innerHTML = '';
-    lines
-      .filter(r => currentFilter === 'all' || (currentFilter === 'safe' ? r.safe : !r.safe))
-      .forEach(r => {
-        const el = document.createElement(r.safe ? 'div' : 'a');
-        el.className = 'table-row' + (r.safe ? ' table-row--safe' : '');
-        if (!r.safe) el.href = `line-detail.html?line=${r.id}`;
-        el.innerHTML = `
-          <span class="row-line">${r.id}</span>
-          <div class="row-right">
-            <span class="chip ${r.safe ? 'chip-green' : 'chip-amber'}">
-              ${r.safe ? 'Safe' : 'Action Required'}
-            </span>
+    filtered.forEach(r => {
+      const a = document.createElement('a');
+      a.className = 'table-row';
+      a.href = `line-detail.html?line=${r.id}`;
+      const statusLabel = r.safe ? 'Safe' : 'Action Required';
+
+      // Subtitle: the one-line story for this row.
+      let meta = '';
+      let ariaExtra = '';
+      if (r.safe) {
+        meta = `<div class="row-meta row-meta-clear">All clear</div>`;
+      } else if (r.problems === null) {
+        meta = `<div class="row-meta row-meta-loading">Loading…</div>`;
+      } else if (!r.problems.length) {
+        meta = `<div class="row-meta">Status flagged, no problem record</div>`;
+      } else if (r.topProblem && r.topImpact) {
+        const t        = r.topImpact;
+        const product  = esc(r.topProblem.product_name || r.topProblem.sku_id || 'Unknown product');
+        const customer = esc(t.customer_name || 'Unknown customer');
+        const rateCls  = t.sla_breached ? 'meta-rate is-breach' : 'meta-rate';
+        const rateTxt  = (t.defect_rate_pct ?? 0).toFixed(1) + '%';
+        const breachTag = t.sla_breached ? `<span class="meta-breach-tag">SLA breached</span>` : '';
+        const moreTag  = r.problems.length > 1 ? `<span class="meta-more">+${r.problems.length - 1} more</span>` : '';
+        meta = `
+          <div class="row-meta">
+            <span class="meta-lead">${product}</span>
+            <span class="meta-sep">·</span>
+            <span>${customer}</span>
+            <span class="meta-sep">·</span>
+            <span class="${rateCls}">${rateTxt}</span>
+            ${breachTag}
+            ${moreTag}
           </div>`;
-        body.appendChild(el);
-      });
+        ariaExtra = `, ${r.topProblem.product_name || ''} for ${t.customer_name || ''}, ${rateTxt} defect rate${t.sla_breached ? ', SLA breached' : ''}`;
+      } else if (r.topProblem) {
+        const product = esc(r.topProblem.product_name || r.topProblem.sku_id || 'Unknown product');
+        const moreTag = r.problems.length > 1 ? `<span class="meta-more">+${r.problems.length - 1} more</span>` : '';
+        meta = `
+          <div class="row-meta">
+            <span class="meta-lead">${product}</span>
+            ${moreTag}
+          </div>`;
+      } else {
+        const n = r.problems.length;
+        meta = `<div class="row-meta">${n} active problem${n === 1 ? '' : 's'}</div>`;
+      }
+
+      a.setAttribute('aria-label', `Open ${r.id}, ${statusLabel}${ariaExtra}`);
+      a.innerHTML = `
+        <div>
+          <div class="row-id">${r.id}</div>
+          ${meta}
+        </div>
+        <div class="row-right">
+          <span class="chip ${r.safe ? 'chip-green' : 'chip-amber'}" aria-hidden="true">${statusLabel}</span>
+          <span class="row-chev" aria-hidden="true">›</span>
+        </div>`;
+      body.appendChild(a);
+    });
+    updateScrollFades();
   }
 
-  function toggleFilter() {
-    document.getElementById('filter-dd').classList.toggle('open');
+  // ── Scroll-edge fade hints ────────────────────────────────────────
+  function updateScrollFades() {
+    const wrap = document.getElementById('table-scroll');
+    const body = document.getElementById('table-body');
+    if (!wrap || !body) return;
+    const overflowing = body.scrollHeight > body.clientHeight + 1;
+    const atTop       = body.scrollTop <= 1;
+    const atBottom    = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+    wrap.classList.toggle('has-scroll-top',    overflowing && !atTop);
+    wrap.classList.toggle('has-scroll-bottom', overflowing && !atBottom);
+  }
+  document.getElementById('table-body').addEventListener('scroll', updateScrollFades, { passive: true });
+  window.addEventListener('resize', updateScrollFades);
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
   }
 
-  function setFilter(val, el) {
-    currentFilter = val;
-    document.querySelectorAll('.filter-option').forEach(o => o.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('filter-label').textContent = el.textContent.trim();
+  // ── Stat tiles ────────────────────────────────────────────────────
+  function resetTiles() {
+    ['stat-running','stat-action','stat-problems','stat-breaches'].forEach(id => {
+      const tile = document.getElementById(id);
+      tile.classList.add('is-loading');
+      tile.classList.remove('is-alert','is-critical');
+      tile.querySelector('.stat-num').textContent = '·';
+      const of = tile.querySelector('.stat-of');
+      if (of) of.textContent = '';
+    });
+  }
+
+  function updateTiles() {
+    const total       = lines.length;
+    const safe        = lines.filter(l => l.safe).length;
+    const action      = lines.filter(l => !l.safe).length;
+    const problems    = lines.reduce((sum, l) => sum + (l.problems?.length || 0), 0);
+    // SLA breaches: counted as lines whose top problem (highest defect rate)
+    // has sla_breached=true. Approximation, since we only fetched impact
+    // for the top problem on each line, not every problem.
+    const breachedLines = lines.filter(l => l.topImpact?.sla_breached).length;
+
+    const setTile = (id, num, opts = {}) => {
+      const tile = document.getElementById(id);
+      tile.classList.remove('is-loading');
+      tile.querySelector('.stat-num').textContent = num;
+      const of = tile.querySelector('.stat-of');
+      if (of) of.textContent = opts.of || '';
+      tile.classList.toggle('is-alert',    !!opts.alert);
+      tile.classList.toggle('is-critical', !!opts.critical);
+    };
+
+    setTile('stat-running',  safe, { of: `of ${total}` });
+    setTile('stat-action',   action, { alert: action > 0 });
+    setTile('stat-problems', problems, { alert: problems > 0 });
+    setTile('stat-breaches', breachedLines, { critical: breachedLines > 0 });
+  }
+
+  // ── Filter dropdown ───────────────────────────────────────────────
+  function openFilter() {
+    document.getElementById('filter-dd').classList.add('open');
+    document.getElementById('filter-btn').setAttribute('aria-expanded', 'true');
+    const sel = document.querySelector('.filter-option[aria-selected="true"]');
+    if (sel) sel.focus();
+  }
+  function closeFilter() {
     document.getElementById('filter-dd').classList.remove('open');
+    document.getElementById('filter-btn').setAttribute('aria-expanded', 'false');
+  }
+  function toggleFilter() {
+    const open = document.getElementById('filter-dd').classList.contains('open');
+    if (open) closeFilter(); else openFilter();
+  }
+  function setFilterValue(val) {
+    currentFilter = val;
+    const label = { all:'All', safe:'Safe', action:'Action Required' }[val] || 'All';
+    document.getElementById('filter-label').textContent = label;
+    document.querySelectorAll('.filter-option').forEach(o => {
+      const isSel = o.dataset.val === val;
+      o.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      o.classList.toggle('active', isSel);
+    });
+    closeFilter();
     render();
   }
 
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.filter-wrap'))
-      document.getElementById('filter-dd').classList.remove('open');
+  document.getElementById('filter-btn').addEventListener('click', toggleFilter);
+  document.querySelectorAll('.filter-option').forEach(o => {
+    o.addEventListener('click', () => setFilterValue(o.dataset.val));
+    o.addEventListener('keydown', (e) => {
+      const opts = Array.from(document.querySelectorAll('.filter-option'));
+      const idx = opts.indexOf(e.target);
+      if (e.key === 'ArrowDown') { e.preventDefault(); opts[(idx + 1) % opts.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); opts[(idx - 1 + opts.length) % opts.length].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFilterValue(e.target.dataset.val); document.getElementById('filter-btn').focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeFilter(); document.getElementById('filter-btn').focus(); }
+    });
   });
 
-  /* ── helpers ───────────────────────────────────────────── */
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.filter-wrap')) closeFilter();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeFilter();
+  });
+
+  // ── Simulate Defect ──────────────────────────────────────
   const STAGES = ['triage','options','scorer','decision'];
+  let _simAbort = null; // active AbortController, null when idle
 
   function setStatus(msg) {
     document.getElementById('sim-status').innerHTML =
       `<span class="dot"></span>${msg}`;
   }
-
   function simStage(name) {
     STAGES.forEach(s => {
       const el = document.getElementById('stage-' + s);
@@ -251,77 +675,78 @@
       el.className = 'sim-stage' + (s === name ? ' active' : idx < cur ? ' done' : '');
     });
   }
-
   function allStagesDone() {
-    STAGES.forEach(s => {
-      const el = document.getElementById('stage-' + s);
-      if (el) el.className = 'sim-stage done';
-    });
+    STAGES.forEach(s => { const el = document.getElementById('stage-' + s); if (el) el.className = 'sim-stage done'; });
     document.getElementById('sim-status').innerHTML = '';
   }
-
   function showToast(msg, type) {
     const t = document.getElementById('sim-toast');
     t.textContent = msg;
     t.className = 'sim-toast ' + type + ' show';
     setTimeout(() => { t.className = 'sim-toast ' + type; }, 7000);
   }
-
   function lockUI(on) {
     document.querySelector('.table-card').classList.toggle('table-locked', on);
-    const filterBtn = document.querySelector('.filter-wrap button');
+    const filterBtn = document.getElementById('filter-btn');
     if (filterBtn) filterBtn.disabled = on;
   }
-
+  function resetBtn(btn) {
+    btn.classList.remove('cancelling');
+    btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+  }
   const ACTION_LABELS = {
-    continue:      'Continue production',
-    warn:          'Issue a warning',
-    repack:        'Repack affected units',
-    route_b_grade: 'Route to B-grade',
-    extend_run:    'Extend the run',
-    escalate:      'Escalate to supervisor',
-    scrap:         'Scrap the batch',
+    continue:'Continue production', warn:'Issue a warning',
+    repack:'Repack affected units', route_b_grade:'Route to B-grade',
+    extend_run:'Extend the run', escalate:'Escalate to supervisor', scrap:'Scrap the batch',
   };
 
-  /* ── main ───────────────────────────────────────────────── */
   async function triggerDefect() {
     const btn   = document.getElementById('agent-trigger-btn');
     const panel = document.getElementById('sim-panel');
 
-    btn.disabled = true;
-    btn.innerHTML = '<span class="sim-icon" style="font-size:20px">●</span><span>Running…</span>';
+    // ── Cancel if already running ─────────────────────────
+    if (_simAbort) {
+      _simAbort.abort();
+      return;
+    }
+
+    // ── Start run ────────────────────────────────────────
+    _simAbort = new AbortController();
+    const { signal } = _simAbort;
+
+    btn.classList.add('cancelling');
+    btn.innerHTML = '<span class="sim-icon" style="font-size:22px">✕</span><span>Cancel</span>';
     panel.style.display = 'block';
     STAGES.forEach(s => document.getElementById('stage-' + s).className = 'sim-stage');
     setStatus('Detecting defect on the production line…');
     lockUI(true);
 
+    const targetLine = lines.find(l => !l.safe)?.id || 'LINE-1';
+
     try {
-      const simRes = await fetch(`${API_BASE}/sim/next-defect`, { method: 'POST' });
+      const simRes = await fetch(`${API}/sim/next-defect`, { method: 'POST', signal });
       if (!simRes.ok) throw new Error(`Simulator unavailable (${simRes.status})`);
       const event = await simRes.json();
-      event.line = lineId;
+      event.line = targetLine;
 
-      const defectLabel = event.defect_class.replace(/_/g, ' ');
-      setStatus(`Defect detected on ${event.line}: ${defectLabel}. Starting AI analysis…`);
+      setStatus(`Defect detected on ${event.line}: ${event.defect_class.replace(/_/g,' ')}. Starting AI analysis…`);
 
-      const streamRes = await fetch(`${API_BASE}/agent/process-defect/stream`, {
+      const streamRes = await fetch(`${API}/agent/process-defect/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(event),
+        signal,
       });
       if (!streamRes.ok) throw new Error(`Analysis service unavailable (${streamRes.status})`);
 
-      const reader  = streamRes.body.getReader();
+      const reader = streamRes.body.getReader();
       const decoder = new TextDecoder();
       let buf = '';
-
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         buf += decoder.decode(value, { stream: true });
-        const chunks = buf.split('\n\n');
-        buf = chunks.pop();
-
+        const chunks = buf.split('\n\n'); buf = chunks.pop();
         for (const chunk of chunks) {
           let evtType = '', evtData = '';
           for (const ln of chunk.split('\n')) {
@@ -329,61 +754,53 @@
             if (ln.startsWith('data:'))  evtData = ln.slice(5).trim();
           }
           if (!evtType && !evtData) continue;
-
-          let parsed = evtData;
-          try { parsed = JSON.parse(evtData); } catch {}
-          console.log('[agent]', evtType, parsed);
+          let parsed = evtData; try { parsed = JSON.parse(evtData); } catch {}
 
           if (evtType === 'agent_thinking') {
-            const agent = (parsed && parsed.agent) || '';
-            simStage(agent);
+            simStage((parsed && parsed.agent) || '');
             const msgs = {
               triage:   'Identifying what kind of defect this is and how serious it is…',
               options:  'Looking into what actions can be taken to fix this…',
               scorer:   'Weighing each option to find the most effective response…',
               decision: 'Selecting the best course of action and recording it…',
             };
-            setStatus(msgs[agent] || 'Processing…');
+            setStatus(msgs[(parsed && parsed.agent)] || 'Processing…');
           } else if (evtType === 'error') {
-            throw new Error((parsed && parsed.message) || 'Something went wrong during analysis');
+            throw new Error((parsed && parsed.message) || 'Something went wrong');
           } else if (evtType === 'done') {
             allStagesDone();
-            // Fetch the decision that was just logged and show it in the toast
             try {
-              const probs = await fetch(`${API_BASE}/lines/${lineId}/problems`)
-                .then(r => r.json());
+              const probs = await fetch(`${API}/lines/${targetLine}/problems`).then(r => r.json());
               if (probs.length) {
-                const dec = await fetch(`${API_BASE}/problems/${probs[0].problem_id}/decision`)
-                  .then(r => r.json());
+                const dec = await fetch(`${API}/problems/${probs[0].problem_id}/decision`).then(r => r.json());
                 if (dec.decision) {
-                  const action = ACTION_LABELS[dec.decision.recommended_action]
-                    || dec.decision.recommended_action;
-                  showToast(`AI recommendation for ${lineId}: ${action}`, 'success');
-                } else {
-                  showToast('Analysis complete — recommendation recorded for ' + lineId, 'success');
-                }
-              } else {
-                showToast('Analysis complete — recommendation recorded for ' + lineId, 'success');
-              }
-            } catch {
-              showToast('Analysis complete — recommendation recorded for ' + lineId, 'success');
-            }
+                  const action = ACTION_LABELS[dec.decision.recommended_action] || dec.decision.recommended_action;
+                  showToast(`AI recommendation for ${targetLine}: ${action}`, 'success');
+                } else { showToast('Analysis complete — recommendation recorded for ' + targetLine, 'success'); }
+              } else { showToast('Analysis complete — recommendation recorded for ' + targetLine, 'success'); }
+            } catch { showToast('Analysis complete — recommendation recorded for ' + targetLine, 'success'); }
+            _simAbort = null;
             lockUI(false);
-            btn.disabled = false;
-            btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+            resetBtn(btn);
+            loadLines();
             return;
           }
         }
       }
     } catch (err) {
-      console.warn('[triggerDefect]', err);
-      setStatus('');
-      showToast('Something went wrong — please try again', 'fail');
+      if (err.name === 'AbortError') {
+        // user cancelled — silent reset
+        document.getElementById('sim-panel').style.display = 'none';
+      } else {
+        console.warn('[triggerDefect]', err);
+        setStatus('');
+        showToast('Something went wrong — please try again', 'fail');
+      }
     }
 
+    _simAbort = null;
     lockUI(false);
-    btn.disabled = false;
-    btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+    resetBtn(btn);
   }
 
   loadLines();

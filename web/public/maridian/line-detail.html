@@ -3,637 +3,1062 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maridian Group — Line Detail</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Maridian Group · Line Detail</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   body { display:flex; flex-direction:column; min-height:100vh; }
 
-  /* ── LAYOUT ────────────────────────────────────────────────── */
+  /* ── PAGE BODY ───────────────────────────────────────────────── */
   .detail-body {
-    flex:1; padding:0 40px 48px;
-    max-width:1200px; margin:0 auto; width:100%;
+    flex:1; padding:24px 40px 96px;
+    max-width:1320px; margin:0 auto; width:100%;
   }
   .back-link {
     display:inline-flex; align-items:center; gap:6px;
     font-size:13px; color:var(--muted); cursor:pointer;
-    padding:20px 0 0; margin-bottom:16px; transition:color .15s;
+    margin-bottom:12px; transition:color .15s;
     text-decoration:none;
   }
   .back-link:hover { color:var(--ink); }
+  .back-link:focus-visible {
+    outline:none; color:var(--ink);
+    box-shadow:0 0 0 2px var(--ink); border-radius:var(--radius);
+  }
+
+  /* ── HEADER ROW: title + run analysis button ─────────────────── */
+  .detail-header {
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; margin-bottom:6px;
+  }
   .detail-title {
-    font-family:'Fraunces',serif; font-weight:300; font-size:28px;
-    display:flex; align-items:center; gap:12px; margin-bottom:4px;
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:32px; letter-spacing:-.015em; line-height:1.05;
+    display:flex; align-items:baseline; gap:14px;
+  }
+  .detail-title .title-sub {
+    font-family:'Geist Mono',monospace; font-size:13px;
+    color:var(--muted-soft); font-weight:500;
+    letter-spacing:.04em;
+  }
+  .detail-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:.14em;
+    color:var(--accent); margin-bottom:4px;
+  }
+  .detail-summary {
+    font-size:14px; color:var(--muted); margin-top:8px; max-width:760px;
+    line-height:1.55;
   }
 
-  /* ── OUTER TABS ────────────────────────────────────────────── */
-  .outer-tabs {
-    display:flex; gap:24px;
-    border-bottom:1px solid var(--line); margin-top:16px;
+  /* ── AI RECOMMENDATION (the headline of the page) ────────────── */
+  .ai-strip-wrap { margin-top:20px; }
+  .ai-strip {
+    position:relative; overflow:hidden;
+    padding:22px 24px 22px 32px;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow-md);
+    display:grid;
+    grid-template-columns:minmax(280px, auto) minmax(0, 1fr) auto;
+    gap:28px; align-items:center;
   }
-  .outer-tab {
-    font-size:15px; padding-bottom:12px; cursor:pointer;
-    color:var(--muted-soft); border-bottom:2px solid transparent;
-    margin-bottom:-1px; transition:color .15s; user-select:none;
+  /* Left rail: 6px accent stripe tinted by the recommendation's urgency. */
+  .ai-strip::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:var(--muted-softer);
+    transition:background .2s;
   }
-  .outer-tab.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+  .ai-strip.is-action-amber::before { background:var(--amber-border); }
+  .ai-strip.is-action-red::before   { background:var(--red-border); }
+  .ai-strip.is-action-green::before { background:var(--green-border); }
 
-  /* ── CONTENT CARD ──────────────────────────────────────────── */
-  .content-card {
-    display:flex; border:1px solid var(--line);
-    border-radius:0 0 var(--radius-lg) var(--radius-lg);
-    box-shadow:var(--shadow); background:var(--card);
-    overflow:hidden; min-height:580px;
+  .ai-strip-left { display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .ai-strip-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--accent); text-transform:uppercase; letter-spacing:.14em;
+  }
+  .ai-strip-action-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .ai-strip-action-label {
+    font-family:'Fraunces',serif; font-weight:380;
+    font-size:34px; line-height:1; letter-spacing:-.02em;
+    color:var(--ink);
+  }
+  .ai-strip.is-action-amber .ai-strip-action-label { color:var(--amber-text); }
+  .ai-strip.is-action-red .ai-strip-action-label   { color:var(--red-text); }
+  .ai-strip.is-action-green .ai-strip-action-label { color:var(--green-text); }
+  .ai-strip-status-chip {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em;
+    padding:3px 9px; border-radius:var(--radius);
   }
 
-  /* ── SIDE MENU ─────────────────────────────────────────────── */
-  .side-menu {
-    width:200px; flex-shrink:0;
-    background:var(--bg); border-right:1px solid var(--line);
-    padding:20px 0;
-  }
-  .side-item {
-    display:flex; align-items:center;
-    padding:12px 20px; font-size:13px; cursor:pointer;
-    color:var(--muted); transition:all .12s;
-    border-left:3px solid transparent;
-  }
-  .side-item:hover { color:var(--ink); background:var(--accent-soft); }
-  .side-item.active {
-    color:var(--accent); font-weight:600;
-    background:var(--accent-soft); border-left-color:var(--accent);
-  }
-  .side-divider {
-    height:1px; background:var(--line);
-    margin:6px 16px;
-  }
-
-  /* ── CONTENT AREA ──────────────────────────────────────────── */
-  .content-area {
-    flex:1; display:none; flex-direction:column; overflow:hidden;
-  }
-  .content-area.active { display:flex; }
-
-  /* ── INNER TABS ────────────────────────────────────────────── */
-  .inner-tabs {
-    display:flex; border-bottom:1px solid var(--line);
-    background:#fafaf8; padding:0 24px; flex-shrink:0;
-  }
-  .inner-tab {
-    font-size:13px; padding:14px 14px 12px; cursor:pointer;
-    color:var(--muted-soft); border-bottom:2px solid transparent;
-    margin-bottom:-1px; white-space:nowrap; transition:color .15s; user-select:none;
-  }
-  .inner-tab.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
-
-  /* ── INFO FIELD ────────────────────────────────────────────── */
-  .info-field { flex:1; padding:20px 24px; display:none; flex-direction:column; }
-  .info-field.active { display:flex; }
-  .info-scroll-box {
-    flex:1; background:var(--bg); border:1px solid var(--line);
-    border-radius:var(--radius); overflow-y:auto; padding:16px 20px;
-    font-size:13px; color:var(--muted); line-height:1.75; min-height:200px;
-  }
-  .info-scroll-box::-webkit-scrollbar { width:4px; }
-  .info-scroll-box::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
-
-  /* ── DECIDE / NOTIFY / WRITE ───────────────────────────────── */
-  .action-wrap {
-    flex:1; padding:20px 24px;
-    display:flex; flex-direction:column; gap:16px; overflow-y:auto;
-  }
-  .action-wrap::-webkit-scrollbar { width:4px; }
-  .action-wrap::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
-
-  .section-label {
-    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
-    text-transform:uppercase; letter-spacing:.1em; color:var(--muted-soft);
+  .ai-strip-mid { min-width:0; padding-left:8px; border-left:1px solid var(--line); }
+  .ai-strip-reason-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--muted-soft); text-transform:uppercase; letter-spacing:.12em;
     margin-bottom:6px;
   }
-  .scrollable-table { overflow-y:auto; max-height:220px; border:1px solid var(--line); border-radius:var(--radius); }
-  .scrollable-table::-webkit-scrollbar { width:4px; }
-  .scrollable-table::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
-
-  .detail-box {
-    background:var(--bg); border:1px solid var(--line);
-    border-radius:var(--radius); padding:14px 20px;
-    font-size:13px; color:var(--muted); line-height:1.75;
-    min-height:100px; max-height:160px; overflow-y:auto;
+  .ai-strip-reason {
+    font-size:14px; color:var(--ink); line-height:1.55;
+    overflow:hidden; cursor:pointer;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+    transition:max-height .2s ease;
   }
-  .detail-box::-webkit-scrollbar { width:4px; }
-  .detail-box::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
-
-  .form-row { display:flex; flex-direction:column; gap:6px; }
-  .form-textarea {
-    width:100%; min-height:88px; padding:12px 14px;
-    background:var(--bg); border:1px solid var(--line-strong);
-    border-radius:var(--radius); font-size:13px; color:var(--ink);
-    resize:vertical; outline:none; line-height:1.6;
-    transition:border-color .15s;
+  .ai-strip-reason.is-expanded {
+    display:block;
+    -webkit-line-clamp:initial; -webkit-box-orient:initial;
   }
-  .form-textarea:focus { border-color:var(--ink); box-shadow:0 0 0 2px rgba(26,26,24,.06); }
-  .form-select {
-    width:280px; height:40px; padding:0 36px 0 14px;
-    background:var(--bg); border:1px solid var(--line-strong);
-    border-radius:var(--radius); font-size:13px; color:var(--ink);
-    outline:none; cursor:pointer; appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat:no-repeat; background-position:right 12px center;
-  }
-  .agg-field {
-    background:#f7f7f5; border:1px solid var(--line);
-    border-radius:var(--radius); padding:14px 16px;
-    font-size:12px; color:var(--muted); line-height:1.8;
-    font-family:'Geist Mono',monospace;
-  }
-  .form-footer { display:flex; justify-content:flex-end; padding-top:4px; }
 
-  .write-area {
-    flex:1; padding:16px 20px;
-    background:var(--card); border:1.5px solid rgba(26,26,24,.2);
-    border-radius:var(--radius); box-shadow:0 0 0 3px rgba(26,26,24,.05);
-    font-size:12px; color:var(--muted); line-height:1.75;
-    font-family:'Geist Mono',monospace;
-    overflow-y:auto; outline:none; white-space:pre-wrap; min-height:400px;
+  .ai-strip-actions { display:flex; flex-direction:column; gap:8px; flex-shrink:0; }
+  .ai-strip-actions .btn { min-width:120px; }
+  .ai-strip-empty {
+    color:var(--muted-soft); font-style:italic; font-size:13px;
   }
-  .write-area::-webkit-scrollbar { width:4px; }
-  .write-area::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
 
-  .write-header { display:flex; align-items:center; gap:10px; }
+  /* ── WORK SURFACE (two columns) ──────────────────────────────── */
+  .work-surface {
+    margin-top:20px;
+    display:grid; grid-template-columns:minmax(320px, 1fr) minmax(480px, 1.5fr);
+    align-items:stretch;
+    gap:20px;
+  }
 
-  /* ── F-T3 · API HEALTH PILL ─────────────────────────────────── */
-  .api-health {
-    margin-left:auto; display:inline-flex; align-items:center; gap:6px;
-    padding:4px 10px; border-radius:var(--radius); border:1px solid var(--line);
-    background:var(--card);
+  /* ── CONTEXT COLUMN (left) ───────────────────────────────────── */
+  .context-col {
+    display:flex; flex-direction:column; gap:12px;
+    min-width:0;
+  }
+  .context-section {
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .context-head {
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; background:var(--bg-subtle);
+    border:none; border-bottom:1px solid var(--line);
+    cursor:pointer; text-align:left;
     font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--ink);
+    transition:background .12s;
+  }
+  .context-head:hover { background:var(--accent-soft); }
+  .context-head:focus-visible {
+    outline:none; box-shadow:inset 0 0 0 2px var(--ink);
+  }
+  .context-head .caret {
+    transition:transform .15s; color:var(--muted-soft); font-size:14px;
+  }
+  .context-head[aria-expanded="false"] .caret { transform:rotate(-90deg); }
+  .context-head .head-label { display:flex; align-items:center; gap:10px; }
+  .context-head .head-tag {
+    padding:2px 7px; border-radius:var(--radius);
+    font-size:10px; font-weight:500; letter-spacing:.06em;
+  }
+  .context-body {
+    padding:16px 18px; font-size:13px; line-height:1.65; color:var(--muted);
+    overflow:hidden;
+    transition:max-height .25s ease, opacity .15s ease, padding .25s ease;
+    max-height:2000px;
+  }
+  .context-body strong { color:var(--ink); font-weight:500; }
+  .context-body[hidden] {
+    display:block; max-height:0; opacity:0;
+    padding-top:0; padding-bottom:0; border:none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .context-body { transition:none; }
+    .context-body[hidden] { display:none; }
+  }
+
+  /* Skeleton shimmer for first paint */
+  .skeleton-row {
+    height:10px; background:var(--bg-subtle); border-radius:var(--radius);
+    margin-bottom:8px; position:relative; overflow:hidden;
+  }
+  .skeleton-row::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+    transform:translateX(-100%);
+    animation:shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer { to { transform:translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-row::after { animation:none; }
+  }
+  .context-body .metric-row {
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding:6px 0; border-bottom:1px solid var(--line);
+  }
+  .context-body .metric-row:last-child { border-bottom:none; }
+  .context-body .metric-row .metric-label {
+    color:var(--muted-soft); font-size:12px;
+  }
+  .context-body .metric-row .metric-value {
+    color:var(--ink); font-weight:500;
+    font-variant-numeric:tabular-nums;
+  }
+  .context-body .metric-row .metric-value.is-breach { color:var(--red-text); }
+  .context-body .metric-row .metric-value.is-warn { color:var(--amber-text); }
+  .context-body .metric-row .metric-value.is-ok { color:var(--green-text); }
+  .context-body .body-list { margin:0; padding-left:0; list-style:none; }
+  .context-body .body-list li { padding:4px 0; }
+  .context-body .body-list li::before {
+    content:'·'; color:var(--muted-softer); margin-right:8px;
+  }
+  .context-body .impact-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .context-body .impact-card {
+    padding:10px 12px; background:var(--bg-subtle);
+    border-radius:var(--radius); border:1px solid var(--line);
+  }
+  .context-body .impact-card .impact-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:9px; font-weight:500;
+    color:var(--muted-soft); text-transform:uppercase; letter-spacing:.1em;
+    margin-bottom:4px;
+  }
+  .context-body .impact-card .impact-value {
+    font-family:'Fraunces',serif; font-weight:380;
+    font-size:20px; color:var(--ink); line-height:1.1;
+    font-variant-numeric:tabular-nums;
+  }
+  .context-body .impact-card .impact-value.is-breach { color:var(--red-text); }
+  .context-body .impact-card .impact-value.is-warn { color:var(--amber-text); }
+  .context-body .impact-card .impact-value.is-ok { color:var(--green-text); }
+  .context-body .impact-card .impact-note {
+    font-size:11px; color:var(--muted-soft); margin-top:4px;
+  }
+  .context-body .people-row {
+    display:grid; grid-template-columns:1fr auto; gap:10px;
+    padding:6px 0; align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .context-body .people-row:last-child { border-bottom:none; }
+  .context-body .people-name { color:var(--ink); font-weight:500; font-size:13px; }
+  .context-body .people-role { color:var(--muted-soft); font-size:11px; margin-top:1px; }
+  .context-body .people-station { color:var(--muted); font-size:11px; margin-top:1px; }
+
+  /* ── REASONING COLUMN (right) ────────────────────────────────── */
+  .reasoning-col {
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow);
+    overflow:hidden; display:flex; flex-direction:column;
+    height:100%; min-height:600px;
+  }
+  .reasoning-head {
+    padding:16px 20px; background:var(--bg-subtle);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:12px;
+  }
+  .reasoning-toggle {
+    margin-left:auto; background:none; border:none; cursor:pointer;
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
     text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); padding:4px 8px; border-radius:var(--radius);
+    transition:background .12s, color .12s;
   }
-  .api-health-dot {
-    width:8px; height:8px; border-radius:50%; flex-shrink:0;
+  .reasoning-toggle:hover { color:var(--ink); background:var(--card); }
+  .reasoning-toggle:focus-visible {
+    outline:none; box-shadow:0 0 0 2px var(--ink);
+  }
+  .reasoning-head-title {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--ink);
+  }
+  .reasoning-head-status {
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted-soft); letter-spacing:.06em;
+    text-transform:uppercase;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .reasoning-head-status::before {
+    content:''; width:6px; height:6px; border-radius:50%;
     background:var(--muted-softer);
-    transition:background .2s, box-shadow .2s;
   }
-  .api-health-unknown .api-health-dot { background:var(--muted-softer); }
-  .api-health-unknown .api-health-label { color:var(--muted); }
-  .api-health-ok      .api-health-dot {
+  .reasoning-head-status.is-streaming {
+    color:var(--accent);
+  }
+  .reasoning-head-status.is-streaming::before {
+    background:var(--accent);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  .reasoning-head-status.is-complete {
+    color:var(--green-text);
+  }
+  .reasoning-head-status.is-complete::before {
     background:#4caf27;
-    box-shadow:0 0 0 3px rgba(76,175,39,.18);
   }
-  .api-health-ok      .api-health-label { color:var(--green-text); }
-  .api-health-down    .api-health-dot {
-    background:#d33;
-    box-shadow:0 0 0 3px rgba(221,51,51,.22);
+  .reasoning-body {
+    flex:1; padding:20px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:12px;
+    scrollbar-width:thin;
+    scrollbar-color:var(--muted-softer) transparent;
   }
-  .api-health-down    .api-health-label { color:var(--red-text); }
+  .reasoning-body::-webkit-scrollbar { width:6px; }
+  .reasoning-body::-webkit-scrollbar-track { background:transparent; }
+  .reasoning-body::-webkit-scrollbar-thumb {
+    background:var(--muted-softer); border-radius:3px;
+  }
+
+  .reasoning-empty {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:40px 20px; text-align:center; gap:14px;
+    color:var(--muted);
+  }
+  .reasoning-empty {
+    cursor:pointer;
+    transition:opacity .15s;
+  }
+  .reasoning-empty:hover { opacity:.75; }
+  .reasoning-empty:hover .empty-mark {
+    border-color:var(--ink);
+    color:var(--ink);
+    border-style:solid;
+  }
+  .reasoning-empty .empty-mark {
+    width:48px; height:48px; border-radius:50%;
+    border:1.5px dashed var(--muted-softer);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted-soft); font-family:'Geist Mono',monospace;
+    font-size:18px; font-weight:500;
+    transition:border-color .15s, color .15s, border-style .15s;
+  }
+  .reasoning-empty .empty-title {
+    font-size:15px; font-weight:500; color:var(--ink);
+  }
+  .reasoning-empty .empty-msg {
+    font-size:13px; color:var(--muted); max-width:380px; line-height:1.55;
+  }
+
+  /* ── AGENT CARD (in reasoning timeline) ──────────────────────── */
+  .agent-card {
+    position:relative; padding:14px 16px;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--card); border-left-width:3px;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .agent-card.is-pending  { border-left-color:var(--muted-softer); opacity:.6; }
+  .agent-card.is-thinking { border-left-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
+  .agent-card.is-done     { border-left-color:var(--green-border); }
+  .agent-card.is-error    { border-left-color:var(--amber-border); background:var(--amber-bg); }
+
+  .agent-card-head {
+    display:flex; align-items:center; gap:10px; margin-bottom:6px;
+  }
+  .agent-monogram {
+    width:28px; height:28px; border-radius:var(--radius);
+    background:var(--bg-subtle); color:var(--muted);
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    display:flex; align-items:center; justify-content:center;
+    letter-spacing:.04em; flex-shrink:0;
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,.04), 0 1px 0 rgba(255,255,255,.6);
+  }
+  .agent-card.is-thinking .agent-monogram { background:var(--accent-soft); color:var(--accent); }
+  .agent-card.is-done .agent-monogram     { background:var(--green-bg); color:var(--green-text); }
+  .agent-name-wrap { display:flex; flex-direction:column; gap:2px; }
+  .agent-name {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--ink);
+  }
+  .agent-verb {
+    font-size:12px; color:var(--muted); font-weight:400;
+  }
+  #reasoning-body.is-technical .agent-verb { display:none; }
+  .agent-status {
+    font-family:'Geist Mono',monospace; font-size:10px; color:var(--muted-soft);
+    margin-left:auto; display:flex; align-items:center; gap:6px;
+  }
+  .agent-status .dot {
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--accent); animation:pulse 1.4s ease-in-out infinite;
+  }
+  .agent-card.is-done .agent-status .dot,
+  .agent-card.is-error .agent-status .dot,
+  .agent-card.is-pending .agent-status .dot { display:none; }
+
+  @keyframes pulse {
+    0%, 100% { opacity:.35; transform:scale(1); }
+    50%      { opacity:1;   transform:scale(1.25); }
+  }
+
+  .agent-card-body { display:flex; flex-direction:column; gap:8px; }
+  .tool-row {
+    display:flex; align-items:center; gap:8px;
+    padding:5px 8px; border-radius:var(--radius);
+    background:var(--bg); font-family:'Geist Mono',monospace;
+    font-size:11px; color:var(--muted); line-height:1.4;
+    overflow:hidden;
+  }
+  .tool-row .tool-arrow { color:var(--accent); flex-shrink:0; }
+  .tool-row .tool-name  { color:var(--ink); font-weight:500; font-family:'Geist',sans-serif; }
+  .tool-row .tool-args  {
+    color:var(--muted-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    flex:1; min-width:0;
+  }
+  .tool-row .tool-latency {
+    font-size:10px; color:var(--muted-soft);
+    padding:1px 6px; border-radius:var(--radius);
+    background:var(--card); border:1px solid var(--line);
+    flex-shrink:0;
+  }
+  /* Human view (default): hide raw args, latency badges, and code fences. */
+  #reasoning-body:not(.is-technical) .tool-row .tool-args,
+  #reasoning-body:not(.is-technical) .tool-row .tool-latency,
+  #reasoning-body:not(.is-technical) .thinking-text .code-fence,
+  #reasoning-body:not(.is-technical) .thinking-text .code-block {
+    display:none;
+  }
+  .tool-row .tool-result {
+    font-size:10px; padding:1px 6px; border-radius:var(--radius);
+    flex-shrink:0;
+  }
+  .tool-row .tool-result.ok    { background:var(--green-bg); color:var(--green-text); }
+  .tool-row .tool-result.err   { background:var(--red-bg); color:var(--red-text); }
+  .tool-row.is-pending .tool-spinner {
+    width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--muted-softer); border-top-color:var(--accent);
+    animation:spin .7s linear infinite; flex-shrink:0;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .agent-status .dot { animation:none; opacity:.7; }
+    .tool-row.is-pending .tool-spinner { animation:none; }
+  }
+  .thinking-text {
+    font-family:'Geist',sans-serif; font-size:12px;
+    color:var(--muted); line-height:1.6;
+    padding:8px 10px; background:var(--bg);
+    border-radius:var(--radius);
+    white-space:pre-wrap; word-break:break-word;
+    max-height:240px; overflow-y:auto;
+  }
+  .thinking-text::-webkit-scrollbar { width:4px; }
+  .thinking-text::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+  /* Hide raw JSON / code-fence blocks the agent emits, readable prose only. */
+  .thinking-text .code-fence {
+    display:block; margin-top:6px;
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted-soft);
+    cursor:pointer; user-select:none;
+  }
+  .thinking-text .code-fence::before { content:'▸ '; }
+  .thinking-text .code-fence[aria-expanded="true"]::before { content:'▾ '; }
+  .thinking-text .code-fence + .code-block {
+    display:none; margin-top:4px; padding:6px 8px;
+    background:var(--bg-subtle); border-radius:var(--radius);
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted); white-space:pre-wrap; word-break:break-word;
+    max-height:220px; overflow-y:auto;
+  }
+  .thinking-text .code-fence[aria-expanded="true"] + .code-block { display:block; }
+  .thinking-text .code-block::-webkit-scrollbar { width:4px; }
+  .thinking-text .code-block::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+
+  /* ── DECISION CARD (renders at the end of reasoning) ─────────── */
+  .decision-card {
+    margin-top:6px; padding:16px 18px;
+    background:var(--accent-soft); border:1px solid var(--accent);
+    border-radius:var(--radius-lg);
+  }
+  .decision-card-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--accent); text-transform:uppercase; letter-spacing:.12em;
+    margin-bottom:8px;
+  }
+  .decision-card-action-row {
+    display:flex; align-items:center; gap:12px; margin-bottom:10px;
+  }
+  .decision-card-action-row .chip { padding:4px 12px; font-size:12px; }
+  .decision-card-action-label {
+    font-family:'Fraunces',serif; font-size:22px; font-weight:380;
+    color:var(--ink); display:none;  /* kept hidden: chip carries the action name */
+  }
+  .decision-card-reason {
+    font-size:13px; color:var(--muted); line-height:1.6;
+  }
+  .decision-card-metrics {
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;
+    margin-top:12px;
+  }
+  .decision-card-metric {
+    padding:8px 10px; background:var(--card);
+    border:1px solid var(--line); border-radius:var(--radius);
+  }
+  .decision-card-metric .metric-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:9px; font-weight:500;
+    color:var(--muted-soft); text-transform:uppercase; letter-spacing:.1em;
+  }
+  .decision-card-metric .metric-num {
+    font-family:'Geist Mono',monospace; font-size:13px; font-weight:500;
+    color:var(--ink); margin-top:3px;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ── RECOVERY + DRAFT (breach path) ──────────────────────────── */
+  .breach-banner {
+    margin-top:16px; padding:12px 14px;
+    background:var(--red-bg); border:1px solid var(--red-border);
+    border-radius:var(--radius);
+    display:flex; align-items:center; gap:10px;
+    font-size:13px; color:var(--red-text); font-weight:500;
+  }
+  .recovery-card { margin-top:8px; }
+  .recovery-proposals {
+    display:flex; flex-direction:column; gap:8px; margin-top:10px;
+  }
+  .recovery-proposal {
+    padding:12px 14px; border:1px solid var(--line);
+    border-radius:var(--radius); background:var(--card);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .recovery-proposal.is-recommended {
+    border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft);
+  }
+  .recovery-proposal-head {
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .recovery-proposal-type {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.08em; color:var(--ink);
+  }
+  .recovery-proposal-rec-badge {
+    font-family:'Geist Mono',monospace; font-size:9px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em;
+    color:var(--accent); padding:2px 6px;
+    background:var(--accent-soft); border-radius:var(--radius);
+  }
+  .recovery-proposal-rationale {
+    font-size:12px; color:var(--muted); line-height:1.5;
+  }
+  .recovery-proposal-stats {
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+    padding-top:6px; border-top:1px solid var(--line);
+  }
+  .recovery-stat {
+    font-family:'Geist Mono',monospace; font-size:11px;
+    color:var(--muted); padding:3px 8px;
+    background:var(--bg-subtle); border-radius:var(--radius);
+    border:1px solid var(--line);
+  }
+  .recovery-stat strong { color:var(--ink); font-weight:500; }
+
+  .draft-card {
+    margin-top:10px; padding:14px 16px;
+    background:var(--card); border:1px solid var(--amber-border);
+    border-radius:var(--radius);
+  }
+  .draft-card-head {
+    display:flex; align-items:center; gap:8px; margin-bottom:10px;
+  }
+  .draft-card-title {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--ink);
+  }
+  .draft-badge {
+    font-family:'Geist Mono',monospace; font-size:9px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em;
+    color:var(--amber-text); padding:2px 7px;
+    background:var(--amber-bg); border:1px solid var(--amber-border);
+    border-radius:var(--radius);
+  }
+  .draft-subject {
+    font-size:13px; font-weight:500; color:var(--ink); margin-bottom:6px;
+  }
+  .draft-body {
+    font-size:13px; color:var(--muted); line-height:1.6;
+    padding:10px 12px; background:var(--bg);
+    border-radius:var(--radius); white-space:pre-wrap;
+    border-left:3px solid var(--amber-border);
+  }
+  .draft-footer {
+    margin-top:10px; display:flex; align-items:center; gap:8px;
+  }
+  .draft-disabled-note {
+    font-size:11px; color:var(--muted-soft); font-style:italic;
+  }
+
+  /* ── OVERRIDE MODAL ──────────────────────────────────────────── */
+  .modal-backdrop {
+    position:fixed; inset:0; background:rgba(0,0,0,.4);
+    z-index:9000; display:none; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .modal-backdrop.is-open { display:flex; }
+  .modal {
+    background:var(--card); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-lg); width:100%; max-width:600px;
+    max-height:90vh; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .modal-head {
+    padding:18px 24px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-title {
+    font-family:'Fraunces',serif; font-weight:380; font-size:20px;
+  }
+  .modal-close {
+    background:none; border:none; font-size:18px; color:var(--muted);
+    cursor:pointer; padding:4px 8px; border-radius:var(--radius);
+  }
+  .modal-close:hover { color:var(--ink); background:var(--bg); }
+  .modal-close:focus-visible {
+    outline:none; box-shadow:0 0 0 2px var(--ink);
+  }
+  .modal-body {
+    padding:20px 24px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .modal-section-label {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--muted-soft);
+    margin-bottom:8px;
+  }
+  .modal-section-required::after {
+    content:' *'; color:var(--red-text);
+  }
+  .override-action-list {
+    display:flex; flex-direction:column; gap:6px;
+    max-height:240px; overflow-y:auto;
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:4px;
+  }
+  .override-action-list::-webkit-scrollbar { width:6px; }
+  .override-action-list::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:3px; }
+  .override-action-item {
+    display:grid; grid-template-columns:auto 1fr auto; gap:10px;
+    padding:10px 12px; border-radius:var(--radius);
+    cursor:pointer; transition:background .12s;
+    border:1px solid transparent;
+  }
+  .override-action-item:hover { background:var(--bg); }
+  .override-action-item.is-selected {
+    background:var(--accent-soft); border-color:var(--accent);
+  }
+  .override-action-item.is-ai-pick {
+    opacity:.55; cursor:not-allowed;
+  }
+  .override-action-item input[type="radio"] {
+    accent-color:var(--ink); flex-shrink:0;
+  }
+  .override-action-item .action-name {
+    font-size:13px; font-weight:500; color:var(--ink);
+  }
+  .override-action-item .action-work {
+    font-size:12px; color:var(--muted); margin-top:2px;
+  }
+  .override-action-item .action-ai-tag {
+    font-family:'Geist Mono',monospace; font-size:9px; color:var(--accent);
+    text-transform:uppercase; letter-spacing:.08em;
+    background:var(--accent-soft); padding:2px 6px; border-radius:var(--radius);
+  }
+  .preset-chips {
+    display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;
+  }
+  .preset-chip {
+    font-size:11px; padding:4px 10px;
+    background:var(--bg-subtle); border:1px solid var(--line);
+    border-radius:var(--radius); cursor:pointer;
+    color:var(--ink); transition:background .12s;
+  }
+  .preset-chip:hover { background:var(--accent-soft); }
+  .preset-chip:focus-visible {
+    outline:none; box-shadow:0 0 0 2px var(--ink);
+  }
+  .reason-textarea {
+    width:100%; min-height:90px; padding:10px 12px;
+    background:var(--bg); border:1px solid var(--line-strong);
+    border-radius:var(--radius); font-size:13px; color:var(--ink);
+    resize:vertical; outline:none; line-height:1.5;
+    font-family:inherit;
+  }
+  .reason-textarea:focus { border-color:var(--ink); box-shadow:0 0 0 2px rgba(26,26,24,.08); }
+  .reason-counter {
+    text-align:right; font-size:11px; color:var(--muted-soft); margin-top:4px;
+    font-family:'Geist Mono',monospace;
+  }
+  .reason-counter.is-warn { color:var(--amber-text); }
+  .modal-foot {
+    padding:14px 24px; border-top:1px solid var(--line);
+    display:flex; gap:8px; justify-content:flex-end;
+  }
+  .modal-foot .btn:disabled,
+  .btn:disabled {
+    opacity:.45; cursor:not-allowed; pointer-events:none;
+  }
+
+  /* ── AUDIT TRAIL LINE (sits under the AI strip) ──────────────── */
+  .audit-line {
+    margin-top:8px; padding:8px 16px;
+    font-size:12px; color:var(--muted);
+    background:var(--bg-subtle); border:1px solid var(--line);
+    border-radius:var(--radius);
+    font-family:'Geist Mono',monospace; letter-spacing:.02em;
+  }
+  .audit-line .audit-reason { color:var(--ink); font-style:italic; }
+  .audit-line strong { color:var(--ink); font-weight:500; }
+
+  /* ── FOOTER DOCK (Notify + Incident Report) ──────────────────── */
+  .footer-dock {
+    margin-top:20px;
+    display:grid; grid-template-columns:1fr 1fr; gap:20px;
+  }
+  .dock-card {
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .dock-head {
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px; background:var(--bg-subtle);
+    border:none; border-bottom:1px solid var(--line);
+    cursor:pointer; text-align:left;
+    transition:background .12s;
+  }
+  .dock-head:hover { background:var(--accent-soft); }
+  .dock-head:focus-visible {
+    outline:none; box-shadow:inset 0 0 0 2px var(--ink);
+  }
+  .dock-head-title {
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--ink);
+  }
+  .dock-head .caret {
+    transition:transform .15s; color:var(--muted-soft); font-size:14px;
+  }
+  .dock-head[aria-expanded="false"] .caret { transform:rotate(-90deg); }
+  .dock-body {
+    padding:16px 18px;
+    overflow:hidden;
+    transition:max-height .25s ease, opacity .15s ease, padding .25s ease;
+    max-height:2000px;
+  }
+  .dock-body[hidden] {
+    display:block; max-height:0; opacity:0;
+    padding-top:0; padding-bottom:0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock-body { transition:none; }
+    .dock-body[hidden] { display:none; }
+  }
+
+  .notify-list { display:flex; flex-direction:column; gap:4px; }
+  .notify-row {
+    display:grid; grid-template-columns:auto 1fr auto auto; gap:10px;
+    align-items:center; padding:8px 10px;
+    border-radius:var(--radius); transition:background .12s;
+  }
+  .notify-row:hover { background:var(--bg); }
+  .notify-row input[type="checkbox"] { accent-color:var(--ink); }
+  .notify-name { font-size:13px; font-weight:500; color:var(--ink); }
+  .notify-role { font-size:11px; color:var(--muted-soft); margin-top:1px; }
+  .notify-resp {
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted); text-transform:uppercase; letter-spacing:.08em;
+  }
+  .notify-footer {
+    display:flex; justify-content:space-between; align-items:center;
+    padding-top:14px; margin-top:8px; border-top:1px solid var(--line);
+  }
+  .notify-summary { font-size:12px; color:var(--muted); }
+
+  .report-area {
+    width:100%; min-height:300px; padding:14px 16px;
+    background:var(--bg); border:1px solid var(--line-strong);
+    border-radius:var(--radius); font-family:'Geist Mono',monospace;
+    font-size:12px; color:var(--ink); line-height:1.6;
+    outline:none; resize:vertical; white-space:pre-wrap;
+  }
+  .report-area:focus { border-color:var(--ink); box-shadow:0 0 0 2px rgba(26,26,24,.06); }
+  .report-footer {
+    display:flex; justify-content:flex-end; padding-top:10px;
+  }
+
 </style>
 </head>
 <body>
 
-<!-- SNACKBAR -->
-<div id="snackbar">
-  <div class="check">✓</div>
-  <span id="snackbar-msg">Action completed successfully</span>
-  <span class="dismiss" onclick="hideSnack()">Dismiss</span>
-</div>
-
 <nav class="nav">
-  <span class="nav-brand">Maridian Group</span>
-  <span class="nav-sep">·</span>
-  <span class="nav-role">Line Operator Portal</span>
-  <!-- F-T3 — live API health indicator. Polls /health every 10s. -->
-  <span id="api-health" class="api-health api-health-unknown" title="Checking API…">
-    <span class="api-health-dot"></span>
-    <span class="api-health-label">API</span>
-  </span>
+  <div class="nav-left">
+    <span class="nav-brand">Maridian Group</span>
+    <span class="nav-sep">·</span>
+    <span class="nav-role">Line Operator Portal</span>
+  </div>
+  <div class="nav-right">
+    <span id="nav-user" class="nav-user" hidden>Signed in as <span class="nav-user-name" id="nav-user-name"></span></span>
+  </div>
 </nav>
 
 <div class="detail-body">
   <a class="back-link" href="line-portal.html">← Back to Production Lines</a>
-  <div class="detail-title" id="page-title">LINE-2</div>
 
-  <!-- OUTER TABS -->
-  <div class="outer-tabs">
-    <div class="outer-tab active" onclick="switchOuter('info',this)">Information</div>
-    <div class="outer-tab"        onclick="switchOuter('action',this)">Action</div>
+  <div class="detail-header">
+    <div>
+      <div class="detail-eyebrow" id="page-eyebrow">Active problem</div>
+      <h1 class="detail-title">
+        <span id="page-title">LINE-1</span>
+        <span class="title-sub" id="page-batch-sub"></span>
+      </h1>
+      <p class="detail-summary" id="page-summary">
+        <span class="skeleton-row" style="display:inline-block;width:320px;height:12px;vertical-align:middle"></span>
+      </p>
+    </div>
+    <div>
+      <button class="btn btn-dark btn-lg" id="btn-analyze" onclick="runAnalysis()" disabled>Run AI Analysis</button>
+    </div>
   </div>
 
-  <div class="content-card">
-
-    <!-- ══ INFORMATION SIDE MENU ══════════════════════════════ -->
-    <div class="side-menu" id="side-info">
-      <div class="side-item active" onclick="showContent('c-problem',this,'side-info')">Problem Statement</div>
-      <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-location',this,'side-info')">Location</div>
-      <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-people',this,'side-info')">Involved People</div>
-      <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-cost',this,'side-info')">Cost</div>
-    </div>
-
-    <!-- ══ ACTION SIDE MENU ═══════════════════════════════════ -->
-    <div class="side-menu" id="side-action" style="display:none">
-      <div class="side-item active" onclick="showContent('c-decide',this,'side-action')">Decide</div>
-      <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-notify',this,'side-action')">Notify</div>
-      <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-write',this,'side-action')">Write</div>
-    </div>
-
-    <!-- ══ PROBLEM STATEMENT ══════════════════════════════════ -->
-    <div id="c-problem" class="content-area active">
-      <div class="inner-tabs">
-        <div class="inner-tab active" onclick="switchInner('ip-desc',this)">Problem Description</div>
-        <div class="inner-tab"        onclick="switchInner('ip-products',this)">Involved Products</div>
-        <div class="inner-tab"        onclick="switchInner('ip-tech',this)">Technical Line Details</div>
-        <div class="inner-tab"        onclick="switchInner('ip-capacity',this)">Involved Capacity</div>
-      </div>
-      <div id="ip-desc" class="info-field active">
-        <div class="info-scroll-box">
-          A recurring burn mark defect has been detected on LINE-2 affecting SKU-002 (Everything Bagel).
-          The AI triage system flagged 27 units across the last 3 production cycles with burn severity
-          exceeding the acceptable threshold (&gt;15% surface area affected).<br><br>
-          Initial analysis suggests the issue originates from an inconsistent oven temperature spike in
-          Zone 3 of the baking chamber. The defect pattern is consistent across batch BATCH-003, with
-          the highest concentration occurring between 09:14 and 09:47 this morning.<br><br>
-          Current fulfillment stands at 85.0% against a 95% SLA target for Metro. If the defect rate
-          continues, an SLA breach is projected within the next 45 minutes. Immediate operator review
-          is recommended.
+  <!-- AI RECOMMENDATION (page headline) -->
+  <div class="ai-strip-wrap" id="ai-strip-wrap">
+    <div class="ai-strip" id="ai-strip" aria-live="polite">
+      <div class="ai-strip-left">
+        <div class="ai-strip-eyebrow">AI recommendation</div>
+        <div class="ai-strip-action-row">
+          <span id="ai-action-label" class="ai-strip-action-label">Pending</span>
+          <span id="ai-status-chip" class="ai-strip-status-chip"></span>
         </div>
       </div>
-      <div id="ip-products" class="info-field">
-        <div class="info-scroll-box">
-          The following products are affected by the burn mark defect on LINE-2:<br><br>
-          · SKU-002 — Everything Bagel (primary affected product, 27 flagged units)<br>
-          · SKU-003 — Garlic Naan (3 flagged units, low severity, monitor only)<br><br>
-          Both products share the same baking zone (Zone 3) and oven rack configuration.
-          B-grade rerouting has been applied to 9 units of SKU-002 where defect severity was borderline.
-        </div>
+      <div class="ai-strip-mid">
+        <div class="ai-strip-reason-eyebrow">Reasoning</div>
+        <p id="ai-reasoning" class="ai-strip-empty ai-strip-reason">Click Run AI Analysis to generate a recommendation.</p>
       </div>
-      <div id="ip-tech" class="info-field">
-        <div class="info-scroll-box">
-          LINE-2 technical specifications at time of incident:<br><br>
-          · Oven model: Rototherm Pro X4 — Zone 3 temperature set point: 210°C, recorded peak: 241°C<br>
-          · Conveyor speed: 0.8 m/s (within spec, no anomaly detected)<br>
-          · Last maintenance: May 19, 2026 — Zone 3 heating element replaced<br>
-          · Sensor ID: OT-LINE2-Z3 — last calibration: May 12, 2026<br><br>
-          The temperature overshoot in Zone 3 is the primary suspected root cause.
-          Engineering has been notified and a manual inspection is underway.
-        </div>
-      </div>
-      <div id="ip-capacity" class="info-field">
-        <div class="info-scroll-box">
-          An estimated 142 units of SKU-002 (Everything Bagel) and 18 units of SKU-003 (Garlic Naan)
-          are directly affected by the Zone 3 temperature anomaly on LINE-2.<br><br>
-          · 27 units confirmed as non-salvageable (full scrap)<br>
-          · 9 units rerouted to B-grade<br>
-          · 124 units currently on hold pending re-inspection<br><br>
-          Total affected volume represents 16.0% of the active batch (BATCH-003).
-          At the current defect rate, an additional 18–22 units are projected to be flagged within
-          the next 30 minutes if the Zone 3 issue is not resolved.
-        </div>
-      </div>
-
-      <!-- ── RUN AI ANALYSIS footer ─────────────────────────── -->
-      <div style="padding:16px 24px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;flex-shrink:0">
-        <button class="btn btn-dark" id="btn-analyze" onclick="runAnalysis()">Run AI Analysis</button>
-        <div id="analysis-progress" style="display:none;font-size:12px;font-family:'Geist Mono',monospace;color:var(--muted);gap:10px;align-items:center">
-          <span id="prog-triage"   style="opacity:.35">Triage</span>
-          <span style="opacity:.35">→</span>
-          <span id="prog-options"  style="opacity:.35">Options</span>
-          <span style="opacity:.35">→</span>
-          <span id="prog-scorer"   style="opacity:.35">Scorer</span>
-          <span style="opacity:.35">→</span>
-          <span id="prog-decision" style="opacity:.35">Decision</span>
-        </div>
+      <div class="ai-strip-actions">
+        <button class="btn btn-dark btn-lg" id="btn-accept" onclick="acceptDecision()" hidden>Accept</button>
+        <button class="btn btn-ghost" id="btn-override" onclick="openOverrideModal()" hidden>Override</button>
       </div>
     </div>
+    <p id="audit-line" class="audit-line" hidden></p>
+  </div>
 
-    <!-- ══ LOCATION ════════════════════════════════════════════ -->
-    <div id="c-location" class="content-area">
-      <div class="address-box">
-        <div class="address-dot"></div>
-        2150 Peachtree Industrial Blvd, Suite 4, Duluth, GA 30097, United States
-      </div>
-      <div class="map-area" style="flex:1;margin:0 24px 24px">
-        <div class="map-grid"></div>
-        <div class="map-road-h" style="top:45%"></div>
-        <div class="map-road-v" style="left:30%"></div>
-        <div class="map-road-v" style="left:62%"></div>
-        <div class="map-pin" style="top:40%;left:47%">
-          <div class="map-pin-dot"></div>
-          <div class="map-label" id="map-pin-label">Maridian Group — LINE-2</div>
+  <!-- WORK SURFACE: context (left) + reasoning (right) -->
+  <div class="work-surface">
+
+    <!-- LEFT: collapsible context sections -->
+    <div class="context-col">
+
+      <!-- Problem -->
+      <section class="context-section">
+        <button class="context-head" aria-expanded="true" aria-controls="ctx-problem" onclick="toggleSection(this)">
+          <span class="head-label">Problem</span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="context-body" id="ctx-problem">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
         </div>
-        <div class="map-watermark">Google Maps</div>
-      </div>
+      </section>
+
+      <!-- Affected product -->
+      <section class="context-section">
+        <button class="context-head" aria-expanded="true" aria-controls="ctx-product" onclick="toggleSection(this)">
+          <span class="head-label">Affected product</span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="context-body" id="ctx-product">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
+        </div>
+      </section>
+
+      <!-- Batch metrics -->
+      <section class="context-section">
+        <button class="context-head" aria-expanded="true" aria-controls="ctx-batch" onclick="toggleSection(this)">
+          <span class="head-label">
+            Batch metrics
+            <span id="ctx-batch-tag" class="head-tag"></span>
+          </span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="context-body" id="ctx-batch">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
+        </div>
+      </section>
+
+      <!-- Impact (was Cost) -->
+      <section class="context-section">
+        <button class="context-head" aria-expanded="false" aria-controls="ctx-impact" onclick="toggleSection(this)">
+          <span class="head-label">Impact</span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="context-body" id="ctx-impact" hidden>
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
+        </div>
+      </section>
+
+      <!-- Technical detail (was QC tab) -->
+      <section class="context-section">
+        <button class="context-head" aria-expanded="false" aria-controls="ctx-qc" onclick="toggleSection(this)">
+          <span class="head-label">Technical detail</span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="context-body" id="ctx-qc" hidden>
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
+        </div>
+      </section>
+
+      <!-- People -->
+      <section class="context-section">
+        <button class="context-head" aria-expanded="false" aria-controls="ctx-people" onclick="toggleSection(this)">
+          <span class="head-label">Involved people</span>
+          <span class="caret">▾</span>
+        </button>
+        <div class="context-body" id="ctx-people" hidden>
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
+        </div>
+      </section>
+
     </div>
 
-    <!-- ══ INVOLVED PEOPLE ════════════════════════════════════ -->
-    <div id="c-people" class="content-area">
-      <div style="padding:20px 24px 0" class="section-label">Involved People</div>
-      <div style="padding:8px 24px 0">
-        <div class="scrollable-table" style="max-height:200px">
-          <table class="detail-table">
-            <thead><tr>
-              <th>Name</th><th>Role</th><th>Station</th><th>Urgency</th>
-            </tr></thead>
-            <tbody id="people-rows">
-              <tr class="selected" onclick="selectPerson(this,'Sarah Mitchell','sarah-mitchell')">
-                <td><strong style="color:var(--accent)">Sarah Mitchell</strong></td>
-                <td>Line Supervisor</td><td>Zone 3 — Oven</td>
-                <td><span class="chip chip-red">High</span></td>
-              </tr>
-              <tr onclick="selectPerson(this,'James Okafor','james-okafor')">
-                <td>James Okafor</td><td>Quality Inspector</td><td>QA Station 2</td>
-                <td><span class="chip chip-red">High</span></td>
-              </tr>
-              <tr onclick="selectPerson(this,'Priya Nair','priya-nair')">
-                <td>Priya Nair</td><td>Maintenance Tech</td><td>LINE-2 Mechanical</td>
-                <td><span class="chip chip-amber">Medium</span></td>
-              </tr>
-              <tr onclick="selectPerson(this,'Carlos Mendes','carlos-mendes')">
-                <td>Carlos Mendes</td><td>Production Coord.</td><td>Control Room</td>
-                <td><span class="chip chip-green">Low</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- RIGHT: reasoning column -->
+    <div class="reasoning-col">
+      <div class="reasoning-head">
+        <span class="reasoning-head-title">Agent reasoning</span>
+        <button type="button" class="reasoning-toggle" id="btn-toggle-tech" onclick="toggleTechnicalView()">Show technical detail</button>
+        <span class="reasoning-head-status" id="reasoning-status">Idle</span>
       </div>
-      <div style="padding:12px 24px 4px" class="section-label">
-        Calendar — <span id="cal-name">Sarah Mitchell</span>
-      </div>
-      <div style="margin:0 24px 20px;border:1px solid var(--line);border-radius:var(--radius);flex:1;display:flex;flex-direction:column;overflow:hidden">
-        <div class="browser-chrome">
-          <div class="browser-dots">
-            <div class="browser-dot" style="background:#f05959"></div>
-            <div class="browser-dot" style="background:#f4c030"></div>
-            <div class="browser-dot" style="background:#52bf41"></div>
-          </div>
-          <div class="browser-url" id="cal-url">calendar.maridian.com/staff/sarah-mitchell</div>
-        </div>
-        <div style="flex:1;overflow:auto">
-          <div class="cal-header">May 2026</div>
-          <div class="cal-days">
-            <div class="cal-day-label">Sun</div><div class="cal-day-label">Mon</div>
-            <div class="cal-day-label">Tue</div><div class="cal-day-label">Wed</div>
-            <div class="cal-day-label">Thu</div><div class="cal-day-label">Fri</div>
-            <div class="cal-day-label">Sat</div>
-          </div>
-          <div class="cal-grid" id="cal-grid"></div>
+      <div class="reasoning-body" id="reasoning-body">
+        <div class="reasoning-empty" id="reasoning-empty" onclick="runAnalysis()" role="button" tabindex="0" aria-label="Run AI Analysis" onkeydown="if(event.key==='Enter'||event.key===' ')runAnalysis()">
+          <div class="empty-mark" aria-hidden="true">▷</div>
+          <div class="empty-title">Awaiting analysis</div>
+          <div class="empty-msg">Click <strong>Run AI Analysis</strong> to start the agent chain. Triage, Options, Scorer, and Decision will reason through this problem live.</div>
         </div>
       </div>
     </div>
 
-    <!-- ══ COST ════════════════════════════════════════════════ -->
-    <div id="c-cost" class="content-area">
-      <div class="inner-tabs">
-        <div class="inner-tab active" onclick="switchInner('cost-h',this)">Health</div>
-        <div class="inner-tab"        onclick="switchInner('cost-f',this)">Finance</div>
-        <div class="inner-tab"        onclick="switchInner('cost-b',this)">Business</div>
-        <div class="inner-tab"        onclick="switchInner('cost-e',this)">Environment</div>
+  </div>
+
+  <!-- FOOTER DOCK: Notify + Incident Report -->
+  <div class="footer-dock">
+
+    <section class="dock-card">
+      <button class="dock-head" aria-expanded="false" aria-controls="dock-notify" onclick="toggleSection(this)">
+        <span class="dock-head-title">Notify team</span>
+        <span class="caret">▾</span>
+      </button>
+      <div class="dock-body" id="dock-notify" hidden>
+        <div class="notify-list" id="notify-list">
+          <div class="skeleton-row" style="width:60%"></div>
+          <div class="skeleton-row" style="width:75%"></div>
+          <div class="skeleton-row" style="width:55%"></div>
+        </div>
+        <div class="notify-footer">
+          <span class="notify-summary" id="notify-summary"></span>
+          <button class="btn btn-dark" onclick="sendNotify()">Notify selected</button>
+        </div>
       </div>
-      <div id="cost-h" class="info-field active">
-        <div class="info-scroll-box">Burn mark defects exceeding 15% surface area pose a low-to-moderate consumer health risk due to potential acrylamide formation at high temperatures. 4 units tested above the regulatory threshold and have been quarantined. No injury or consumer complaint filed. Recommend QA hold on all Zone 3 output.</div>
+    </section>
+
+    <section class="dock-card">
+      <button class="dock-head" aria-expanded="false" aria-controls="dock-report" onclick="toggleSection(this)">
+        <span class="dock-head-title">Incident report (draft)</span>
+        <span class="caret">▾</span>
+      </button>
+      <div class="dock-body" id="dock-report" hidden>
+        <textarea class="report-area" id="report-area" spellcheck="false"></textarea>
+        <div class="report-footer">
+          <button class="btn btn-dark" onclick="saveReport()">Save draft</button>
+        </div>
       </div>
-      <div id="cost-f" class="info-field">
-        <div class="info-scroll-box">Projected direct loss: $1,840 USD (142 units × avg. unit cost $12.96). B-grade recovery offsets approximately $116. Overtime labour for line correction: $320. Total estimated financial impact: $2,044 USD. Potential SLA penalty for Metro: $1,500–$3,000.</div>
+    </section>
+
+  </div>
+</div>
+
+<!-- SNACKBAR -->
+<div id="snackbar" role="status" aria-live="polite">
+  <div class="check">✓</div>
+  <span id="snackbar-msg">Action completed</span>
+  <span class="dismiss" onclick="hideSnack()">Dismiss</span>
+</div>
+
+<!-- OVERRIDE MODAL -->
+<div class="modal-backdrop" id="override-modal" role="dialog" aria-modal="true" aria-labelledby="override-modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title" id="override-modal-title">Override AI recommendation</h2>
+      <button class="modal-close" onclick="closeOverrideModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="modal-section-label modal-section-required">Replacement action</div>
+        <div class="override-action-list" id="override-action-list">
+          <p style="padding:12px;font-size:12px;color:var(--muted)">Loading actions…</p>
+        </div>
       </div>
-      <div id="cost-b" class="info-field">
-        <div class="info-scroll-box">Metro has a 95% SLA fulfillment requirement on BATCH-003. Current fulfillment: 85.0% — high breach risk. A breach triggers a formal incident report and may affect the Q3 renewal negotiation on June 15, 2026. Customer satisfaction currently 4.2/5.</div>
-      </div>
-      <div id="cost-e" class="info-field">
-        <div class="info-scroll-box">142 scrapped units generate approximately 28.4 kg of food waste. Estimated 17.0 kg CO₂e of avoidable emissions. Packaging waste from rejected units adds 1.2 kg of non-recyclable material. Will be logged in the monthly sustainability report.</div>
+      <div>
+        <div class="modal-section-label modal-section-required">Reason</div>
+        <div class="preset-chips">
+          <button type="button" class="preset-chip" onclick="prefillReason('Pattern not detected by AI')">Pattern not detected</button>
+          <button type="button" class="preset-chip" onclick="prefillReason('Customer relationship factor')">Customer relationship</button>
+          <button type="button" class="preset-chip" onclick="prefillReason('Plant condition observed on the floor')">Plant condition</button>
+        </div>
+        <textarea
+          id="override-reason"
+          class="reason-textarea"
+          placeholder="Describe what the AI missed. Minimum 10 characters."
+          maxlength="500"
+          oninput="onReasonInput()"
+        ></textarea>
+        <div class="reason-counter" id="reason-counter">0 / 500</div>
       </div>
     </div>
-
-    <!-- ══ DECIDE ══════════════════════════════════════════════ -->
-    <div id="c-decide" class="content-area">
-
-      <!-- AI Recommendation panel — hidden until analysis runs or a decision exists -->
-      <div id="ai-rec" style="display:none;padding:16px 24px;background:var(--accent-soft);border-bottom:1px solid var(--line);flex-shrink:0">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="section-label" style="margin:0">AI Recommendation</span>
-          <span id="ai-action-chip" class="chip"></span>
-          <span id="ai-status-chip" class="chip" style="margin-left:auto"></span>
-        </div>
-        <p id="ai-reasoning" style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:12px"></p>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-dark"  id="btn-accept"   onclick="acceptDecision()">Accept</button>
-          <button class="btn btn-ghost" id="btn-override" onclick="overrideDecision()">Override</button>
-        </div>
-      </div>
-
-      <div class="action-wrap">
-        <div>
-          <div class="section-label">Select Action</div>
-          <div class="scrollable-table">
-            <table class="detail-table">
-              <thead><tr>
-                <th>Action Name</th><th>Action Work</th><th>Action Quality</th>
-                <th style="width:48px"></th>
-              </tr></thead>
-              <tbody id="decide-rows">
-                <tr class="selected" onclick="pickDecide(this,'Stop Line','Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.')">
-                  <td><strong style="color:var(--accent)">Stop Line</strong></td>
-                  <td>Halt production immediately</td>
-                  <td><span class="chip chip-red">Critical</span></td>
-                  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'Reduce Speed','Lower conveyor speed to 0.4 m/s to reduce throughput and allow closer inspection of each unit exiting Zone 3.')">
-                  <td>Reduce Speed</td><td>Lower conveyor to 0.4 m/s</td>
-                  <td><span class="chip chip-amber">High</span></td>
-                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'Recalibrate Oven','Reset Zone 3 temperature to 210°C. Engineering must sign off before line resumes at full speed.')">
-                  <td>Recalibrate Oven</td><td>Reset Zone 3 to 210°C</td>
-                  <td><span class="chip chip-amber">High</span></td>
-                  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'QA Hold','Flag the entire batch for re-inspection before any units are shipped or rerouted.')">
-                  <td>QA Hold</td><td>Flag batch for re-inspection</td>
-                  <td><span class="chip chip-green">Medium</span></td>
-                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'Notify Engineer','Alert the on-call maintenance engineer to inspect Zone 3 heating element immediately.')">
-                  <td>Notify Engineer</td><td>Alert maintenance team</td>
-                  <td><span class="chip chip-green">Medium</span></td>
-                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div>
-          <div class="section-label">Action Details — <span id="decide-name">Stop Line</span></div>
-          <div class="detail-box" id="decide-detail">Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.</div>
-        </div>
-        <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Actions confirmed successfully')">Confirm</button>
-        </div>
-      </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOverrideModal()">Cancel</button>
+      <button class="btn btn-dark" id="override-submit" onclick="submitOverride()" disabled>Override and log</button>
     </div>
-
-    <!-- ══ NOTIFY ══════════════════════════════════════════════ -->
-    <div id="c-notify" class="content-area">
-      <div class="action-wrap">
-        <div>
-          <div class="section-label">Select people to notify</div>
-          <div class="scrollable-table" style="max-height:400px">
-            <table class="detail-table">
-              <thead><tr>
-                <th>Name</th><th>Role</th><th>Availability</th><th>Responsibility</th>
-                <th style="width:48px"></th>
-              </tr></thead>
-              <tbody id="notify-rows">
-                <tr><td>Sarah Mitchell</td><td>Line Supervisor</td>    <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>James Okafor</td>  <td>Quality Inspector</td>  <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>Priya Nair</td>    <td>Maintenance Tech</td>   <td><span class="chip chip-amber">On break</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Carlos Mendes</td> <td>Production Coord.</td>  <td><span class="chip chip-green">On shift</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Dana Kowalski</td> <td>Food Safety Officer</td><td><span class="chip chip-amber">Off shift</span></td><td>Escalation</td><td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Raj Patel</td>     <td>Plant Manager</td>      <td><span class="chip chip-amber">In meeting</span></td><td>Escalation</td><td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Mei Lin</td>       <td>Account Manager</td>    <td><span class="chip chip-green">On shift</span></td> <td>Customer</td>  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>Aisha Diallo</td>  <td>QA Lead</td>            <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>Tom Breslin</td>   <td>Shift Engineer</td>     <td><span class="chip chip-green">On shift</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Victor Huang</td>  <td>Process Tech</td>       <td><span class="chip chip-amber">Off shift</span></td><td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Announcement sent successfully')">Announce</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══ WRITE ═══════════════════════════════════════════════ -->
-    <div id="c-write" class="content-area">
-      <div class="action-wrap">
-        <div class="write-header">
-          <div class="section-label" style="margin:0">Incident Report</div>
-          <span class="badge badge-green">Editable</span>
-        </div>
-        <div class="write-area" contenteditable="true" style="flex:1;min-height:380px">INCIDENT REPORT — LINE-2
-Date: 2026-05-27    Time: 09:52 UTC    Operator: Sarah Mitchell
-─────────────────────────────────────────────
-
-SUMMARY
-A burn mark defect was detected on LINE-2 affecting SKU-002 (Everything Bagel) and SKU-003 (Garlic Naan). The AI triage system flagged 27 units with burn severity exceeding the 15% surface area threshold. Root cause: Zone 3 oven temperature spike (241°C vs. set point 210°C).
-
-ACTIONS TAKEN
-· LINE-2 halted at 09:47 UTC pending Zone 3 inspection
-· 27 flagged units quarantined; 9 units rerouted to B-grade
-· Maintenance engineer notified and on-site
-· QA hold placed on all Zone 3 output
-
-IMPACT
-Batch BATCH-003 fulfillment: 85.0% / 95% SLA (Metro). Financial impact: ~$2,044. SLA breach risk: High.
-
-NEXT STEPS
-Awaiting Zone 3 temperature audit. Line resume expected within 40 minutes.
-
-OPERATOR NOTES
-[ Add additional notes here... ]</div>
-        <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Report saved successfully')">Done</button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /content-card -->
-</div><!-- /detail-body -->
+  </div>
+</div>
 
 <script>
-  const API = 'http://localhost:8001';
+  // Local dev hits localhost:8001; production (Vercel) hits Railway.
+  const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? 'http://localhost:8001'
+    : 'https://fgf-sentinel-api-production.up.railway.app';
 
-  /* ── URL PARAMS ─────────────────────────────────────────── */
+  // ── Username pill (from login) ───────────────────────────────
+  try {
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
+    if (u) {
+      document.getElementById('nav-user-name').textContent = u;
+      document.getElementById('nav-user').hidden = false;
+    }
+  } catch (e) { /* localStorage unavailable, nav stays clean */ }
+
+  // ── URL params ────────────────────────────────────────────────
   const params = new URLSearchParams(location.search);
   const lineId = params.get('line') || 'LINE-1';
   document.getElementById('page-title').textContent = lineId;
-  const mapPinLabel = document.getElementById('map-pin-label');
-  if (mapPinLabel) mapPinLabel.textContent = `Maridian Group — ${lineId}`;
 
-  /* ── OUTER TABS ─────────────────────────────────────────── */
-  function switchOuter(mode, tab) {
-    document.querySelectorAll('.outer-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    const sideInfo   = document.getElementById('side-info');
-    const sideAction = document.getElementById('side-action');
-    const allContent = document.querySelectorAll('.content-area');
-    if (mode === 'info') {
-      sideInfo.style.display   = 'block';
-      sideAction.style.display = 'none';
-      allContent.forEach(c => c.classList.remove('active'));
-      document.getElementById('c-problem').classList.add('active');
-      sideInfo.querySelectorAll('.side-item').forEach((s,i) => s.classList.toggle('active', i===0));
-    } else {
-      sideInfo.style.display   = 'none';
-      sideAction.style.display = 'block';
-      allContent.forEach(c => c.classList.remove('active'));
-      document.getElementById('c-decide').classList.add('active');
-      sideAction.querySelectorAll('.side-item').forEach((s,i) => s.classList.toggle('active', i===0));
-    }
+  // ── Utilities ─────────────────────────────────────────────────
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  function toggleSection(btn) {
+    const expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    const id = btn.getAttribute('aria-controls');
+    const body = document.getElementById(id);
+    if (body) body.hidden = expanded;
   }
 
-  /* ── SIDE MENU ──────────────────────────────────────────── */
-  function showContent(contentId, el, menuId) {
-    document.querySelectorAll('#' + menuId + ' .side-item').forEach(s => s.classList.remove('active'));
-    el.classList.add('active');
-    document.querySelectorAll('.content-area').forEach(c => c.classList.remove('active'));
-    document.getElementById(contentId).classList.add('active');
-  }
-
-  /* ── INNER TABS ─────────────────────────────────────────── */
-  function switchInner(fieldId, tab) {
-    const area = tab.closest('.content-area');
-    area.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    area.querySelectorAll('.info-field').forEach(f => f.classList.remove('active'));
-    document.getElementById(fieldId).classList.add('active');
-  }
-
-  /* ── CALENDAR ───────────────────────────────────────────── */
-  function buildCalendar() {
-    const grid = document.getElementById('cal-grid');
-    const today = new Date().getDate();
-    const dates = [
-      [null,null,null,null,1,2,3],
-      [4,5,6,7,8,9,10],
-      [11,12,13,14,15,16,17],
-      [18,19,20,21,22,23,24],
-      [25,26,27,28,29,30,31]
-    ];
-    dates.flat().forEach(d => {
-      const cell = document.createElement('div');
-      cell.className = 'cal-cell';
-      if (d) {
-        cell.innerHTML = `<div class="cal-date${d===today?' today':''}">${d}</div>`;
-      }
-      grid.appendChild(cell);
-    });
-  }
-
-  function selectPerson(row, name, slug) {
-    document.querySelectorAll('#people-rows tr').forEach(r => r.classList.remove('selected'));
-    row.classList.add('selected');
-    document.getElementById('cal-name').textContent = name;
-    document.getElementById('cal-url').textContent = `calendar.maridian.com/staff/${slug}`;
-  }
-
-  /* ── DECIDE ─────────────────────────────────────────────── */
-  function pickDecide(row, name, detail) {
-    document.querySelectorAll('#decide-rows tr').forEach(r => r.classList.remove('selected'));
-    row.classList.add('selected');
-    document.getElementById('decide-name').textContent = name;
-    document.getElementById('decide-detail').textContent = detail;
-  }
-
-  /* ── CHECKBOX ───────────────────────────────────────────── */
-  function toggleCb(e, cb) {
-    e.stopPropagation();
-    cb.classList.toggle('checked');
-    cb.textContent = cb.classList.contains('checked') ? '✓' : '';
-  }
-
-  /* ── SNACKBAR ───────────────────────────────────────────── */
+  // ── Snackbar ──────────────────────────────────────────────────
   let snackTimer;
   function showSnack(msg) {
     document.getElementById('snackbar-msg').textContent = msg;
@@ -643,155 +1068,422 @@ OPERATOR NOTES
   }
   function hideSnack() { document.getElementById('snackbar').classList.remove('show'); }
 
-  /* ── API HEALTH POLL ────────────────────────────────────── */
-  async function checkApiHealth() {
-    const pill = document.getElementById('api-health');
-    if (!pill) return;
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3000);
-    try {
-      const res = await fetch(`${API}/health`, { cache: 'no-store', signal: ctrl.signal });
-      const ok = res.ok && (await res.json()).ok === true;
-      pill.className = 'api-health ' + (ok ? 'api-health-ok' : 'api-health-down');
-      pill.title = ok ? 'API live' : 'API returned ' + res.status;
-    } catch (err) {
-      pill.className = 'api-health api-health-down';
-      pill.title = 'API unreachable: ' + (err.name === 'AbortError' ? 'timeout' : err.message);
-    } finally { clearTimeout(t); }
-  }
-  checkApiHealth();
-  setInterval(checkApiHealth, 10000);
-
-  /* ── DATA LOADING ───────────────────────────────────────── */
+  // ── State ─────────────────────────────────────────────────────
   let currentProblem    = null;
+  let currentActions    = [];
   let currentDecisionId = null;
+  let currentDecisionAction = null;     // agent's recommended action key (for AI-pick lockout)
+  let selectedOverrideId = null;
 
+  // ── Init ──────────────────────────────────────────────────────
   async function init() {
-    const problems = await fetch(`${API}/lines/${lineId}/problems`)
-      .then(r => r.json()).catch(() => []);
+    let problems = [];
+    try {
+      const r = await fetch(`${API}/lines/${lineId}/problems`);
+      if (r.ok) problems = await r.json();
+    } catch {}
 
     if (!problems.length) {
-      document.querySelector('#ip-desc .info-scroll-box').textContent =
-        `No active problems on ${lineId} — all clear.`;
+      document.getElementById('page-eyebrow').textContent = 'All clear';
+      document.getElementById('page-summary').textContent =
+        `No active problems on ${lineId}. Nothing to triage right now.`;
+      const empty = document.getElementById('reasoning-empty');
+      empty.querySelector('.empty-title').textContent = 'No active problem';
+      empty.querySelector('.empty-msg').textContent =
+        `${lineId} has no open problems. Return to the production lines list to pick another line.`;
+      // Hide the play-mark icon when there's nothing to analyze
+      const mark = empty.querySelector('.empty-mark');
+      if (mark) mark.textContent = '·';
       return;
     }
 
     const pid = problems[0].problem_id;
-
-    // Fetch full detail — list endpoint omits batch + product fields
     const [problem, actions, people, notify, impact, decisionRes, qcData] = await Promise.all([
-      fetch(`${API}/problems/${pid}`).then(r => r.json()).catch(() => null),
-      fetch(`${API}/problems/${pid}/actions`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/problems/${pid}/involved-people`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/problems/${pid}/notify`).then(r => r.json()).catch(() => []),
-      fetch(`${API}/problems/${pid}/impact`).then(r => r.json()).catch(() => ({})),
-      fetch(`${API}/problems/${pid}/decision`).then(r => r.json()).catch(() => ({})),
-      fetch(`${API}/problems/${pid}/qc`).then(r => r.json()).catch(() => ({})),
+      fetch(`${API}/problems/${pid}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`${API}/problems/${pid}/actions`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${API}/problems/${pid}/involved-people`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${API}/problems/${pid}/notify`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${API}/problems/${pid}/impact`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch(`${API}/problems/${pid}/decision`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch(`${API}/problems/${pid}/qc`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
     ]);
 
-    if (!problem) return;
+    if (!problem) {
+      document.getElementById('page-summary').textContent =
+        'Could not load problem detail. Check that the API is reachable.';
+      return;
+    }
     currentProblem = problem;
+    currentActions = actions || [];
 
-    renderProblem(problem);
-    renderPeople(people);
-    renderActions(actions);
+    renderHeader(problem);
+    renderProblemSection(problem);
+    renderProductSection(problem);
+    renderBatchSection(problem);
+    renderImpactSection(impact);
+    renderTechSection(qcData, problem);
+    renderPeopleSection(people);
     renderNotify(notify);
-    renderImpact(impact);
     renderReport(problem, impact);
-    renderTech(qcData, problem);
 
-    if (decisionRes.decision) showDecision(decisionRes.decision);
+    document.getElementById('btn-analyze').disabled = false;
+    if (decisionRes && decisionRes.decision) showDecision(decisionRes.decision);
+
+    // Restore override audit from localStorage if present
+    if (decisionRes && decisionRes.decision) restoreAudit(decisionRes.decision.decision_id);
   }
 
-  /* ── AGENT ANALYSIS ─────────────────────────────────────── */
-  async function runAnalysis() {
-    if (!currentProblem) return;
-    const btn  = document.getElementById('btn-analyze');
-    const prog = document.getElementById('analysis-progress');
-    btn.disabled = true;
-    btn.textContent = 'Analyzing…';
-    prog.style.display = 'flex';
-    ['triage','options','scorer','decision'].forEach(s =>
-      document.getElementById('prog-' + s).style.opacity = '.35'
-    );
+  // ── Header section ────────────────────────────────────────────
+  function renderHeader(p) {
+    const batchSub = p.batch ? p.batch.batch_id : '';
+    document.getElementById('page-batch-sub').textContent = batchSub;
+    document.getElementById('page-summary').textContent = p.description || '';
+  }
 
-    try {
-      const res = await fetch(
-        `${API}/problems/${currentProblem.problem_id}/analyze/stream`,
-        { method: 'POST' }
-      );
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const parts = buf.split('\n\n');
-        buf = parts.pop();
-        for (const part of parts) {
-          const em = part.match(/^event: (.+)$/m);
-          const dm = part.match(/^data: (.+)$/m);
-          if (!em || !dm) continue;
-          if (em[1].trim() === 'agent_thinking') {
-            const data = JSON.parse(dm[1]);
-            const el = document.getElementById('prog-' + data.agent);
-            if (el) el.style.opacity = '1';
-          }
-        }
-      }
-    } catch {
-      showSnack('Analysis failed — is the API running?');
-      btn.disabled = false;
-      btn.textContent = 'Run AI Analysis';
+  // ── Context: Problem section ──────────────────────────────────
+  // Description lives in the page header; here we focus on identifiers.
+  function renderProblemSection(p) {
+    const body = document.getElementById('ctx-problem');
+    const created = p.created_at ? new Date(p.created_at).toLocaleString() : '';
+    const status = p.status ? p.status.replace('_',' ') : '';
+    const statusCls = status === 'open' ? 'is-breach'
+                    : status === 'in progress' ? 'is-warn'
+                    : status === 'resolved' ? 'is-ok' : '';
+    body.innerHTML = `
+      <div class="metric-row"><span class="metric-label">Problem ID</span><span class="metric-value">${esc(p.problem_id)}</span></div>
+      <div class="metric-row"><span class="metric-label">Line</span><span class="metric-value">${esc(p.line_id)}</span></div>
+      <div class="metric-row"><span class="metric-label">Status</span><span class="metric-value ${statusCls}" style="text-transform:capitalize">${esc(status)}</span></div>
+      <div class="metric-row"><span class="metric-label">Created</span><span class="metric-value">${esc(created)}</span></div>
+    `;
+  }
+
+  // ── Context: Affected product section ─────────────────────────
+  function renderProductSection(p) {
+    const body = document.getElementById('ctx-product');
+    const prod = p.product;
+
+    // Full detail path (post API-restart): p.product has rich product data
+    if (prod) {
+      const customers = (prod.customers || []).join(', ') || '·';
+      const ingredients = (prod.ingredients || []).slice(0, 5).join(', ') +
+        ((prod.ingredients || []).length > 5 ? `, +${prod.ingredients.length - 5} more` : '');
+      body.innerHTML = `
+        <p style="margin-bottom:10px"><strong>${esc(prod.name)}</strong> &nbsp;<span style="color:var(--muted-soft)">${esc(prod.sku_id)}</span></p>
+        <div class="metric-row"><span class="metric-label">Category</span><span class="metric-value">${esc(prod.category)}</span></div>
+        <div class="metric-row"><span class="metric-label">Pack format</span><span class="metric-value">${esc(prod.pack_format)}</span></div>
+        <div class="metric-row"><span class="metric-label">Unit weight</span><span class="metric-value">${prod.weight_target_g} g ± ${prod.weight_tolerance_g} g</span></div>
+        <div class="metric-row"><span class="metric-label">Daily target</span><span class="metric-value">${prod.daily_production_qty?.toLocaleString() ?? '·'} units</span></div>
+        <div class="metric-row"><span class="metric-label">Unit price</span><span class="metric-value">$${prod.price_per_unit_cad?.toFixed(2) ?? '·'} CAD</span></div>
+        <div class="metric-row"><span class="metric-label">Customers</span><span class="metric-value">${esc(customers)}</span></div>
+        <p style="margin-top:10px;font-size:12px;color:var(--muted-soft)">${esc(ingredients) || ''}</p>
+      `;
       return;
     }
 
-    const decRes = await fetch(`${API}/problems/${currentProblem.problem_id}/decision`)
-      .then(r => r.json()).catch(() => ({}));
-    if (decRes.decision) showDecision(decRes.decision);
+    // Fallback path: show whatever the problem record carries directly
+    const name = p.product_name || 'Unknown product';
+    const sku = p.sku_id || '';
+    const customerIds = Array.isArray(p.customers) ? p.customers : [];
+    const customerStr = customerIds.length ? customerIds.join(', ') : '·';
+    body.innerHTML = `
+      <p style="margin-bottom:10px"><strong>${esc(name)}</strong> &nbsp;<span style="color:var(--muted-soft)">${esc(sku)}</span></p>
+      <div class="metric-row"><span class="metric-label">Customers</span><span class="metric-value">${esc(customerStr)}</span></div>
+      <p style="margin-top:10px;font-size:12px;color:var(--muted-soft)">Restart the API server to load full product detail (category, pack format, ingredients, unit price).</p>
+    `;
+  }
 
-    const actionTab = document.querySelectorAll('.outer-tab')[1];
-    switchOuter('action', actionTab);
+  // ── Context: Batch metrics section ────────────────────────────
+  function renderBatchSection(p) {
+    const body = document.getElementById('ctx-batch');
+    const tag = document.getElementById('ctx-batch-tag');
+    const b = p.batch;
+    if (!b) {
+      body.innerHTML = '<p style="color:var(--muted-soft)">No active batch found.</p>';
+      tag.textContent = '';
+      return;
+    }
+    const fulfillment = b.fulfillment_pct ?? 0;
+    const defectRate  = b.defect_rate_pct ?? 0;
+    const breached    = !!b.sla_breached;
 
-    btn.disabled = false;
-    btn.textContent = 'Re-run Analysis';
+    // Tag in the section header (small chip)
+    tag.textContent = breached ? 'SLA breached' : 'within SLA';
+    tag.style.background = breached ? 'var(--red-bg)' : 'var(--green-bg)';
+    tag.style.color = breached ? 'var(--red-text)' : 'var(--green-text)';
+    tag.style.border = `1px solid ${breached ? 'var(--red-border)' : 'var(--green-border)'}`;
+
+    body.innerHTML = `
+      <div class="metric-row"><span class="metric-label">Batch</span><span class="metric-value">${esc(b.batch_id)}</span></div>
+      <div class="metric-row"><span class="metric-label">Customer</span><span class="metric-value">${esc(b.customer_name)} <span style="color:var(--muted-soft);font-weight:400;text-transform:capitalize">(${esc(b.customer_type)})</span></span></div>
+      <div class="metric-row"><span class="metric-label">Produced</span><span class="metric-value">${b.produced_qty} / ${b.target_qty} units</span></div>
+      <div class="metric-row"><span class="metric-label">Fulfillment</span><span class="metric-value ${breached ? 'is-breach' : 'is-ok'}">${fulfillment.toFixed(1)}%</span></div>
+      <div class="metric-row"><span class="metric-label">Defects</span><span class="metric-value">${b.defect_qty} units</span></div>
+      <div class="metric-row"><span class="metric-label">Defect rate</span><span class="metric-value ${breached ? 'is-breach' : ''}">${defectRate.toFixed(1)}%</span></div>
+      <div class="metric-row"><span class="metric-label">SLA limit</span><span class="metric-value">${b.sla_max_defect_pct ?? '·'}%</span></div>
+      <div class="metric-row"><span class="metric-label">Expected completion</span><span class="metric-value">${b.expected_completion ? b.expected_completion.replace('T',' ').slice(0,16) : '·'}</span></div>
+    `;
+  }
+
+  // ── Context: Impact (collapsed 4-card grid) ───────────────────
+  function renderImpactSection(impact) {
+    const body = document.getElementById('ctx-impact');
+    if (!impact || impact.error) {
+      body.innerHTML = '<p style="color:var(--muted-soft)">No impact data available.</p>';
+      return;
+    }
+    const fin = impact.financial || {};
+    const breached = impact.sla_breached;
+    const risk = (impact.health_risk || 'unknown').toLowerCase();
+    const riskCls = risk === 'high' ? 'is-breach' : risk === 'moderate' ? 'is-warn' : 'is-ok';
+    const slaCls  = breached ? 'is-breach' : breached === false ? 'is-ok' : '';
+    body.innerHTML = `
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="impact-eyebrow">Financial loss</div>
+          <div class="impact-value">$${fin.direct_loss_cad?.toFixed(0) ?? '·'}</div>
+          <div class="impact-note">Direct loss in CAD</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-eyebrow">SLA status</div>
+          <div class="impact-value ${slaCls}" style="font-size:14px;font-family:'Geist Mono',monospace;">${breached ? 'BREACHED' : breached === false ? 'WITHIN' : '·'}</div>
+          <div class="impact-note">${impact.defect_rate_pct ?? '·'}% vs ${impact.sla_max_defect_pct ?? '·'}% limit</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-eyebrow">Health risk</div>
+          <div class="impact-value ${riskCls}" style="font-size:14px;font-family:'Geist Mono',monospace;text-transform:uppercase">${esc(risk)}</div>
+          <div class="impact-note">${impact.food_safety_units ?? 0} food-safety units</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-eyebrow">Food waste</div>
+          <div class="impact-value">${impact.food_waste_kg ?? '·'} kg</div>
+          <div class="impact-note">${impact.co2e_kg ?? '·'} kg CO₂e</div>
+        </div>
+      </div>
+      <p style="margin-top:12px;font-size:12px;color:var(--muted-soft)">Customer ${esc(impact.customer_name)} · ${esc(impact.customer_importance)} importance · Repack ${impact.repack_approved ? 'approved' : 'not approved'} · B-grade ${impact.b_grade_approved ? 'approved' : 'not approved'}.</p>
+    `;
+  }
+
+  // ── Context: Technical (QC) ───────────────────────────────────
+  function renderTechSection(qc, problem) {
+    const body = document.getElementById('ctx-qc');
+    if (!qc || qc.error || !qc.batch_id) {
+      body.innerHTML = '<p style="color:var(--muted-soft)">No QC data available for this batch.</p>';
+      return;
+    }
+    const defLabel = s => s.replace(/_/g, ' ');
+    const typeRows = (qc.by_type || []).map(t =>
+      `<div class="metric-row"><span class="metric-label" style="text-transform:capitalize">${esc(defLabel(t.defect_type))}</span><span class="metric-value">${t.count}</span></div>`
+    ).join('') || '<p style="color:var(--muted-soft);font-size:12px">No defect events recorded.</p>';
+    const sevEntries = Object.entries(qc.by_severity || {});
+    const sevRows = sevEntries.map(([s, c]) =>
+      `<div class="metric-row"><span class="metric-label" style="text-transform:capitalize">${esc(s)}</span><span class="metric-value">${c}</span></div>`
+    ).join('');
+    const topDef = (qc.recent_events || []).reduce(
+      (a, b) => (!a || b.confidence_score > a.confidence_score) ? b : a, null
+    );
+
+    body.innerHTML = `
+      <p style="margin-bottom:10px"><strong>Batch ${esc(qc.batch_id)}</strong> · ${qc.total_events} defect events</p>
+      <div style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted-soft);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em">By defect type</div>
+      ${typeRows}
+      <div style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--muted-soft);margin-top:14px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em">By severity</div>
+      ${sevRows}
+      ${topDef ? `<p style="margin-top:12px;font-size:12px;color:var(--muted)">Highest-confidence: <strong style="color:var(--ink)">${esc(defLabel(topDef.defect_type))}</strong> at ${(topDef.confidence_score * 100).toFixed(0)}% (${topDef.severity})</p>` : ''}
+    `;
+  }
+
+  // ── Context: People ───────────────────────────────────────────
+  function renderPeopleSection(people) {
+    const body = document.getElementById('ctx-people');
+    if (!people || !people.length) {
+      body.innerHTML = '<p style="color:var(--muted-soft)">No people assigned to this problem.</p>';
+      return;
+    }
+    const priorityChip = p => {
+      const map = { high:'chip-red', mid:'chip-amber', low:'chip-green' };
+      const label = { high:'High', mid:'Medium', low:'Low' }[p] || p;
+      return `<span class="chip ${map[p] || ''}">${label}</span>`;
+    };
+    body.innerHTML = people.map(p => `
+      <div class="people-row">
+        <div>
+          <div class="people-name">${esc(p.name)}</div>
+          <div class="people-role">${esc(p.role)}</div>
+          <div class="people-station">${esc(p.station)}</div>
+        </div>
+        ${priorityChip(p.priority)}
+      </div>
+    `).join('');
+  }
+
+  // ── Notify dock ───────────────────────────────────────────────
+  let notifyData = [];
+  function renderNotify(notify) {
+    notifyData = notify || [];
+    const list = document.getElementById('notify-list');
+    if (!notifyData.length) {
+      list.innerHTML = '<p style="font-size:13px;color:var(--muted)">No notify list available.</p>';
+      updateNotifySummary();
+      return;
+    }
+    const availChip = av => {
+      const map = { online:'chip-green', busy:'chip-amber', offline:'chip-red' };
+      const label = av.charAt(0).toUpperCase() + av.slice(1);
+      return `<span class="chip ${map[av] || ''}">${label}</span>`;
+    };
+    // Default: pre-check only oncall. The rest are opt-in. This makes the
+    // "Notify selected" click an explicit choice instead of a rubber stamp.
+    list.innerHTML = notifyData.map((n, i) => {
+      const checked = n.responsibility === 'oncall' ? 'checked' : '';
+      return `
+        <label class="notify-row">
+          <input type="checkbox" data-i="${i}" ${checked} onchange="updateNotifySummary()">
+          <div>
+            <div class="notify-name">${esc(n.name)}</div>
+            <div class="notify-role">${esc(n.role)}</div>
+          </div>
+          ${availChip(n.availability)}
+          <span class="notify-resp">${esc(n.responsibility)}</span>
+        </label>
+      `;
+    }).join('');
+    updateNotifySummary();
+  }
+  function updateNotifySummary() {
+    const checks = document.querySelectorAll('#notify-list input[type="checkbox"]');
+    const n = Array.from(checks).filter(c => c.checked).length;
+    document.getElementById('notify-summary').textContent =
+      `${n} of ${checks.length} selected`;
+  }
+  async function sendNotify() {
+    if (!currentProblem) { showSnack('No active problem loaded'); return; }
+
+    const checkedRows = Array.from(document.querySelectorAll('#notify-list input[type="checkbox"]'))
+      .filter(c => c.checked)
+      .map(c => {
+        const row = c.closest('tr') || c.closest('li') || c.parentElement;
+        const cells = row ? row.querySelectorAll('td') : [];
+        return {
+          name: cells[0]?.textContent.trim() || c.dataset.name || 'Team Member',
+          role: cells[1]?.textContent.trim() || c.dataset.role || 'Staff',
+        };
+      });
+
+    if (!checkedRows.length) { showSnack('Select at least one person'); return; }
+
+    const actionTexts = (currentActions || []).map(a => `${a.name}: ${a.work}`);
+    let sent = 0, failed = 0;
+
+    for (const person of checkedRows) {
+      try {
+        const res = await fetch(`${API}/notifications/send-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipient_name:      person.name,
+            recipient_role:      person.role,
+            line_id:             currentProblem.line_id,
+            problem_id:          currentProblem.problem_id,
+            problem_description: currentProblem.description,
+            actions:             actionTexts,
+          }),
+        });
+        if (res.ok) sent++; else failed++;
+      } catch { failed++; }
+    }
+
+    if (failed === 0) showSnack(`Email${sent > 1 ? 's' : ''} sent to ${sent} person${sent > 1 ? 's' : ''}`);
+    else showSnack(`${sent} sent, ${failed} failed — check API logs`);
+  }
+
+  // ── Incident report ───────────────────────────────────────────
+  function renderReport(problem, impact) {
+    const b = problem.batch || {};
+    const fin = (impact && impact.financial) || {};
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `INCIDENT REPORT · ${problem.line_id}`,
+      `Date: ${today}    Problem: ${problem.problem_id}    Batch: ${b.batch_id || '·'}`,
+      '─────────────────────────────────────',
+      '',
+      'PROBLEM',
+      problem.description,
+      '',
+      'BATCH STATUS',
+      `Product:      ${b.product_name || '·'} (${problem.sku_id})`,
+      `Produced:     ${b.produced_qty ?? '·'} / ${b.target_qty ?? '·'} units (${b.fulfillment_pct ?? '·'}% fulfillment)`,
+      `Defects:      ${b.defect_qty ?? '·'} units (${b.defect_rate_pct ?? '·'}%)`,
+      `SLA:          ${b.sla_max_defect_pct ?? '·'}% max · ${b.sla_breached ? 'BREACHED' : 'Within limit'}`,
+      `Customer:     ${b.customer_name || '·'} (${b.customer_type || '·'})`,
+      '',
+      'FINANCIAL IMPACT',
+      `Unit price:   $${fin.price_per_unit_cad?.toFixed(2) ?? '·'} CAD`,
+      `Direct loss:  $${fin.direct_loss_cad?.toFixed(2) ?? '·'} CAD`,
+      '',
+      'OPERATOR NOTES',
+      '[ Add additional notes here... ]',
+    ];
+    document.getElementById('report-area').value = lines.join('\n');
+  }
+  function saveReport() {
+    showSnack('Report draft saved');
+  }
+
+  // ── AI Recommendation strip ───────────────────────────────────
+  const ACTION_LABELS = {
+    continue:            ['Continue',      'chip-green'],
+    warn:                ['Warn',          'chip-amber'],
+    repack:              ['Repack',        'chip-amber'],
+    route_b_grade:       ['B-Grade Route', 'chip-amber'],
+    extend_run:          ['Extend Run',    'chip-amber'],
+    escalate:            ['Escalate',      'chip-red'],
+    scrap:               ['Scrap',         'chip-red'],
+    trigger_line_action: ['Line Action',   'chip-red'],
+  };
+  const STATUS_LABELS = {
+    pending:    ['Pending',    'chip-amber'],
+    accepted:   ['Accepted',   'chip-green'],
+    overridden: ['Overridden', 'chip-red'],
+  };
+
+  // Action urgency class. Drives the left rail color + label color on the strip.
+  function actionUrgencyClass(chipCls) {
+    if (chipCls === 'chip-red')   return 'is-action-red';
+    if (chipCls === 'chip-amber') return 'is-action-amber';
+    if (chipCls === 'chip-green') return 'is-action-green';
+    return '';
   }
 
   function showDecision(dec) {
     currentDecisionId = dec.decision_id ?? null;
-    const actionMap = {
-      continue:            ['Continue',      'chip-green'],
-      warn:                ['Warn',          'chip-amber'],
-      repack:              ['Repack',        'chip-amber'],
-      route_b_grade:       ['B-Grade Route', 'chip-amber'],
-      extend_run:          ['Extend Run',    'chip-amber'],
-      escalate:            ['Escalate',      'chip-red'],
-      scrap:               ['Scrap',         'chip-red'],
-      trigger_line_action: ['Line Action',   'chip-red'],
-    };
     const action = dec.recommended_action || dec.action || '';
-    const [label, chipCls] = actionMap[action] || [action, 'chip-amber'];
-    const statusMap = {
-      pending:    ['Pending',    'chip-amber'],
-      accepted:   ['Accepted',   'chip-green'],
-      overridden: ['Overridden', 'chip-red'],
-    };
-    const [statusLabel, statusCls] = statusMap[dec.status] || ['Pending', 'chip-amber'];
+    currentDecisionAction = action;
+    const [label, chipCls] = ACTION_LABELS[action] || [action, 'chip-amber'];
+    const [statusLabel, statusCls] = STATUS_LABELS[dec.status] || ['Pending', 'chip-amber'];
 
-    document.getElementById('ai-action-chip').textContent = label;
-    document.getElementById('ai-action-chip').className   = 'chip ' + chipCls;
-    document.getElementById('ai-status-chip').textContent = statusLabel;
-    document.getElementById('ai-status-chip').className   = 'chip ' + statusCls;
+    const strip = document.getElementById('ai-strip');
+    strip.classList.remove('is-action-red','is-action-amber','is-action-green');
+    const urgency = actionUrgencyClass(chipCls);
+    if (urgency) strip.classList.add(urgency);
+
+    const actionLabel = document.getElementById('ai-action-label');
+    actionLabel.textContent = label;
+
+    const statusChip = document.getElementById('ai-status-chip');
+    statusChip.textContent = statusLabel;
+    statusChip.className   = 'ai-strip-status-chip chip ' + statusCls;
 
     const reasoning = (dec.reasoning || '')
       .replace(/\n\n\[agent_chain:[\s\S]*$/, '').trim();
-    document.getElementById('ai-reasoning').textContent = reasoning;
+    const reasonEl = document.getElementById('ai-reasoning');
+    reasonEl.textContent = reasoning || 'AI returned no reasoning.';
+    reasonEl.classList.remove('ai-strip-empty');
+    reasonEl.title = 'Click to expand';
+    reasonEl.onclick = () => reasonEl.classList.toggle('is-expanded');
 
     const resolved = dec.status === 'accepted' || dec.status === 'overridden';
-    document.getElementById('btn-accept').style.display   = resolved ? 'none' : '';
-    document.getElementById('btn-override').style.display = resolved ? 'none' : '';
-    document.getElementById('ai-rec').style.display = 'block';
+    document.getElementById('btn-accept').hidden   = resolved;
+    document.getElementById('btn-override').hidden = resolved;
   }
 
   async function acceptDecision() {
@@ -803,266 +1495,651 @@ OPERATOR NOTES
     }).then(r => r.ok).catch(() => false);
     if (ok) {
       showSnack('Decision accepted');
-      document.getElementById('ai-status-chip').textContent = 'Accepted';
-      document.getElementById('ai-status-chip').className   = 'chip chip-green';
-      document.getElementById('btn-accept').style.display   = 'none';
-      document.getElementById('btn-override').style.display = 'none';
+      const statusChip = document.getElementById('ai-status-chip');
+      statusChip.textContent = 'Accepted';
+      statusChip.className   = 'chip chip-green';
+      document.getElementById('btn-accept').hidden = true;
+      document.getElementById('btn-override').hidden = true;
+    } else {
+      showSnack('Could not save acceptance');
     }
   }
 
-  async function overrideDecision() {
+  // ── Override modal ────────────────────────────────────────────
+  function openOverrideModal() {
+    selectedOverrideId = null;
+    document.getElementById('override-reason').value = '';
+    document.getElementById('reason-counter').textContent = '0 / 500';
+    document.getElementById('reason-counter').classList.remove('is-warn');
+    renderOverrideActionList();
+    updateOverrideSubmitState();
+    document.getElementById('override-modal').classList.add('is-open');
+    document.getElementById('override-reason').focus();
+  }
+  function closeOverrideModal() {
+    document.getElementById('override-modal').classList.remove('is-open');
+  }
+  function renderOverrideActionList() {
+    const list = document.getElementById('override-action-list');
+    if (!currentActions.length) {
+      list.innerHTML = '<p style="padding:12px;font-size:12px;color:var(--muted)">No alternate actions available.</p>';
+      return;
+    }
+    list.innerHTML = currentActions.map(a => {
+      // Match by contract key: map this action to a DecisionAction enum and
+      // compare against the agent's recommended_action. Robust against renames.
+      const actionKey = mapActionNameToContractKey(a.name, a.work);
+      const isAiPick = !!currentDecisionAction && actionKey === currentDecisionAction;
+      const cls = isAiPick ? 'override-action-item is-ai-pick' : 'override-action-item';
+      const aiTag = isAiPick ? '<span class="action-ai-tag">AI choice</span>' : '';
+      return `
+        <label class="${cls}">
+          <input type="radio" name="override-action" value="${a.id}" ${isAiPick ? 'disabled' : ''} onchange="onOverrideActionSelect(${a.id})">
+          <div>
+            <div class="action-name">${esc(a.name)}</div>
+            <div class="action-work">${esc(a.work)}</div>
+          </div>
+          ${aiTag}
+        </label>
+      `;
+    }).join('');
+  }
+  function onOverrideActionSelect(id) {
+    selectedOverrideId = id;
+    document.querySelectorAll('.override-action-item').forEach(el => el.classList.remove('is-selected'));
+    const sel = document.querySelector(`.override-action-item input[value="${id}"]`)?.closest('.override-action-item');
+    if (sel) sel.classList.add('is-selected');
+    updateOverrideSubmitState();
+  }
+  function onReasonInput() {
+    const ta = document.getElementById('override-reason');
+    const len = ta.value.length;
+    const counter = document.getElementById('reason-counter');
+    counter.textContent = `${len} / 500`;
+    counter.classList.toggle('is-warn', len > 450);
+    updateOverrideSubmitState();
+  }
+  function prefillReason(text) {
+    const ta = document.getElementById('override-reason');
+    if (ta.value.trim().length === 0) {
+      ta.value = text;
+    } else {
+      ta.value = ta.value.replace(/\s+$/, '') + ' · ' + text;
+    }
+    onReasonInput();
+    ta.focus();
+  }
+  function updateOverrideSubmitState() {
+    const reason = document.getElementById('override-reason').value.trim();
+    const ok = selectedOverrideId !== null && reason.length >= 10;
+    document.getElementById('override-submit').disabled = !ok;
+  }
+
+  async function submitOverride() {
     if (!currentDecisionId) return;
+    const reason = document.getElementById('override-reason').value.trim();
+    const action = currentActions.find(a => a.id === selectedOverrideId);
+    if (!action || reason.length < 10) return;
+
+    // Persist override on the server (status + action key if mappable)
+    const overrideKey = mapActionNameToContractKey(action.name, action.work);
+    const body = { status: 'overridden' };
+    if (overrideKey) body.override_action = overrideKey;
+
     const ok = await fetch(`${API}/decisions/${currentDecisionId}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'overridden' }),
+      body: JSON.stringify(body),
     }).then(r => r.ok).catch(() => false);
-    if (ok) {
-      showSnack('Decision overridden — select an alternative action below');
-      document.getElementById('ai-status-chip').textContent = 'Overridden';
-      document.getElementById('ai-status-chip').className   = 'chip chip-red';
-      document.getElementById('btn-accept').style.display   = 'none';
-      document.getElementById('btn-override').style.display = 'none';
-    }
-  }
 
-  /* ── RENDER: PROBLEM STATEMENT ──────────────────────────── */
-  function renderProblem(p) {
-    const b    = p.batch;
-    const prod = p.product;
-
-    document.querySelector('#ip-desc .info-scroll-box').textContent = p.description;
-
-    // Involved Products — direct from products table for the problem's own SKU
-    if (prod) {
-      const ingredients = (prod.ingredients || []).join(', ');
-      const lines       = (prod.line       || []).join(', ');
-      const customers   = (prod.customers  || []).join(', ');
-      document.querySelector('#ip-products .info-scroll-box').innerHTML =
-        `<strong>${prod.name}</strong> (${prod.sku_id})<br>` +
-        `Category: ${prod.category} &nbsp;·&nbsp; Shape: ${prod.shape} &nbsp;·&nbsp; Pack: ${prod.pack_format}<br>` +
-        `Weight: ${prod.weight_target_g} g ± ${prod.weight_tolerance_g} g<br><br>` +
-        `<strong>Ingredients:</strong> ${ingredients}<br><br>` +
-        `<strong>Production process:</strong><br>${prod.production_desc}<br><br>` +
-        `<strong>Assigned lines:</strong> ${lines}<br>` +
-        `<strong>Customers:</strong> ${customers}<br>` +
-        `Daily target: ${prod.daily_production_qty.toLocaleString()} units &nbsp;·&nbsp; ` +
-        `$${prod.price_per_unit_cad.toFixed(2)} CAD/unit`;
-    }
-
-    // Involved Capacity — from the active batch (production run numbers)
-    if (b) {
-      document.querySelector('#ip-capacity .info-scroll-box').innerHTML =
-        `Batch <strong>${b.batch_id}</strong> — ${b.product_name} (${p.sku_id})<br><br>` +
-        `· Produced: <strong>${b.produced_qty}</strong> / ${b.target_qty} units (${b.fulfillment_pct}% fulfillment)<br>` +
-        `· Defects detected: <strong>${b.defect_qty} units</strong> (${b.defect_rate_pct}%)<br>` +
-        `· SLA status: ` +
-        (b.sla_breached
-          ? `<span style="color:var(--red-text);font-weight:600">BREACHED — ${b.defect_rate_pct}% exceeds ${b.sla_max_defect_pct}% limit</span>`
-          : `<span style="color:var(--green-text)">OK — ${b.defect_rate_pct}% within ${b.sla_max_defect_pct}% limit</span>`) +
-        `<br><br>· Customer: <strong>${b.customer_name}</strong> (${b.customer_type})<br>` +
-        `· Expected completion: ${b.expected_completion ? b.expected_completion.replace('T',' ').slice(0,16) + ' UTC' : '—'}`;
-    } else {
-      document.querySelector('#ip-capacity .info-scroll-box').textContent =
-        `No active batch found for ${p.line_id} — capacity data unavailable.`;
-    }
-  }
-
-  /* ── RENDER: TECHNICAL LINE DETAILS ────────────────────── */
-  function renderTech(qc, problem) {
-    const box = document.querySelector('#ip-tech .info-scroll-box');
-    if (!box) return;
-    if (!qc || qc.error || !qc.batch_id) {
-      box.textContent = `No QC batch data available for ${problem.line_id} — technical details unavailable.`;
+    if (!ok) {
+      showSnack('Could not save override');
       return;
     }
 
-    const fmtTs = ts => ts ? ts.replace('T', ' ').slice(0, 16) + ' UTC' : '—';
-    const defLabel = s => s.replace(/_/g, ' ');
+    // Persist reason locally: backend has no notes column yet.
+    try {
+      const audit = {
+        decision_id: currentDecisionId,
+        action_id: selectedOverrideId,
+        action_name: action.name,
+        reason,
+        at: new Date().toISOString(),
+        by: ((localStorage.getItem('maridian.username') || '').trim().split('@')[0]) || 'operator',
+      };
+      localStorage.setItem(`maridian.override.${currentDecisionId}`, JSON.stringify(audit));
+    } catch {}
 
-    const typeLines = (qc.by_type || [])
-      .map(t => `· ${defLabel(t.defect_type)}: <strong>${t.count}</strong> event${t.count !== 1 ? 's' : ''}`)
-      .join('<br>') || '· No defect events recorded';
-
-    const sevLines = Object.entries(qc.by_severity || {})
-      .map(([s, c]) => `· ${s}: <strong>${c}</strong>`)
-      .join('<br>') || '· None recorded';
-
-    const topDef = (qc.recent_events || []).reduce(
-      (a, b) => (!a || b.confidence_score > a.confidence_score) ? b : a, null
-    );
-
-    box.innerHTML =
-      `<strong>${problem.line_id}</strong> — QC data for batch <strong>${qc.batch_id}</strong><br><br>` +
-      `Total defect events recorded: <strong>${qc.total_events}</strong><br>` +
-      `First detected: ${fmtTs(qc.first_seen)}<br>` +
-      `Last detected: ${fmtTs(qc.last_seen)}<br><br>` +
-      `<strong>Defects by type:</strong><br>${typeLines}<br><br>` +
-      `<strong>Defects by severity:</strong><br>${sevLines}` +
-      (topDef
-        ? `<br><br>Highest-confidence detection: <strong>${defLabel(topDef.defect_type)}</strong>` +
-          ` (${(topDef.confidence_score * 100).toFixed(0)}% confidence — ${topDef.severity})`
-        : '');
+    const statusChip = document.getElementById('ai-status-chip');
+    statusChip.textContent = 'Overridden';
+    statusChip.className = 'chip chip-red';
+    document.getElementById('btn-accept').hidden = true;
+    document.getElementById('btn-override').hidden = true;
+    showAuditLine();
+    closeOverrideModal();
+    showSnack(`Overridden to "${action.name}"`);
   }
 
-  /* ── RENDER: INVOLVED PEOPLE ────────────────────────────── */
-  function renderPeople(people) {
-    const tbody = document.getElementById('people-rows');
-    tbody.innerHTML = '';
-    const priorityChip = p => ({
-      high: '<span class="chip chip-red">High</span>',
-      mid:  '<span class="chip chip-amber">Medium</span>',
-      low:  '<span class="chip chip-green">Low</span>',
-    }[p] || `<span class="chip">${p}</span>`);
+  // Map a seeded action (name + work text) to the backend's DecisionAction enum.
+  // Matches against both name and work so renamed actions still classify correctly.
+  function mapActionNameToContractKey(name, work) {
+    const n = ((name || '') + ' ' + (work || '')).toLowerCase();
+    // Halt/stop the line is a Line-Lead action, not an escalation
+    if (n.includes('halt') || /stop[ -]?line/.test(n) || n.includes('line stop')) return 'trigger_line_action';
+    if (n.includes('b-grade') || n.includes('b grade') || n.includes('bgrade')) return 'route_b_grade';
+    if (n.includes('repack') || n.includes('repackage')) return 'repack';
+    if (n.includes('scrap') || n.includes('discard')) return 'scrap';
+    if (n.includes('extend') || n.includes('run extension') || n.includes('extra run')) return 'extend_run';
+    if (n.includes('escalate') || n.includes('supervisor') || n.includes('qa hold')) return 'escalate';
+    if (n.includes('warn') || n.includes('notify') || n.includes('alert')) return 'warn';
+    if (n.includes('continue') || n.includes('proceed') || n.includes('resume')) return 'continue';
+    return null;
+  }
 
-    people.forEach((p, i) => {
-      const slug = p.name.toLowerCase().replace(/\s+/g, '-');
-      const tr = document.createElement('tr');
-      if (i === 0) tr.classList.add('selected');
-      tr.onclick = () => selectPerson(tr, p.name, slug);
-      tr.innerHTML = `<td>${p.name}</td><td>${p.role}</td><td>${p.station}</td><td>${priorityChip(p.priority)}</td>`;
-      tbody.appendChild(tr);
+  function showAuditLine() {
+    if (!currentDecisionId) return;
+    try {
+      const raw = localStorage.getItem(`maridian.override.${currentDecisionId}`);
+      if (!raw) return;
+      const a = JSON.parse(raw);
+      const when = new Date(a.at).toLocaleString();
+      const line = document.getElementById('audit-line');
+      line.innerHTML = `Overridden by <strong>${esc(a.by)}</strong> at ${esc(when)} · <span class="audit-reason">"${esc(a.reason)}"</span>`;
+      line.hidden = false;
+    } catch {}
+  }
+  function restoreAudit(decisionId) {
+    if (!decisionId) return;
+    try {
+      if (localStorage.getItem(`maridian.override.${decisionId}`)) showAuditLine();
+    } catch {}
+  }
+
+  // ── Reasoning stream ──────────────────────────────────────────
+  // Each agent gets a card; we append tool rows + thinking text as events arrive.
+  const AGENTS = [
+    { key: 'triage',          label: 'Triage',           mono: 'TR', verb: 'Classifying the defect' },
+    { key: 'options',         label: 'Options',          mono: 'OP', verb: 'Finding viable actions' },
+    { key: 'scorer',          label: 'Scorer',           mono: 'SC', verb: 'Scoring each option' },
+    { key: 'decision',        label: 'Decision',         mono: 'DE', verb: 'Picking the best action' },
+    { key: 'batch_tracker',   label: 'Batch tracker',    mono: 'BT', verb: 'Updating batch ledger' },
+    { key: 'recovery_planner',label: 'Recovery planner', mono: 'RP', verb: 'Planning recovery' },
+  ];
+
+  // Tool name → human-readable verb. Drives the "what is the agent doing?"
+  // copy in the reasoning panel. Falls back to the raw name when not mapped.
+  const TOOL_VERBS = {
+    triage_defect:             'Classifying defect severity',
+    lookup_run_context:        'Looking up the production run',
+    lookup_customer_spec:      'Checking the customer spec',
+    query_repack_paths:        'Checking repack options',
+    check_b_grade_demand:      'Checking B-grade outlet demand',
+    lookup_inventory:          'Looking up inventory',
+    calculate_recovery_value:  'Calculating recovery value',
+    query_recent_defects:      'Scanning for defect patterns',
+    track_batch_fulfillment:   'Updating batch fulfillment',
+    propose_recovery_action:   'Proposing recovery actions',
+    draft_fulfillment_update:  'Drafting customer fulfillment update',
+    log_decision:              'Logging the decision',
+    notify:                    'Notifying the team',
+  };
+  function humanToolName(tool) {
+    return TOOL_VERBS[tool] || tool.replace(/_/g, ' ');
+  }
+
+  // "User-friendly" view by default. Switch to engineer view via the toggle.
+  let isTechnicalView = false;
+  function toggleTechnicalView() {
+    isTechnicalView = !isTechnicalView;
+    document.getElementById('reasoning-body').classList.toggle('is-technical', isTechnicalView);
+    const btn = document.getElementById('btn-toggle-tech');
+    if (btn) btn.textContent = isTechnicalView ? 'Show human view' : 'Show technical detail';
+  }
+  let agentCards = {};   // key -> {cardEl, bodyEl, statusEl, toolMap}
+  let currentAgent = null;
+  let streamStartTime = 0;
+
+  function resetReasoning() {
+    agentCards = {};
+    currentAgent = null;
+    const body = document.getElementById('reasoning-body');
+    body.innerHTML = '';
+    document.getElementById('reasoning-empty')?.remove();
+    const status = document.getElementById('reasoning-status');
+    status.textContent = 'Streaming';
+    status.className = 'reasoning-head-status is-streaming';
+  }
+  function ensureAgentCard(key) {
+    if (agentCards[key]) return agentCards[key];
+    const meta = AGENTS.find(a => a.key === key) || { label: key, mono: key.slice(0,2).toUpperCase(), verb: 'Working' };
+    const wrap = document.createElement('div');
+    wrap.className = 'agent-card is-thinking';
+    wrap.innerHTML = `
+      <div class="agent-card-head">
+        <span class="agent-monogram">${meta.mono}</span>
+        <div class="agent-name-wrap">
+          <div class="agent-name">${esc(meta.label)}</div>
+          <div class="agent-verb">${esc(meta.verb)}</div>
+        </div>
+        <span class="agent-status"><span class="dot"></span><span class="status-label">thinking…</span></span>
+      </div>
+      <div class="agent-card-body"></div>
+    `;
+    queueDomUpdate(() => {
+      document.getElementById('reasoning-body').appendChild(wrap);
+      _needsAutoscroll = true;
     });
+    // Mark the previous card as done
+    if (currentAgent && agentCards[currentAgent]) finishAgent(currentAgent);
+    currentAgent = key;
+    agentCards[key] = {
+      cardEl: wrap,
+      bodyEl: wrap.querySelector('.agent-card-body'),
+      statusEl: wrap.querySelector('.status-label'),
+      toolRows: [],   // [{ name, row, settled }]: supports duplicate tool names
+      startedAt: performance.now(),
+    };
+    return agentCards[key];
+  }
+  function finishAgent(key) {
+    const a = agentCards[key];
+    if (!a) return;
+    a.cardEl.classList.remove('is-thinking');
+    a.cardEl.classList.add('is-done');
+    const elapsed = ((performance.now() - a.startedAt) / 1000).toFixed(1);
+    a.statusEl.textContent = `done · ${elapsed}s`;
+  }
+  function formatToolArgs(args) {
+    if (!args || typeof args !== 'object') return '';
+    const parts = Object.entries(args).map(([k, v]) => {
+      let val;
+      if (v === null) val = 'null';
+      else if (typeof v === 'string') val = v;
+      else if (typeof v === 'object') val = Array.isArray(v) ? `[${v.length}]` : '{…}';
+      else val = String(v);
+      if (val.length > 30) val = val.slice(0, 27) + '…';
+      return `${k}=${val}`;
+    });
+    let s = parts.join(' · ');
+    if (s.length > 90) s = s.slice(0, 87) + '…';
+    return s;
+  }
+  function appendToolStart(agentKey, data) {
+    const a = ensureAgentCard(agentKey);
+    const row = document.createElement('div');
+    row.className = 'tool-row is-pending';
+    row.innerHTML = `
+      <span class="tool-arrow">▶</span>
+      <span class="tool-name">${esc(humanToolName(data.tool))}</span>
+      <span class="tool-args">${esc(formatToolArgs(data.args))}</span>
+      <span class="tool-spinner" aria-hidden="true"></span>
+    `;
+    queueDomUpdate(() => {
+      a.bodyEl.appendChild(row);
+      _needsAutoscroll = true;
+    });
+    // Track each tool call independently. Multiple calls with the same name
+    // within one agent shouldn't overwrite each other's pending state.
+    if (!a.toolRows) a.toolRows = [];
+    a.toolRows.push({ name: data.tool, row, settled: false });
+  }
+  function appendToolResult(agentKey, data) {
+    const a = ensureAgentCard(agentKey);
+    if (!a.toolRows) a.toolRows = [];
+    // Find the oldest unsettled row that matches the tool name.
+    const entry = a.toolRows.find(r => r.name === data.tool && !r.settled);
+    if (!entry) return;
+    entry.settled = true;
+    const row = entry.row;
+    const isErr = data.result && typeof data.result === 'object' && 'error' in data.result;
+    const latencyEl = document.createElement('span');
+    latencyEl.className = 'tool-latency';
+    latencyEl.textContent = `${data.latency_ms ?? 0}ms`;
+    const resultEl = document.createElement('span');
+    resultEl.className = 'tool-result ' + (isErr ? 'err' : 'ok');
+    resultEl.textContent = isErr ? 'err' : '✓';
+    queueDomUpdate(() => {
+      row.classList.remove('is-pending');
+      row.querySelector('.tool-spinner')?.remove();
+      row.appendChild(latencyEl);
+      row.appendChild(resultEl);
+    });
+  }
+  // Split agent thinking into prose + collapsible code blocks. Agents often
+  // emit large JSON dumps wrapped in ```json...``` fences; those choke
+  // readability if shown inline. We render the prose plainly, and stash
+  // each fence under a small "▸ JSON" toggle.
+  function appendThinking(agentKey, data) {
+    const a = ensureAgentCard(agentKey);
+    const block = document.createElement('div');
+    block.className = 'thinking-text';
+    const text = data.text || '';
+    const segments = parseThinkingText(text);
+    const frag = document.createDocumentFragment();
+    let codeBlockCount = 0;
+    for (const seg of segments) {
+      if (seg.kind === 'prose') {
+        const p = document.createElement('span');
+        p.textContent = seg.text;
+        frag.appendChild(p);
+      } else {
+        codeBlockCount++;
+        const toggle = document.createElement('span');
+        toggle.className = 'code-fence';
+        toggle.setAttribute('role', 'button');
+        toggle.setAttribute('tabindex', '0');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = `${seg.lang || 'output'} (${seg.text.split('\n').length} lines)`;
+        const pre = document.createElement('div');
+        pre.className = 'code-block';
+        pre.textContent = seg.text;
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+        toggle.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle.click(); }
+        });
+        frag.appendChild(toggle);
+        frag.appendChild(pre);
+      }
+    }
+    block.appendChild(frag);
+    queueDomUpdate(() => {
+      a.bodyEl.appendChild(block);
+      _needsAutoscroll = true;
+    });
+  }
 
-    if (people.length) {
-      const slug = people[0].name.toLowerCase().replace(/\s+/g, '-');
-      document.getElementById('cal-name').textContent = people[0].name;
-      document.getElementById('cal-url').textContent = `calendar.maridian.com/staff/${slug}`;
+  // Parse text into alternating prose and ```lang...``` fenced blocks.
+  function parseThinkingText(text) {
+    const out = [];
+    const re = /```(\w*)\n?([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const proseBefore = text.slice(lastIndex, m.index);
+      if (proseBefore.trim()) out.push({ kind: 'prose', text: proseBefore });
+      out.push({ kind: 'code', lang: m[1] || '', text: m[2].trim() });
+      lastIndex = m.index + m[0].length;
+    }
+    const tail = text.slice(lastIndex);
+    if (tail.trim()) out.push({ kind: 'prose', text: tail });
+    if (!out.length) out.push({ kind: 'prose', text });
+    return out;
+  }
+  function appendError(data) {
+    const block = document.createElement('div');
+    block.className = 'agent-card is-error';
+    block.innerHTML = `
+      <div class="agent-card-head">
+        <span class="agent-monogram">!</span>
+        <span class="agent-name">Agent error</span>
+      </div>
+      <div class="agent-card-body">
+        <p style="font-size:12px;color:var(--amber-text);line-height:1.5">${esc(data.message || 'Unknown error')}${data.degraded ? ' · degraded mode' : ''}</p>
+      </div>
+    `;
+    queueDomUpdate(() => {
+      document.getElementById('reasoning-body').appendChild(block);
+      _needsAutoscroll = true;
+    });
+  }
+  function appendDecisionCard(data) {
+    const action = data.action || data.recommended_action || '';
+    const [label, chipCls] = ACTION_LABELS[action] || [action, 'chip-amber'];
+    const reasoning = (data.reasoning || '').replace(/\n\n\[agent_chain:[\s\S]*$/, '').trim();
+    const card = document.createElement('div');
+    card.className = 'decision-card';
+    card.innerHTML = `
+      <div class="decision-card-eyebrow">Final decision</div>
+      <div class="decision-card-action-row">
+        <span class="chip ${chipCls}">${esc(label)}</span>
+      </div>
+      <p class="decision-card-reason">${esc(reasoning) || 'No reasoning provided.'}</p>
+      <div class="decision-card-metrics">
+        <div class="decision-card-metric">
+          <div class="metric-eyebrow">Recovery $</div>
+          <div class="metric-num">$${(data.recovery_value_usd ?? 0).toFixed(0)}</div>
+        </div>
+        <div class="decision-card-metric">
+          <div class="metric-eyebrow">vs Discard</div>
+          <div class="metric-num">${(data.vs_discard_delta_usd ?? 0) >= 0 ? '+' : ''}$${(data.vs_discard_delta_usd ?? 0).toFixed(0)}</div>
+        </div>
+        <div class="decision-card-metric">
+          <div class="metric-eyebrow">Confidence</div>
+          <div class="metric-num">${Math.round((data.confidence ?? 0) * 100)}%</div>
+        </div>
+      </div>
+    `;
+    queueDomUpdate(() => {
+      document.getElementById('reasoning-body').appendChild(card);
+      _needsAutoscroll = true;
+    });
+  }
+  function appendBreachBanner(data) {
+    const banner = document.createElement('div');
+    banner.className = 'breach-banner';
+    banner.innerHTML = `
+      <span>⚠</span>
+      <span>Batch <strong>${esc(data.batch_id)}</strong> breached. ${data.fulfillment_pct?.toFixed?.(1) ?? '·'}% fulfillment, SLA threshold ${data.sla_threshold ?? '·'}%.</span>
+    `;
+    queueDomUpdate(() => {
+      document.getElementById('reasoning-body').appendChild(banner);
+      _needsAutoscroll = true;
+    });
+  }
+  function appendRecoveryProposals(proposals) {
+    if (!Array.isArray(proposals) || !proposals.length) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'agent-card is-done';
+    wrap.innerHTML = `
+      <div class="agent-card-head">
+        <span class="agent-monogram">RP</span>
+        <span class="agent-name">Recovery proposals</span>
+      </div>
+      <div class="recovery-proposals">
+        ${proposals.map(p => {
+          const cls = p.recommended ? 'recovery-proposal is-recommended' : 'recovery-proposal';
+          const rmOk = p.raw_material_ok
+            ? '<span class="chip chip-green">Raw OK</span>'
+            : '<span class="chip chip-amber">Raw short</span>';
+          return `
+            <div class="${cls}">
+              <div class="recovery-proposal-head">
+                <span class="recovery-proposal-type">${esc(p.type)}</span>
+                ${rmOk}
+                ${p.recommended ? '<span class="recovery-proposal-rec-badge">Recommended</span>' : ''}
+              </div>
+              <div class="recovery-proposal-rationale">${esc(p.rationale || '')}</div>
+              <div class="recovery-proposal-stats">
+                <span class="recovery-stat"><strong>${p.units}</strong> units</span>
+                <span class="recovery-stat"><strong>${p.estimated_time_min}</strong> min</span>
+                <span class="recovery-stat"><strong>$${(p.cost_estimate_usd ?? 0).toFixed(0)}</strong></span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    queueDomUpdate(() => {
+      document.getElementById('reasoning-body').appendChild(wrap);
+      _needsAutoscroll = true;
+    });
+  }
+  function appendDraft(draft) {
+    if (!draft) return;
+    const card = document.createElement('div');
+    card.className = 'draft-card';
+    card.innerHTML = `
+      <div class="draft-card-head">
+        <span class="draft-card-title">Customer fulfillment draft</span>
+        <span class="draft-badge">Draft · pending account manager</span>
+      </div>
+      <div class="draft-subject">${esc(draft.subject || '(no subject)')}</div>
+      <div class="draft-body">${esc(draft.body || '')}</div>
+      <div class="draft-footer">
+        <button class="btn btn-ghost" disabled title="Account manager only">Send to customer</button>
+        <span class="draft-disabled-note">Sentinel never sends customer messages autonomously.</span>
+      </div>
+    `;
+    queueDomUpdate(() => {
+      document.getElementById('reasoning-body').appendChild(card);
+      _needsAutoscroll = true;
+    });
+  }
+
+  // Coalesce DOM updates from the SSE stream into one rAF flush per frame.
+  // Without this, dozens of events/second each trigger a synchronous DOM
+  // append + scrollIntoView; the renderer main thread blocks; Chrome shows
+  // a "Page Unresponsive" dialog at ~10s.
+  const _domQueue = [];      // functions that take a DocumentFragment and mutate the DOM
+  let   _rafScheduled = false;
+  let   _needsAutoscroll = false;
+
+  function queueDomUpdate(fn) {
+    _domQueue.push(fn);
+    if (!_rafScheduled) {
+      _rafScheduled = true;
+      requestAnimationFrame(flushDom);
+    }
+  }
+  // Time-budget the DOM flush. If we have more work than fits in ~12ms,
+  // do what we can this frame and defer the rest to the next rAF. Prevents
+  // the renderer main thread from blocking past the 10s hung-renderer cutoff.
+  const FLUSH_BUDGET_MS = 12;
+  function flushDom() {
+    _rafScheduled = false;
+    const started = performance.now();
+    while (_domQueue.length) {
+      const fn = _domQueue.shift();
+      try { fn(); } catch (e) { console.error('DOM update failed:', e); }
+      if (performance.now() - started > FLUSH_BUDGET_MS) break;
+    }
+    if (_needsAutoscroll) {
+      _needsAutoscroll = false;
+      const body = document.getElementById('reasoning-body');
+      if (body) body.scrollTop = body.scrollHeight;
+    }
+    // If anything is left in the queue, keep flushing on subsequent frames.
+    if (_domQueue.length && !_rafScheduled) {
+      _rafScheduled = true;
+      requestAnimationFrame(flushDom);
     }
   }
 
-  /* ── RENDER: ACTIONS (DECIDE TAB) ───────────────────────── */
-  function renderActions(actions) {
-    const tbody = document.getElementById('decide-rows');
-    tbody.innerHTML = '';
-    const qualityChip = q => ({
-      good:     '<span class="chip chip-green">Recommended</span>',
-      semigood: '<span class="chip chip-amber">Consider</span>',
-      bad:      '<span class="chip chip-red">Last Resort</span>',
-    }[q] || `<span class="chip">${q}</span>`);
+  async function runAnalysis() {
+    if (!currentProblem) return;
+    const btn = document.getElementById('btn-analyze');
+    btn.disabled = true;
+    btn.textContent = 'Analyzing…';
+    btn.setAttribute('aria-busy', 'true');
+    streamStartTime = performance.now();
+    // Reset decision state for a fresh run; we'll re-fetch /decision afterwards.
+    currentDecisionId = null;
+    currentDecisionAction = null;
+    resetReasoning();
 
-    actions.forEach((a, i) => {
-      const tr = document.createElement('tr');
-      if (i === 0) tr.classList.add('selected');
-      tr.onclick = () => pickDecide(tr, a.name, a.work);
-      const checked = i === 0;
-      tr.innerHTML =
-        `<td>${a.name}</td>` +
-        `<td>${a.work.length > 55 ? a.work.slice(0,55) + '…' : a.work}</td>` +
-        `<td>${qualityChip(a.quality)}</td>` +
-        `<td><div class="cb${checked?' checked':''}" onclick="toggleCb(event,this)">${checked?'✓':''}</div></td>`;
-      tbody.appendChild(tr);
-    });
+    try {
+      const res = await fetch(
+        `${API}/problems/${currentProblem.problem_id}/analyze/stream`,
+        { method: 'POST' }
+      );
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let _yieldCounter = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const parts = buf.split('\n\n');
+        buf = parts.pop();
+        for (const part of parts) {
+          const em = part.match(/^event: (.+)$/m);
+          const dm = part.match(/^data: (.+)$/m);
+          if (!em || !dm) continue;
+          const evt = em[1].trim();
+          let data;
+          try { data = JSON.parse(dm[1]); } catch { data = {}; }
+          handleStreamEvent(evt, data);
+          // Yield to the browser every few events so the renderer can paint
+          // and process input. Without this, a burst of buffered events
+          // (which is how chunked SSE arrives) can lock the main thread.
+          if (++_yieldCounter % 3 === 0) {
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+      }
+    } catch (e) {
+      appendError({ message: 'Stream interrupted: ' + (e?.message || e) });
+    }
 
-    if (actions.length) {
-      document.getElementById('decide-name').textContent = actions[0].name;
-      document.getElementById('decide-detail').textContent = actions[0].work;
+    if (currentAgent) finishAgent(currentAgent);
+    const totalSec = ((performance.now() - streamStartTime) / 1000).toFixed(1);
+    const status = document.getElementById('reasoning-status');
+    status.textContent = `Complete · ${totalSec}s`;
+    status.className = 'reasoning-head-status is-complete';
+
+    // Re-fetch persisted decision (in case the agent logged one we missed via SSE)
+    try {
+      const decRes = await fetch(`${API}/problems/${currentProblem.problem_id}/decision`)
+        .then(r => r.json()).catch(() => ({}));
+      if (decRes && decRes.decision) showDecision(decRes.decision);
+    } catch {}
+
+    btn.disabled = false;
+    btn.textContent = 'Re-run analysis';
+    btn.removeAttribute('aria-busy');
+  }
+
+  function handleStreamEvent(type, data) {
+    switch (type) {
+      case 'tool_call_start':
+        appendToolStart(currentAgent || 'triage', data);
+        break;
+      case 'tool_call_result':
+        appendToolResult(currentAgent || 'triage', data);
+        break;
+      case 'agent_thinking':
+        // First mention of an agent moves the "current agent" pointer
+        appendThinking(data.agent || currentAgent || 'triage', data);
+        break;
+      case 'decision_made':
+        appendDecisionCard(data);
+        showDecision({
+          decision_id: currentDecisionId,
+          recommended_action: data.action,
+          reasoning: data.reasoning,
+          status: 'pending',
+        });
+        break;
+      case 'batch_updated':
+        if (data.breached) appendBreachBanner(data);
+        break;
+      case 'recovery_proposed':
+        appendRecoveryProposals(data);
+        break;
+      case 'draft_ready':
+        appendDraft(data);
+        break;
+      case 'error':
+        appendError(data);
+        break;
+      case 'done':
+        // Handled in the awaiting loop above
+        break;
     }
   }
 
-  /* ── RENDER: NOTIFY TAB ─────────────────────────────────── */
-  function renderNotify(notify) {
-    const tbody = document.getElementById('notify-rows');
-    tbody.innerHTML = '';
-    const availChip = av => ({
-      online:  '<span class="chip chip-green">Online</span>',
-      busy:    '<span class="chip chip-amber">Busy</span>',
-      offline: '<span class="chip chip-red">Offline</span>',
-    }[av] || `<span class="chip">${av}</span>`);
-
-    notify.forEach(n => {
-      const checked = n.responsibility === 'oncall' || n.responsibility === 'primary';
-      const respLabel = n.responsibility.charAt(0).toUpperCase() + n.responsibility.slice(1);
-      const tr = document.createElement('tr');
-      tr.innerHTML =
-        `<td>${n.name}</td><td>${n.role}</td>` +
-        `<td>${availChip(n.availability)}</td><td>${respLabel}</td>` +
-        `<td><div class="cb${checked?' checked':''}" onclick="toggleCb(event,this)">${checked?'✓':''}</div></td>`;
-      tbody.appendChild(tr);
-    });
-  }
-
-  /* ── RENDER: COST TAB ───────────────────────────────────── */
-  function renderImpact(impact) {
-    if (!impact || impact.error) {
-      const msg = 'No batch data available — cost metrics unavailable.';
-      ['#cost-h','#cost-f','#cost-b','#cost-e'].forEach(id => {
-        const box = document.querySelector(`${id} .info-scroll-box`);
-        if (box) box.textContent = msg;
-      });
-      return;
+  // Close modal with Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('override-modal');
+      if (modal.classList.contains('is-open')) closeOverrideModal();
     }
-    const fin = impact.financial || {};
-    const breached = impact.sla_breached;
-    const breachHtml = breached === true
-      ? `<span style="color:var(--red-text);font-weight:600">SLA BREACHED</span>`
-      : breached === false
-        ? `<span style="color:var(--green-text)">Within SLA</span>`
-        : '—';
+  });
 
-    document.querySelector('#cost-f .info-scroll-box').innerHTML =
-      `<strong>Unit price:</strong> $${fin.price_per_unit_cad?.toFixed(2) ?? '—'} CAD<br>` +
-      `<strong>Defective units:</strong> ${impact.defect_qty} (${impact.defect_rate_pct}% defect rate)<br>` +
-      `<strong>Estimated direct loss:</strong> $${fin.direct_loss_cad?.toFixed(2) ?? '—'} CAD<br><br>` +
-      `SLA limit: ${impact.sla_max_defect_pct ?? '—'}% &nbsp;·&nbsp; ${breachHtml}`;
-
-    document.querySelector('#cost-b .info-scroll-box').innerHTML =
-      `Customer: <strong>${impact.customer_name}</strong> (${impact.customer_importance} importance)<br>` +
-      `Defect rate: <strong>${impact.defect_rate_pct}%</strong> against SLA limit of <strong>${impact.sla_max_defect_pct}%</strong><br>` +
-      `SLA status: ${breachHtml}<br><br>` +
-      `Repack approved: ${impact.repack_approved ? 'Yes' : 'No'} &nbsp;·&nbsp; ` +
-      `B-grade approved: ${impact.b_grade_approved ? 'Yes' : 'No'}`;
-
-    const risk = impact.health_risk || 'unknown';
-    const riskColor = risk === 'high' ? 'var(--red-text)' : risk === 'moderate' ? '#b86e00' : 'var(--green-text)';
-    const riskLabel = risk.charAt(0).toUpperCase() + risk.slice(1);
-    document.querySelector('#cost-h .info-scroll-box').innerHTML =
-      `Health risk level: <strong style="color:${riskColor}">${riskLabel}</strong><br><br>` +
-      `· Defective units detected: <strong>${impact.defect_qty}</strong> (${impact.defect_rate_pct}% defect rate)<br>` +
-      `· Food-safety severity events: <strong>${impact.food_safety_units ?? 0}</strong><br>` +
-      (impact.food_safety_units > 0
-        ? `<br><strong style="color:var(--red-text)">Food-safety flagged units detected — immediate QA hold recommended.</strong>`
-        : `<br>No food-safety threshold exceedances recorded in current batch.`);
-
-    document.querySelector('#cost-e .info-scroll-box').innerHTML =
-      `<strong>Defective units:</strong> ${impact.defect_qty} (avg. weight ${impact.weight_target_g ?? '—'} g each)<br><br>` +
-      `· Estimated food waste: <strong>${impact.food_waste_kg ?? '—'} kg</strong><br>` +
-      `· Estimated CO₂e (avoidable): <strong>${impact.co2e_kg ?? '—'} kg</strong><br><br>` +
-      `Waste figures are based on defect quantity and product unit weight.<br>` +
-      `Will be logged in the monthly sustainability report.`;
-  }
-
-  /* ── RENDER: INCIDENT REPORT (WRITE TAB) ────────────────── */
-  function renderReport(problem, impact) {
-    const b = problem.batch || {};
-    const fin = (impact && impact.financial) || {};
-    const today = new Date().toISOString().slice(0, 10);
-    const lines = [
-      `INCIDENT REPORT — ${problem.line_id}`,
-      `Date: ${today}    Problem: ${problem.problem_id}    Batch: ${b.batch_id || '—'}`,
-      '─────────────────────────────────────────────',
-      '',
-      'PROBLEM',
-      problem.description,
-      '',
-      'BATCH STATUS',
-      `Product:      ${b.product_name || '—'} (${problem.sku_id})`,
-      `Produced:     ${b.produced_qty ?? '—'} / ${b.target_qty ?? '—'} units (${b.fulfillment_pct ?? '—'}% fulfillment)`,
-      `Defects:      ${b.defect_qty ?? '—'} units (${b.defect_rate_pct ?? '—'}%)`,
-      `SLA:          ${b.sla_max_defect_pct ?? '—'}% max — ${b.sla_breached ? 'BREACHED' : 'Within limit'}`,
-      `Customer:     ${b.customer_name || '—'} (${b.customer_type || '—'})`,
-      '',
-      'FINANCIAL IMPACT',
-      `Unit price:   $${fin.price_per_unit_cad?.toFixed(2) ?? '—'} CAD`,
-      `Direct loss:  $${fin.direct_loss_cad?.toFixed(2) ?? '—'} CAD`,
-      '',
-      'OPERATOR NOTES',
-      '[ Add additional notes here... ]',
-    ];
-    document.querySelector('.write-area').textContent = lines.join('\n');
-  }
-
-  buildCalendar();
   init();
 </script>
 </body>
