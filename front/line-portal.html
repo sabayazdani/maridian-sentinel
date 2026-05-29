@@ -81,17 +81,22 @@
 </div>
 
 <script>
-  const lines = [
-    { id:'LINE-1', safe:true  },
-    { id:'LINE-2', safe:false },
-    { id:'LINE-3', safe:true  },
-    { id:'LINE-4', safe:false },
-    { id:'LINE-5', safe:true  },
-    { id:'LINE-6', safe:true  },
-    { id:'LINE-7', safe:false },
-  ];
-
+  const API = 'http://localhost:8001';
+  let lines = [];
   let currentFilter = 'all';
+
+  async function loadLines() {
+    const body = document.getElementById('table-body');
+    body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Loading…</div>';
+    try {
+      const res = await fetch(`${API}/lines`);
+      const data = await res.json();
+      lines = data.map(r => ({ id: r.line_id, safe: r.status === 'safe' }));
+      render();
+    } catch {
+      body.innerHTML = '<div style="padding:24px;color:var(--muted);text-align:center">Unable to load lines — is the API running on port 8000?</div>';
+    }
+  }
 
   function render() {
     const body = document.getElementById('table-body');
@@ -101,7 +106,7 @@
       .forEach(r => {
         const a = document.createElement('a');
         a.className = 'table-row';
-        a.href = `line-detail.html?line=${r.id}&safe=${r.safe}`;
+        a.href = `line-detail.html?line=${r.id}`;
         a.innerHTML = `
           <span class="row-line">${r.id}</span>
           <div class="row-right">
@@ -131,7 +136,7 @@
       document.getElementById('filter-dd').classList.remove('open');
   });
 
-  render();
+  loadLines();
 </script>
 </body>
 </html>

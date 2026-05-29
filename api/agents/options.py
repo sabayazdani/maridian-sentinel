@@ -50,6 +50,8 @@ TOOL_HANDLERS = {
 
 
 def _messages(event: dict[str, Any], triage: dict[str, Any]) -> list[dict[str, Any]]:
+    description = event.get("problem_description", "")
+    context = f"\n\nProblem context: {description}" if description else ""
     return [
         {
             "role": "user",
@@ -64,6 +66,7 @@ def _messages(event: dict[str, Any], triage: dict[str, Any]) -> list[dict[str, A
                 f"  timestamp: {event['timestamp']}\n"
                 f"  defect_class: {event['defect_class']}\n"
                 f"  event_id: {event['event_id']}"
+                f"{context}"
             ),
         }
     ]

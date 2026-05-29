@@ -73,7 +73,8 @@ def _messages(
                 f"  batch_id: {event.get('run_id', '')}\n"
                 f"  line: {event['line']}\n"
                 f"  defect_type: {event['defect_class']}\n\n"
-                f"Scored options (best first):\n{scored_text}"
+                + (f"Problem context: {event['problem_description']}\n\n" if event.get("problem_description") else "")
+                + f"Scored options (best first):\n{scored_text}"
             ),
         }
     ]
