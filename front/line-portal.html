@@ -215,6 +215,23 @@
   .table-row--safe:hover { background:inherit; }
   .table-row--safe .row-id { color:var(--muted); }
 
+  /* ── table locked during sim run ───────────────────────── */
+  .table-locked {
+    pointer-events:none !important;
+    opacity:.35;
+    transition:opacity .2s;
+    user-select:none;
+  }
+
+  /* ── sim button cancel state ────────────────────────────── */
+  .sim-btn.cancelling {
+    background:#fde8e8;
+    border-color:#e05555;
+    color:#7a1f1f;
+    animation:none;
+  }
+  .sim-btn.cancelling:hover { opacity:.88; transform:scale(1.04); }
+
   /* ── SIMULATE DEFECT BUTTON ─────────────────────────────── */
   @keyframes pulse-border {
     0%,100% { box-shadow: 0 0 0 0 rgba(3,192,74,.40); }
@@ -640,6 +657,7 @@
 
   // ── Simulate Defect ──────────────────────────────────────
   const STAGES = ['triage','options','scorer','decision'];
+  let _simAbort = null; // active AbortController, null when idle
 
   function setStatus(msg) {
     document.getElementById('sim-status').innerHTML =
@@ -668,6 +686,10 @@
     const filterBtn = document.getElementById('filter-btn');
     if (filterBtn) filterBtn.disabled = on;
   }
+  function resetBtn(btn) {
+    btn.classList.remove('cancelling');
+    btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+  }
   const ACTION_LABELS = {
     continue:'Continue production', warn:'Issue a warning',
     repack:'Repack affected units', route_b_grade:'Route to B-grade',
@@ -677,8 +699,19 @@
   async function triggerDefect() {
     const btn   = document.getElementById('agent-trigger-btn');
     const panel = document.getElementById('sim-panel');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="sim-icon" style="font-size:20px">●</span><span>Running…</span>';
+
+    // ── Cancel if already running ─────────────────────────
+    if (_simAbort) {
+      _simAbort.abort();
+      return;
+    }
+
+    // ── Start run ────────────────────────────────────────
+    _simAbort = new AbortController();
+    const { signal } = _simAbort;
+
+    btn.classList.add('cancelling');
+    btn.innerHTML = '<span class="sim-icon" style="font-size:22px">✕</span><span>Cancel</span>';
     panel.style.display = 'block';
     STAGES.forEach(s => document.getElementById('stage-' + s).className = 'sim-stage');
     setStatus('Detecting defect on the production line…');
@@ -687,18 +720,18 @@
     const targetLine = lines.find(l => !l.safe)?.id || 'LINE-1';
 
     try {
-      const simRes = await fetch(`${API}/sim/next-defect`, { method: 'POST' });
+      const simRes = await fetch(`${API}/sim/next-defect`, { method: 'POST', signal });
       if (!simRes.ok) throw new Error(`Simulator unavailable (${simRes.status})`);
       const event = await simRes.json();
       event.line = targetLine;
 
-      const defectLabel = event.defect_class.replace(/_/g, ' ');
-      setStatus(`Defect detected on ${event.line}: ${defectLabel}. Starting AI analysis…`);
+      setStatus(`Defect detected on ${event.line}: ${event.defect_class.replace(/_/g,' ')}. Starting AI analysis…`);
 
       const streamRes = await fetch(`${API}/agent/process-defect/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(event),
+        signal,
       });
       if (!streamRes.ok) throw new Error(`Analysis service unavailable (${streamRes.status})`);
 
@@ -718,20 +751,18 @@
           }
           if (!evtType && !evtData) continue;
           let parsed = evtData; try { parsed = JSON.parse(evtData); } catch {}
-          console.log('[agent]', evtType, parsed);
 
           if (evtType === 'agent_thinking') {
-            const agent = (parsed && parsed.agent) || '';
-            simStage(agent);
+            simStage((parsed && parsed.agent) || '');
             const msgs = {
               triage:   'Identifying what kind of defect this is and how serious it is…',
               options:  'Looking into what actions can be taken to fix this…',
               scorer:   'Weighing each option to find the most effective response…',
               decision: 'Selecting the best course of action and recording it…',
             };
-            setStatus(msgs[agent] || 'Processing…');
+            setStatus(msgs[(parsed && parsed.agent)] || 'Processing…');
           } else if (evtType === 'error') {
-            throw new Error((parsed && parsed.message) || 'Something went wrong during analysis');
+            throw new Error((parsed && parsed.message) || 'Something went wrong');
           } else if (evtType === 'done') {
             allStagesDone();
             try {
@@ -744,22 +775,28 @@
                 } else { showToast('Analysis complete — recommendation recorded for ' + targetLine, 'success'); }
               } else { showToast('Analysis complete — recommendation recorded for ' + targetLine, 'success'); }
             } catch { showToast('Analysis complete — recommendation recorded for ' + targetLine, 'success'); }
+            _simAbort = null;
             lockUI(false);
-            btn.disabled = false;
-            btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+            resetBtn(btn);
             loadLines();
             return;
           }
         }
       }
     } catch (err) {
-      console.warn('[triggerDefect]', err);
-      setStatus('');
-      showToast('Something went wrong — please try again', 'fail');
+      if (err.name === 'AbortError') {
+        // user cancelled — silent reset
+        document.getElementById('sim-panel').style.display = 'none';
+      } else {
+        console.warn('[triggerDefect]', err);
+        setStatus('');
+        showToast('Something went wrong — please try again', 'fail');
+      }
     }
+
+    _simAbort = null;
     lockUI(false);
-    btn.disabled = false;
-    btn.innerHTML = '<span class="sim-icon">▶</span><span>Simulate<br>Defect</span>';
+    resetBtn(btn);
   }
 
   loadLines();
