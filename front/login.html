@@ -291,7 +291,11 @@
     label.textContent = 'Signing in…';
 
     try {
-      localStorage.setItem('maridian.username', getFieldValue('username'));
+      // Strip the email domain so "jaberi.mahyar@gmail.com" stores as
+      // "jaberi.mahyar". Keeps the nav username compact across the portal.
+      const raw = getFieldValue('username');
+      const display = raw.includes('@') ? raw.split('@')[0] : raw;
+      localStorage.setItem('maridian.username', display);
     } catch (e) { /* localStorage unavailable, fall through */ }
 
     window.setTimeout(() => {

@@ -3,39 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maridian Group — Distribution Detail</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Maridian Group · Distribution Detail</title>
 <link rel="stylesheet" href="styles.css">
 <style>
   body { display:flex; flex-direction:column; min-height:100vh; }
 
   /* ── LAYOUT ────────────────────────────────────────────────── */
   .detail-body {
-    flex:1; padding:0 40px 48px;
-    max-width:1200px; margin:0 auto; width:100%;
+    flex:1; padding:24px 40px 96px;
+    max-width:1320px; margin:0 auto; width:100%;
   }
   .back-link {
     display:inline-flex; align-items:center; gap:6px;
     font-size:13px; color:var(--muted); cursor:pointer;
-    padding:20px 0 0; margin-bottom:16px; transition:color .15s;
+    margin-bottom:12px; transition:color .15s;
     text-decoration:none;
   }
   .back-link:hover { color:var(--ink); }
+  .back-link:focus-visible {
+    outline:none; color:var(--ink);
+    box-shadow:0 0 0 2px var(--ink); border-radius:var(--radius);
+  }
+
+  .detail-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:11px;
+    text-transform:uppercase; letter-spacing:.14em;
+    color:var(--accent); margin-bottom:4px;
+  }
   .detail-title {
-    font-family:'Fraunces',serif; font-weight:300; font-size:28px;
-    display:flex; align-items:center; gap:12px; margin-bottom:4px;
+    font-family:'Fraunces',serif; font-weight:300;
+    font-size:32px; letter-spacing:-.015em; line-height:1.05;
+    display:flex; align-items:baseline; gap:14px;
+  }
+  .detail-title .title-sub {
+    font-family:'Geist Mono',monospace; font-size:13px;
+    color:var(--muted-soft); font-weight:500;
+    letter-spacing:.04em;
+  }
+  .detail-summary {
+    font-size:14px; color:var(--muted); margin-top:8px; max-width:760px;
+    line-height:1.55;
   }
 
   /* ── OUTER TABS ────────────────────────────────────────────── */
   .outer-tabs {
     display:flex; gap:24px;
-    border-bottom:1px solid var(--line); margin-top:16px;
+    border-bottom:1px solid var(--line); margin-top:20px;
   }
   .outer-tab {
-    font-size:15px; padding-bottom:12px; cursor:pointer;
-    color:var(--muted-soft); border-bottom:2px solid transparent;
+    font-size:15px; padding:0 0 12px; cursor:pointer;
+    color:var(--muted-soft); border:none; background:none;
+    border-bottom:2px solid transparent;
     margin-bottom:-1px; transition:color .15s; user-select:none;
+    font-family:inherit;
   }
-  .outer-tab.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+  .outer-tab[aria-selected="true"] {
+    color:var(--ink); font-weight:600; border-bottom-color:var(--ink);
+  }
+  .outer-tab:hover { color:var(--ink); }
+  .outer-tab:focus-visible {
+    outline:none; color:var(--ink);
+    box-shadow:0 0 0 2px var(--ink); border-radius:var(--radius);
+  }
 
   /* ── CONTENT CARD ──────────────────────────────────────────── */
   .content-card {
@@ -47,20 +79,26 @@
 
   /* ── SIDE MENU ─────────────────────────────────────────────── */
   .side-menu {
-    width:200px; flex-shrink:0;
-    background:var(--bg); border-right:1px solid var(--line);
+    width:208px; flex-shrink:0;
+    background:var(--bg-subtle); border-right:1px solid var(--line);
     padding:20px 0;
   }
   .side-item {
-    display:flex; align-items:center;
+    display:block; width:100%;
     padding:12px 20px; font-size:13px; cursor:pointer;
     color:var(--muted); transition:all .12s;
+    border:none; background:none; text-align:left;
     border-left:3px solid transparent;
+    font-family:inherit;
   }
   .side-item:hover { color:var(--ink); background:var(--accent-soft); }
-  .side-item.active {
+  .side-item[aria-current="true"] {
     color:var(--accent); font-weight:600;
     background:var(--accent-soft); border-left-color:var(--accent);
+  }
+  .side-item:focus-visible {
+    outline:none;
+    box-shadow:inset 0 0 0 2px var(--ink);
   }
   .side-divider {
     height:1px; background:var(--line);
@@ -76,14 +114,23 @@
   /* ── INNER TABS ────────────────────────────────────────────── */
   .inner-tabs {
     display:flex; border-bottom:1px solid var(--line);
-    background:#fafaf8; padding:0 24px; flex-shrink:0;
+    background:var(--bg); padding:0 24px; flex-shrink:0;
   }
   .inner-tab {
     font-size:13px; padding:14px 14px 12px; cursor:pointer;
-    color:var(--muted-soft); border-bottom:2px solid transparent;
+    color:var(--muted-soft); border:none; background:none;
+    border-bottom:2px solid transparent;
     margin-bottom:-1px; white-space:nowrap; transition:color .15s; user-select:none;
+    font-family:inherit;
   }
-  .inner-tab.active { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+  .inner-tab[aria-selected="true"] {
+    color:var(--ink); font-weight:600; border-bottom-color:var(--ink);
+  }
+  .inner-tab:hover { color:var(--ink); }
+  .inner-tab:focus-visible {
+    outline:none; color:var(--ink);
+    box-shadow:0 0 0 2px var(--ink); border-radius:var(--radius);
+  }
 
   /* ── INFO FIELD ────────────────────────────────────────────── */
   .info-field { flex:1; padding:20px 24px; display:none; flex-direction:column; }
@@ -95,6 +142,7 @@
   }
   .info-scroll-box::-webkit-scrollbar { width:4px; }
   .info-scroll-box::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+  .info-scroll-box strong { color:var(--ink); font-weight:500; }
 
   /* ── DECIDE / NOTIFY / WRITE ───────────────────────────────── */
   .action-wrap {
@@ -109,7 +157,10 @@
     text-transform:uppercase; letter-spacing:.1em; color:var(--muted-soft);
     margin-bottom:6px;
   }
-  .scrollable-table { overflow-y:auto; max-height:220px; border:1px solid var(--line); border-radius:var(--radius); }
+  .scrollable-table {
+    overflow-y:auto; max-height:240px;
+    border:1px solid var(--line); border-radius:var(--radius);
+  }
   .scrollable-table::-webkit-scrollbar { width:4px; }
   .scrollable-table::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
 
@@ -121,82 +172,123 @@
   }
   .detail-box::-webkit-scrollbar { width:4px; }
   .detail-box::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
+  .detail-box strong { color:var(--ink); font-weight:500; }
 
-  .form-row { display:flex; flex-direction:column; gap:6px; }
-  .form-textarea {
-    width:100%; min-height:88px; padding:12px 14px;
-    background:var(--bg); border:1px solid var(--line-strong);
-    border-radius:var(--radius); font-size:13px; color:var(--ink);
-    resize:vertical; outline:none; line-height:1.6;
-    transition:border-color .15s;
-  }
-  .form-textarea:focus { border-color:var(--ink); box-shadow:0 0 0 2px rgba(26,26,24,.06); }
-  .form-select {
-    width:280px; height:40px; padding:0 36px 0 14px;
-    background:var(--bg); border:1px solid var(--line-strong);
-    border-radius:var(--radius); font-size:13px; color:var(--ink);
-    outline:none; cursor:pointer; appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat:no-repeat; background-position:right 12px center;
-  }
-  .agg-field {
-    background:#f7f7f5; border:1px solid var(--line);
-    border-radius:var(--radius); padding:14px 16px;
-    font-size:12px; color:var(--muted); line-height:1.8;
-    font-family:'Geist Mono',monospace;
-  }
-  .form-footer { display:flex; justify-content:flex-end; padding-top:4px; }
+  .form-footer { display:flex; justify-content:flex-end; padding-top:4px; gap:8px; align-items:center; }
 
-  .write-area {
-    flex:1; padding:16px 20px;
-    background:var(--card); border:1.5px solid rgba(26,26,24,.2);
-    border-radius:var(--radius); box-shadow:0 0 0 3px rgba(26,26,24,.05);
-    font-size:12px; color:var(--muted); line-height:1.75;
-    font-family:'Geist Mono',monospace;
-    overflow-y:auto; outline:none; white-space:pre-wrap; min-height:400px;
+  /* ── IMPACT GRID (Cost tab) ────────────────────────────────── */
+  .impact-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    padding:20px 24px;
   }
-  .write-area::-webkit-scrollbar { width:4px; }
-  .write-area::-webkit-scrollbar-thumb { background:var(--muted-softer); border-radius:2px; }
-
-  .write-header { display:flex; align-items:center; gap:10px; }
-
-  /* ── F-T3 · API HEALTH PILL ─────────────────────────────────── */
-  .api-health {
-    margin-left:auto; display:inline-flex; align-items:center; gap:6px;
-    padding:4px 10px; border-radius:var(--radius); border:1px solid var(--line);
-    background:var(--card);
-    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
-    text-transform:uppercase; letter-spacing:.08em;
+  .impact-card {
+    padding:14px 16px; background:var(--bg-subtle);
+    border-radius:var(--radius); border:1px solid var(--line);
   }
-  .api-health-dot {
-    width:8px; height:8px; border-radius:50%; flex-shrink:0;
+  .impact-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--muted-soft); text-transform:uppercase; letter-spacing:.1em;
+    margin-bottom:6px;
+  }
+  .impact-value {
+    font-family:'Fraunces',serif; font-weight:380;
+    font-size:24px; color:var(--ink); line-height:1.1;
+    font-variant-numeric:tabular-nums;
+  }
+  .impact-value.is-breach { color:var(--red-text); }
+  .impact-value.is-warn   { color:var(--amber-text); }
+  .impact-value.is-ok     { color:var(--green-text); }
+  .impact-note {
+    font-size:11px; color:var(--muted-soft); margin-top:4px;
+  }
+  .impact-footer {
+    padding:0 24px 20px; font-size:12px; color:var(--muted-soft); line-height:1.5;
+  }
+
+  /* ── AI RECOMMENDATION STRIP (page headline) ───────────────── */
+  .ai-strip-wrap { margin-top:20px; }
+  .ai-strip {
+    position:relative; overflow:hidden;
+    padding:22px 24px 22px 32px;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius-lg); box-shadow:var(--shadow-md);
+    display:grid;
+    grid-template-columns:minmax(280px, auto) minmax(0, 1fr) auto;
+    gap:28px; align-items:center;
+  }
+  .ai-strip::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:6px;
     background:var(--muted-softer);
-    transition:background .2s, box-shadow .2s;
+    transition:background .2s;
   }
-  .api-health-unknown .api-health-dot { background:var(--muted-softer); }
-  .api-health-unknown .api-health-label { color:var(--muted); }
-  .api-health-ok      .api-health-dot {
-    background:#4caf27;
-    box-shadow:0 0 0 3px rgba(76,175,39,.18);
+  .ai-strip.is-action-amber::before { background:var(--amber-border); }
+  .ai-strip.is-action-red::before   { background:var(--red-border); }
+  .ai-strip.is-action-green::before { background:var(--green-border); }
+
+  .ai-strip-left { display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .ai-strip-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--accent); text-transform:uppercase; letter-spacing:.14em;
   }
-  .api-health-ok      .api-health-label { color:var(--green-text); }
-  .api-health-down    .api-health-dot {
-    background:#d33;
-    box-shadow:0 0 0 3px rgba(221,51,51,.22);
+  .ai-strip-action-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .ai-strip-action-label {
+    font-family:'Fraunces',serif; font-weight:380;
+    font-size:32px; line-height:1; letter-spacing:-.02em;
+    color:var(--ink);
   }
-  .api-health-down    .api-health-label { color:var(--red-text); }
+  .ai-strip.is-action-amber .ai-strip-action-label { color:var(--amber-text); }
+  .ai-strip.is-action-red   .ai-strip-action-label { color:var(--red-text); }
+  .ai-strip.is-action-green .ai-strip-action-label { color:var(--green-text); }
+  .ai-strip-status-chip {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.1em;
+    padding:3px 9px; border-radius:var(--radius);
+  }
+
+  .ai-strip-mid { min-width:0; padding-left:12px; border-left:1px solid var(--line); }
+  .ai-strip-reason-eyebrow {
+    font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+    color:var(--muted-soft); text-transform:uppercase; letter-spacing:.12em;
+    margin-bottom:6px;
+  }
+  .ai-strip-reason {
+    font-size:13px; color:var(--ink); line-height:1.55;
+    overflow:hidden; cursor:pointer;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+  }
+  .ai-strip-reason.is-expanded {
+    display:block;
+    -webkit-line-clamp:initial; -webkit-box-orient:initial;
+  }
+  .ai-strip-empty {
+    color:var(--muted-soft); font-style:italic; font-size:13px;
+  }
+  .ai-strip-source {
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted-soft); letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-top:4px; padding:0; align-self:flex-start;
+    background:none; border:none; cursor:pointer;
+    transition:color .15s;
+  }
+  .ai-strip-source:hover { color:var(--accent); }
+  .ai-strip-source:focus-visible {
+    outline:none; color:var(--accent);
+    box-shadow:0 0 0 2px var(--ink); border-radius:var(--radius);
+  }
 
   /* ── CUSTOMER PORTAL EMBED ─────────────────────────────────── */
   .portal-banner {
-    background:#b83232; color:#fff; padding:10px 16px;
-    font-size:13px; font-weight:600;
+    background:var(--ink); color:#fff; padding:10px 16px;
+    font-size:13px; font-weight:500;
   }
   .portal-body-inner { padding:16px 20px 20px; font-size:12px; }
   .portal-body-inner h4 { font-size:14px; font-weight:600; margin-bottom:12px; color:var(--ink); }
   .order-grid {
-    display:grid; grid-template-columns:72px 1fr 72px 72px 88px;
-    gap:8px; padding:8px 0; border-bottom:1px solid var(--line);
+    display:grid; grid-template-columns:88px 1fr 84px 88px 100px;
+    gap:10px; padding:10px 0; border-bottom:1px solid var(--line);
     align-items:center; color:var(--muted);
+    font-variant-numeric:tabular-nums;
   }
   .order-grid.head {
     font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
@@ -204,106 +296,219 @@
     border-bottom:1px solid var(--line-strong); padding-bottom:10px;
   }
   .order-grid:last-child { border-bottom:none; }
+  .order-id { color:var(--ink); font-weight:500; }
+
+  /* Skeleton */
+  .skeleton-row {
+    height:10px; background:var(--bg-subtle); border-radius:var(--radius);
+    margin-bottom:8px; position:relative; overflow:hidden;
+  }
+  .skeleton-row::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+    transform:translateX(-100%);
+    animation:shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer { to { transform:translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-row::after { animation:none; }
+  }
+
+  /* Address box (Location tab) */
+  .address-box {
+    background:var(--bg); border:1px solid var(--line);
+    border-radius:var(--radius); padding:14px 20px;
+    display:flex; align-items:center; gap:10px;
+    font-size:13px; color:var(--ink); margin:20px 24px 12px;
+  }
+  .address-dot { width:10px; height:10px; background:var(--accent); border-radius:50%; flex-shrink:0; }
+
+  /* OpenStreetMap embed */
+  .map-frame {
+    width:100%; height:280px;
+    border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; background:var(--bg);
+  }
+  .map-frame iframe {
+    width:100%; height:100%; border:none; display:block;
+  }
+  .map-attrib {
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted-soft); letter-spacing:.04em;
+    text-align:right;
+  }
+  .map-attrib a { color:var(--muted); text-decoration:underline; }
+  .map-attrib a:hover { color:var(--ink); }
+
+  /* Cb in tables */
+  .cb {
+    width:18px; height:18px; border-radius:3px;
+    border:1.5px solid rgba(0,0,0,.2); background:var(--card);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all .12s; flex-shrink:0; font-size:11px;
+  }
+  .cb.checked { background:var(--ink); border-color:var(--ink); color:#fff; }
+
+  /* Notify list (modeled after dock pattern) */
+  .notify-list { display:flex; flex-direction:column; gap:4px; padding:16px 24px 0; }
+  .notify-row {
+    display:grid; grid-template-columns:auto 1fr auto auto; gap:10px;
+    align-items:center; padding:8px 10px;
+    border-radius:var(--radius); transition:background .12s;
+    cursor:pointer;
+  }
+  .notify-row:hover { background:var(--bg); }
+  .notify-row input[type="checkbox"] { accent-color:var(--ink); }
+  .notify-name { font-size:13px; font-weight:500; color:var(--ink); }
+  .notify-role { font-size:11px; color:var(--muted-soft); margin-top:1px; }
+  .notify-resp {
+    font-family:'Geist Mono',monospace; font-size:10px;
+    color:var(--muted); text-transform:uppercase; letter-spacing:.08em;
+  }
+  .notify-footer {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 24px; margin-top:8px; border-top:1px solid var(--line);
+  }
+  .notify-summary { font-size:12px; color:var(--muted); }
+
+  /* Report area (Write tab) */
+  .report-area {
+    width:100%; min-height:380px; padding:14px 16px;
+    background:var(--bg); border:1px solid var(--line-strong);
+    border-radius:var(--radius); font-family:'Geist Mono',monospace;
+    font-size:12px; color:var(--ink); line-height:1.6;
+    outline:none; resize:vertical; white-space:pre-wrap;
+  }
+  .report-area:focus { border-color:var(--ink); box-shadow:0 0 0 2px rgba(26,26,24,.06); }
+
+  /* Customer table selection */
+  .detail-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .detail-table th {
+    text-align:left; padding:10px 16px;
+    font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.08em; color:var(--muted-soft);
+    background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  .detail-table td { padding:12px 16px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .detail-table tr:last-child td { border-bottom:none; }
+  .detail-table tr:nth-child(even) td { background:rgba(0,0,0,.012); }
+  .detail-table tr.selected td { background:var(--accent-soft); }
+  .detail-table tr.selected td:first-child { border-left:3px solid var(--accent); padding-left:13px; }
+  .detail-table tr { cursor:pointer; transition:background .1s; }
+  .detail-table tr:hover td { background:var(--accent-soft); }
+  .detail-table tr:focus-visible td {
+    background:var(--accent-soft);
+    box-shadow:inset 0 0 0 2px var(--ink);
+    outline:none;
+  }
 </style>
 </head>
 <body>
 
-<!-- SNACKBAR -->
-<div id="snackbar">
-  <div class="check">✓</div>
-  <span id="snackbar-msg">Action completed successfully</span>
-  <span class="dismiss" onclick="hideSnack()">Dismiss</span>
-</div>
-
 <nav class="nav">
-  <span class="nav-brand">Maridian Group</span>
-  <span class="nav-sep">·</span>
-  <span class="nav-role">Distributor Portal</span>
+  <div class="nav-left">
+    <span class="nav-brand">Maridian Group</span>
+    <span class="nav-sep">·</span>
+    <span class="nav-role">Distributor Portal</span>
+  </div>
+  <div class="nav-right">
+    <span id="nav-user" class="nav-user" hidden>Signed in as <span class="nav-user-name" id="nav-user-name"></span></span>
+  </div>
 </nav>
 
 <div class="detail-body">
   <a class="back-link" href="dist-portal.html">← Back to Distribution Lines</a>
-  <div class="detail-title" id="page-title">LINE-2</div>
+
+  <div>
+    <div class="detail-eyebrow" id="page-eyebrow">Active problem</div>
+    <h1 class="detail-title">
+      <span id="page-title">LINE-1</span>
+      <span class="title-sub" id="page-batch-sub"></span>
+    </h1>
+    <p class="detail-summary" id="page-summary">
+      <span class="skeleton-row" style="display:inline-block;width:320px;height:12px;vertical-align:middle"></span>
+    </p>
+  </div>
+
+  <!-- AI RECOMMENDATION strip -->
+  <div class="ai-strip-wrap">
+    <div class="ai-strip" id="ai-strip" aria-live="polite">
+      <div class="ai-strip-left">
+        <div class="ai-strip-eyebrow">AI recommendation</div>
+        <div class="ai-strip-action-row">
+          <span id="ai-action-label" class="ai-strip-action-label">Pending</span>
+          <span id="ai-status-chip" class="ai-strip-status-chip"></span>
+        </div>
+        <button type="button" class="ai-strip-source" id="ai-strip-jump" onclick="jumpToActionDecide()">
+          Pick a distributor response →
+        </button>
+      </div>
+      <div class="ai-strip-mid">
+        <div class="ai-strip-reason-eyebrow">Why</div>
+        <p id="ai-reasoning" class="ai-strip-empty ai-strip-reason">Awaiting the line operator decision.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- OUTER TABS -->
-  <div class="outer-tabs">
-    <div class="outer-tab active" onclick="switchOuter('info',this)">Information</div>
-    <div class="outer-tab"        onclick="switchOuter('action',this)">Action</div>
+  <div class="outer-tabs" role="tablist" aria-label="Distribution detail sections">
+    <button class="outer-tab" id="tab-info"   role="tab" aria-selected="true"  aria-controls="panel-info"   onclick="switchOuter('info')">Information</button>
+    <button class="outer-tab" id="tab-action" role="tab" aria-selected="false" aria-controls="panel-action" onclick="switchOuter('action')">Action</button>
   </div>
 
   <div class="content-card">
 
     <!-- ══ INFORMATION SIDE MENU ══════════════════════════════ -->
-    <div class="side-menu" id="side-info">
-      <div class="side-item active" onclick="showContent('c-problem',this,'side-info')">Problem Statement</div>
+    <div class="side-menu" id="side-info" role="tabpanel" aria-labelledby="tab-info">
+      <button class="side-item" id="si-problem"   aria-current="true"  onclick="showContent('c-problem',  'si-problem',  'side-info')">Problem statement</button>
       <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-location',this,'side-info')">Location</div>
+      <button class="side-item" id="si-location"  aria-current="false" onclick="showContent('c-location', 'si-location', 'side-info')">Location</button>
       <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-customers',this,'side-info')">Involved Customer Value</div>
+      <button class="side-item" id="si-customers" aria-current="false" onclick="showContent('c-customers','si-customers','side-info')">Involved customers</button>
       <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-cost',this,'side-info')">Cost</div>
+      <button class="side-item" id="si-cost"      aria-current="false" onclick="showContent('c-cost',     'si-cost',     'side-info')">Impact</button>
     </div>
 
     <!-- ══ ACTION SIDE MENU ═══════════════════════════════════ -->
-    <div class="side-menu" id="side-action" style="display:none">
-      <div class="side-item active" onclick="showContent('c-decide',this,'side-action')">Decide</div>
+    <div class="side-menu" id="side-action" role="tabpanel" aria-labelledby="tab-action" hidden>
+      <button class="side-item" id="sa-decide" aria-current="true"  onclick="showContent('c-decide','sa-decide','side-action')">Decide</button>
       <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-notify',this,'side-action')">Notify</div>
+      <button class="side-item" id="sa-notify" aria-current="false" onclick="showContent('c-notify','sa-notify','side-action')">Notify</button>
       <div class="side-divider" role="separator" aria-hidden="true"></div>
-      <div class="side-item"        onclick="showContent('c-write',this,'side-action')">Write</div>
+      <button class="side-item" id="sa-write"  aria-current="false" onclick="showContent('c-write', 'sa-write', 'side-action')">Write</button>
     </div>
 
     <!-- ══ PROBLEM STATEMENT ══════════════════════════════════ -->
     <div id="c-problem" class="content-area active">
-      <div class="inner-tabs">
-        <div class="inner-tab active" onclick="switchInner('ip-desc',this)">Problem Description</div>
-        <div class="inner-tab"        onclick="switchInner('ip-products',this)">Involved Products</div>
-        <div class="inner-tab"        onclick="switchInner('ip-tech',this)">Technical Line Details</div>
-        <div class="inner-tab"        onclick="switchInner('ip-capacity',this)">Involved Capacity</div>
+      <div class="inner-tabs" role="tablist" aria-label="Problem sub-sections">
+        <button class="inner-tab" id="it-desc"     role="tab" aria-selected="true"  onclick="switchInner('ip-desc')">Problem description</button>
+        <button class="inner-tab" id="it-products" role="tab" aria-selected="false" onclick="switchInner('ip-products')">Affected product</button>
+        <button class="inner-tab" id="it-tech"     role="tab" aria-selected="false" onclick="switchInner('ip-tech')">Batch metrics</button>
+        <button class="inner-tab" id="it-capacity" role="tab" aria-selected="false" onclick="switchInner('ip-capacity')">Capacity impact</button>
       </div>
       <div id="ip-desc" class="info-field active">
-        <div class="info-scroll-box">
-          A recurring burn mark defect has been detected on LINE-2 affecting SKU-002 (Everything Bagel).
-          The AI triage system flagged 27 units across the last 3 production cycles with burn severity
-          exceeding the acceptable threshold (&gt;15% surface area affected).<br><br>
-          Initial analysis suggests the issue originates from an inconsistent oven temperature spike in
-          Zone 3 of the baking chamber. The defect pattern is consistent across batch BATCH-003, with
-          the highest concentration occurring between 09:14 and 09:47 this morning.<br><br>
-          Current fulfillment stands at 85.0% against a 95% SLA target for Metro. If the defect rate
-          continues, an SLA breach is projected within the next 45 minutes. Immediate operator review
-          is recommended.
+        <div class="info-scroll-box" id="ip-desc-box">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
+          <div class="skeleton-row" style="width:80%"></div>
         </div>
       </div>
       <div id="ip-products" class="info-field">
-        <div class="info-scroll-box">
-          The following products are affected by the burn mark defect on LINE-2:<br><br>
-          · SKU-002 — Everything Bagel (primary affected product, 27 flagged units)<br>
-          · SKU-003 — Garlic Naan (3 flagged units, low severity, monitor only)<br><br>
-          Both products share the same baking zone (Zone 3) and oven rack configuration.
-          B-grade rerouting has been applied to 9 units of SKU-002 where defect severity was borderline.
+        <div class="info-scroll-box" id="ip-products-box">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
         </div>
       </div>
       <div id="ip-tech" class="info-field">
-        <div class="info-scroll-box">
-          LINE-2 technical specifications at time of incident:<br><br>
-          · Oven model: Rototherm Pro X4 — Zone 3 temperature set point: 210°C, recorded peak: 241°C<br>
-          · Conveyor speed: 0.8 m/s (within spec, no anomaly detected)<br>
-          · Last maintenance: May 19, 2026 — Zone 3 heating element replaced<br>
-          · Sensor ID: OT-LINE2-Z3 — last calibration: May 12, 2026<br><br>
-          The temperature overshoot in Zone 3 is the primary suspected root cause.
-          Engineering has been notified and a manual inspection is underway.
+        <div class="info-scroll-box" id="ip-tech-box">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
         </div>
       </div>
       <div id="ip-capacity" class="info-field">
-        <div class="info-scroll-box">
-          An estimated 142 units of SKU-002 (Everything Bagel) and 18 units of SKU-003 (Garlic Naan)
-          are directly affected by the Zone 3 temperature anomaly on LINE-2.<br><br>
-          · 27 units confirmed as non-salvageable (full scrap)<br>
-          · 9 units rerouted to B-grade<br>
-          · 124 units currently on hold pending re-inspection<br><br>
-          Total affected volume represents 16.0% of the active batch (BATCH-003).
-          At the current defect rate, an additional 18–22 units are projected to be flagged within
-          the next 30 minutes if the Zone 3 issue is not resolved.
+        <div class="info-scroll-box" id="ip-capacity-box">
+          <div class="skeleton-row" style="width:90%"></div>
+          <div class="skeleton-row" style="width:65%"></div>
         </div>
       </div>
     </div>
@@ -312,204 +517,142 @@
     <div id="c-location" class="content-area">
       <div class="address-box">
         <div class="address-dot"></div>
-        2150 Peachtree Industrial Blvd, Suite 4, Duluth, GA 30097, United States
+        <span id="address-text">Maridian Group facility (address coming from facility registry).</span>
       </div>
-      <div class="map-area" style="flex:1;margin:0 24px 24px">
-        <div class="map-grid"></div>
-        <div class="map-road-h" style="top:45%"></div>
-        <div class="map-road-v" style="left:30%"></div>
-        <div class="map-road-v" style="left:62%"></div>
-        <div class="map-pin" style="top:40%;left:47%">
-          <div class="map-pin-dot"></div>
-          <div class="map-label">Maridian Group — LINE-2</div>
+      <div style="padding:0 24px;display:flex;flex-direction:column;gap:6px">
+        <div class="section-label">
+          Customer location · <span id="map-customer-name" style="color:var(--ink);text-transform:none;letter-spacing:0;font-weight:600">·</span>
         </div>
-        <div class="map-watermark">Google Maps</div>
+        <div class="map-frame">
+          <iframe
+            id="customer-map"
+            title="Customer location map"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="about:blank"></iframe>
+        </div>
+        <div class="map-attrib">
+          Map data ©
+          <a id="map-attrib-link" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors
+        </div>
+      </div>
+      <div style="flex:1;padding:16px 24px 24px;display:flex;flex-direction:column;gap:8px;min-height:120px">
+        <div class="section-label">Distribution hubs serving this line</div>
+        <div class="info-scroll-box" id="location-hubs">
+          <p style="color:var(--muted-soft)">Hubs derive from the customer locations on this problem.</p>
+        </div>
       </div>
     </div>
 
-    <!-- ══ INVOLVED CUSTOMER VALUE ════════════════════════════ -->
+    <!-- ══ INVOLVED CUSTOMERS ═════════════════════════════════ -->
     <div id="c-customers" class="content-area">
-      <div style="padding:20px 24px 0" class="section-label">Involved Customers</div>
+      <div style="padding:20px 24px 0" class="section-label">Customers affected</div>
       <div style="padding:8px 24px 0">
-        <div class="scrollable-table" style="max-height:200px">
-          <table class="detail-table">
+        <div class="scrollable-table" style="max-height:220px">
+          <table class="detail-table" aria-label="Customers affected">
             <thead><tr>
-              <th>Name</th><th>Deadline</th><th>Station</th><th>Priority</th>
+              <th>Name</th><th>Deadline</th><th>Location</th><th>Priority</th>
             </tr></thead>
             <tbody id="customer-rows">
-              <tr class="selected" onclick="selectCustomer(this,'Loblaws')">
-                <td><strong style="color:var(--accent)">Loblaws</strong></td>
-                <td>Jun 01, 2026</td><td>Distribution Hub A</td>
-                <td><span class="chip chip-red">High</span></td>
-              </tr>
-              <tr onclick="selectCustomer(this,'Costco')">
-                <td>Costco</td><td>Jun 05, 2026</td><td>Distribution Hub B</td>
-                <td><span class="chip chip-red">High</span></td>
-              </tr>
-              <tr onclick="selectCustomer(this,'Metro')">
-                <td>Metro</td><td>Jun 03, 2026</td><td>Distribution Hub A</td>
-                <td><span class="chip chip-amber">Medium</span></td>
-              </tr>
-              <tr onclick="selectCustomer(this,'Sobeys')">
-                <td>Sobeys</td><td>Jun 10, 2026</td><td>Distribution Hub C</td>
-                <td><span class="chip chip-green">Low</span></td>
-              </tr>
+              <tr><td colspan="4" style="color:var(--muted-soft)">Loading customers…</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-      <div style="padding:12px 24px 4px" class="section-label">
-        Customer Portal — <span id="portal-name">Loblaws</span>
+      <div style="padding:14px 24px 4px" class="section-label">
+        Customer portal preview · <span id="portal-name">·</span>
       </div>
-      <div style="margin:0 24px 20px;border:1px solid var(--line);border-radius:var(--radius);flex:1;display:flex;flex-direction:column;overflow:hidden">
-        <div class="browser-chrome">
-          <div class="browser-dots">
-            <div class="browser-dot" style="background:#f05959"></div>
-            <div class="browser-dot" style="background:#f4c030"></div>
-            <div class="browser-dot" style="background:#52bf41"></div>
+      <div style="margin:0 24px 20px;border:1px solid var(--line);border-radius:var(--radius);flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:240px">
+        <div class="portal-banner" id="portal-banner">·</div>
+        <div style="flex:1;overflow:auto" id="portal-embed">
+          <div class="portal-body-inner">
+            <div class="skeleton-row" style="width:60%"></div>
+            <div class="skeleton-row" style="width:80%"></div>
+            <div class="skeleton-row" style="width:50%"></div>
           </div>
-          <div class="browser-url" id="portal-url">portal.loblaws.ca/maridian/orders</div>
         </div>
-        <div style="flex:1;overflow:auto" id="portal-embed"></div>
       </div>
     </div>
 
-    <!-- ══ COST ════════════════════════════════════════════════ -->
+    <!-- ══ IMPACT ══════════════════════════════════════════════ -->
     <div id="c-cost" class="content-area">
-      <div class="inner-tabs">
-        <div class="inner-tab active" onclick="switchInner('cost-h',this)">Health</div>
-        <div class="inner-tab"        onclick="switchInner('cost-f',this)">Finance</div>
-        <div class="inner-tab"        onclick="switchInner('cost-b',this)">Business</div>
-        <div class="inner-tab"        onclick="switchInner('cost-e',this)">Environment</div>
+      <div class="impact-grid" id="impact-grid">
+        <div class="impact-card">
+          <div class="impact-eyebrow">Direct loss</div>
+          <div class="impact-value" id="impact-loss">·</div>
+          <div class="impact-note" id="impact-loss-note">Loading…</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-eyebrow">SLA status</div>
+          <div class="impact-value" id="impact-sla">·</div>
+          <div class="impact-note" id="impact-sla-note">Loading…</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-eyebrow">Customers at risk</div>
+          <div class="impact-value" id="impact-customers">·</div>
+          <div class="impact-note" id="impact-customers-note">Loading…</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-eyebrow">Recovery paths</div>
+          <div class="impact-value" id="impact-recovery">·</div>
+          <div class="impact-note" id="impact-recovery-note">Loading…</div>
+        </div>
       </div>
-      <div id="cost-h" class="info-field active">
-        <div class="info-scroll-box">Burn mark defects exceeding 15% surface area pose a low-to-moderate consumer health risk due to potential acrylamide formation at high temperatures. 4 units tested above the regulatory threshold and have been quarantined. No injury or consumer complaint filed. Recommend QA hold on all Zone 3 output.</div>
-      </div>
-      <div id="cost-f" class="info-field">
-        <div class="info-scroll-box">Projected direct loss: $1,840 USD (142 units × avg. unit cost $12.96). B-grade recovery offsets approximately $116. Overtime labour for line correction: $320. Total estimated financial impact: $2,044 USD. Potential SLA penalty for Metro: $1,500–$3,000.</div>
-      </div>
-      <div id="cost-b" class="info-field">
-        <div class="info-scroll-box">Metro has a 95% SLA fulfillment requirement on BATCH-003. Current fulfillment: 85.0% — high breach risk. A breach triggers a formal incident report and may affect the Q3 renewal negotiation on June 15, 2026. Customer satisfaction currently 4.2/5.</div>
-      </div>
-      <div id="cost-e" class="info-field">
-        <div class="info-scroll-box">142 scrapped units generate approximately 28.4 kg of food waste. Estimated 17.0 kg CO₂e of avoidable emissions. Packaging waste from rejected units adds 1.2 kg of non-recyclable material. Will be logged in the monthly sustainability report.</div>
-      </div>
+      <div class="impact-footer" id="impact-footer">Loading impact summary…</div>
     </div>
 
     <!-- ══ DECIDE ══════════════════════════════════════════════ -->
     <div id="c-decide" class="content-area">
       <div class="action-wrap">
         <div>
-          <div class="section-label">Select Action</div>
+          <div class="section-label">Distributor response options</div>
           <div class="scrollable-table">
-            <table class="detail-table">
+            <table class="detail-table" aria-label="Distributor response options">
               <thead><tr>
-                <th>Action Name</th><th>Action Work</th><th>Action Quality</th>
+                <th>Response</th><th>What it does</th><th>Recommended</th>
                 <th style="width:48px"></th>
               </tr></thead>
               <tbody id="decide-rows">
-                <tr class="selected" onclick="pickDecide(this,'Stop Line','Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.')">
-                  <td><strong style="color:var(--accent)">Stop Line</strong></td>
-                  <td>Halt production immediately</td>
-                  <td><span class="chip chip-red">Critical</span></td>
-                  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'Reduce Speed','Lower conveyor speed to 0.4 m/s to reduce throughput and allow closer inspection of each unit exiting Zone 3.')">
-                  <td>Reduce Speed</td><td>Lower conveyor to 0.4 m/s</td>
-                  <td><span class="chip chip-amber">High</span></td>
-                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'Recalibrate Oven','Reset Zone 3 temperature to 210°C. Engineering must sign off before line resumes at full speed.')">
-                  <td>Recalibrate Oven</td><td>Reset Zone 3 to 210°C</td>
-                  <td><span class="chip chip-amber">High</span></td>
-                  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'QA Hold','Flag the entire batch for re-inspection before any units are shipped or rerouted.')">
-                  <td>QA Hold</td><td>Flag batch for re-inspection</td>
-                  <td><span class="chip chip-green">Medium</span></td>
-                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
-                </tr>
-                <tr onclick="pickDecide(this,'Notify Engineer','Alert the on-call maintenance engineer to inspect Zone 3 heating element immediately.')">
-                  <td>Notify Engineer</td><td>Alert maintenance team</td>
-                  <td><span class="chip chip-green">Medium</span></td>
-                  <td><div class="cb" onclick="toggleCb(event,this)"></div></td>
-                </tr>
+                <tr><td colspan="4" style="color:var(--muted-soft)">Loading distributor actions…</td></tr>
               </tbody>
             </table>
           </div>
         </div>
         <div>
-          <div class="section-label">Action Details — <span id="decide-name">Stop Line</span></div>
-          <div class="detail-box" id="decide-detail">Halt production immediately — LINE-2 must be halted to prevent further defect units entering the batch. Estimated downtime: 25–40 minutes pending Zone 3 audit.</div>
+          <div class="section-label">Details · <span id="decide-name">·</span></div>
+          <div class="detail-box" id="decide-detail">Select a response above to see details.</div>
         </div>
         <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Action submitted successfully')">Submit action</button>
+          <button class="btn btn-dark" id="btn-submit-action" type="button" onclick="submitAction()">Submit response</button>
         </div>
       </div>
     </div>
 
     <!-- ══ NOTIFY ══════════════════════════════════════════════ -->
     <div id="c-notify" class="content-area">
-      <div class="action-wrap">
-        <div>
-          <div class="section-label">Select people to notify</div>
-          <div class="scrollable-table" style="max-height:400px">
-            <table class="detail-table">
-              <thead><tr>
-                <th>Name</th><th>Role</th><th>Contact Option</th><th>Priority</th>
-                <th style="width:48px"></th>
-              </tr></thead>
-              <tbody>
-                <tr><td>Sarah Mitchell</td><td>Line Supervisor</td>    <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>James Okafor</td>  <td>Quality Inspector</td>  <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>Priya Nair</td>    <td>Maintenance Tech</td>   <td><span class="chip chip-amber">On break</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Carlos Mendes</td> <td>Production Coord.</td>  <td><span class="chip chip-green">On shift</span></td> <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Dana Kowalski</td> <td>Food Safety Officer</td><td><span class="chip chip-red">Off shift</span></td>  <td>Escalation</td><td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Raj Patel</td>     <td>Plant Manager</td>      <td><span class="chip chip-amber">In meeting</span></td><td>Escalation</td><td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Mei Lin</td>       <td>Account Manager</td>    <td><span class="chip chip-blue">Remote</span></td>    <td>Informed</td>  <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>Aisha Diallo</td>  <td>QA Lead</td>            <td><span class="chip chip-green">On shift</span></td> <td>Primary</td>   <td><div class="cb checked" onclick="toggleCb(event,this)">✓</div></td></tr>
-                <tr><td>Tom Breslin</td>   <td>Shift Engineer</td>     <td><span class="chip chip-green">On call</span></td>  <td>On call</td>   <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-                <tr><td>Victor Huang</td>  <td>Process Tech</td>       <td><span class="chip chip-red">Off shift</span></td>  <td>Secondary</td> <td><div class="cb" onclick="toggleCb(event,this)"></div></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Announcement sent successfully')">Announce</button>
-        </div>
+      <div class="section-label" style="padding:20px 24px 0">Customers to notify</div>
+      <div class="notify-list" id="notify-list">
+        <div class="skeleton-row" style="width:60%;margin-left:24px"></div>
+        <div class="skeleton-row" style="width:75%;margin-left:24px"></div>
+        <div class="skeleton-row" style="width:55%;margin-left:24px"></div>
+      </div>
+      <div class="notify-footer">
+        <span class="notify-summary" id="notify-summary"></span>
+        <button class="btn btn-dark" onclick="sendNotify()">Notify selected</button>
       </div>
     </div>
 
     <!-- ══ WRITE ═══════════════════════════════════════════════ -->
     <div id="c-write" class="content-area">
       <div class="action-wrap">
-        <div class="write-header">
-          <div class="section-label" style="margin:0">Incident Report</div>
-          <span class="badge badge-green">Editable</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="section-label" style="margin:0">Customer communication draft</div>
+          <span class="chip chip-amber" style="font-size:10px">Draft · pending account manager</span>
         </div>
-        <div class="write-area" contenteditable="true" style="flex:1;min-height:380px">INCIDENT REPORT — LINE-2
-Date: 2026-05-27    Time: 09:52 UTC    Operator: Sarah Mitchell
-─────────────────────────────────────────────
-
-SUMMARY
-A burn mark defect was detected on LINE-2 affecting SKU-002 (Everything Bagel) and SKU-003 (Garlic Naan). The AI triage system flagged 27 units with burn severity exceeding the 15% surface area threshold. Root cause: Zone 3 oven temperature spike (241°C vs. set point 210°C).
-
-ACTIONS TAKEN
-· LINE-2 halted at 09:47 UTC pending Zone 3 inspection
-· 27 flagged units quarantined; 9 units rerouted to B-grade
-· Maintenance engineer notified and on-site
-· QA hold placed on all Zone 3 output
-
-IMPACT
-Batch BATCH-003 fulfillment: 85.0% / 95% SLA (Metro). Financial impact: ~$2,044. SLA breach risk: High.
-
-NEXT STEPS
-Awaiting Zone 3 temperature audit. Line resume expected within 40 minutes.
-
-OPERATOR NOTES
-[ Add additional notes here... ]</div>
+        <textarea class="report-area" id="report-area" spellcheck="false"></textarea>
         <div class="form-footer">
-          <button class="btn btn-dark" onclick="showSnack('Report saved successfully')">Done</button>
+          <span style="font-size:11px;color:var(--muted-soft);font-style:italic;margin-right:auto">Drafts are reviewed before sending. Sentinel never sends customer messages autonomously.</span>
+          <button class="btn btn-dark" onclick="saveReport()">Save draft</button>
         </div>
       </div>
     </div>
@@ -517,138 +660,49 @@ OPERATOR NOTES
   </div><!-- /content-card -->
 </div><!-- /detail-body -->
 
+<!-- SNACKBAR -->
+<div id="snackbar" role="status" aria-live="polite">
+  <div class="check">✓</div>
+  <span id="snackbar-msg">Action completed</span>
+  <span class="dismiss" onclick="hideSnack()">Dismiss</span>
+</div>
+
 <script>
-  /* ── URL PARAMS ─────────────────────────────────────────── */
+  const API = 'http://localhost:8001';
+
+  // ── Username pill (from login) ───────────────────────────────
+  try {
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    // Defensive: strip email domain for legacy entries from before the
+    // login fix that stored the full email.
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
+    if (u) {
+      document.getElementById('nav-user-name').textContent = u;
+      document.getElementById('nav-user').hidden = false;
+    }
+  } catch (e) { /* localStorage unavailable, nav stays clean */ }
+
+  // ── URL params ───────────────────────────────────────────────
   const params = new URLSearchParams(location.search);
-  const lineId = params.get('line') || 'LINE-2';
+  const lineId = params.get('line') || 'LINE-1';
   document.getElementById('page-title').textContent = lineId;
 
-  /* ── OUTER TABS ─────────────────────────────────────────── */
-  function switchOuter(mode, tab) {
-    document.querySelectorAll('.outer-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-
-    const sideInfo   = document.getElementById('side-info');
-    const sideAction = document.getElementById('side-action');
-    const allContent = document.querySelectorAll('.content-area');
-
-    if (mode === 'info') {
-      sideInfo.style.display   = 'block';
-      sideAction.style.display = 'none';
-      allContent.forEach(c => c.classList.remove('active'));
-      document.getElementById('c-problem').classList.add('active');
-      sideInfo.querySelectorAll('.side-item').forEach((s,i) => s.classList.toggle('active', i===0));
-    } else {
-      sideInfo.style.display   = 'none';
-      sideAction.style.display = 'block';
-      allContent.forEach(c => c.classList.remove('active'));
-      document.getElementById('c-decide').classList.add('active');
-      sideAction.querySelectorAll('.side-item').forEach((s,i) => s.classList.toggle('active', i===0));
-    }
+  // ── Utilities ────────────────────────────────────────────────
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  function formatDate(iso) {
+    if (!iso) return '·';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    } catch { return iso; }
   }
 
-  /* ── SIDE MENU ──────────────────────────────────────────── */
-  function showContent(contentId, el, menuId) {
-    document.querySelectorAll('#' + menuId + ' .side-item').forEach(s => s.classList.remove('active'));
-    el.classList.add('active');
-    document.querySelectorAll('.content-area').forEach(c => c.classList.remove('active'));
-    document.getElementById(contentId).classList.add('active');
-  }
-
-  /* ── INNER TABS ─────────────────────────────────────────── */
-  function switchInner(fieldId, tab) {
-    const area = tab.closest('.content-area');
-    area.querySelectorAll('.inner-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    area.querySelectorAll('.info-field').forEach(f => f.classList.remove('active'));
-    document.getElementById(fieldId).classList.add('active');
-  }
-
-  /* ── CUSTOMER PORTAL ─────────────────────────────────────── */
-  const customerPortals = {
-    Loblaws: {
-      url: 'portal.loblaws.ca/maridian/orders',
-      banner: 'Loblaws Supplier Portal',
-      orders: [
-        { id:'ORD-4421', desc:'SKU-001 Blueberry Muffin', qty:'1,000 units', due:'Jun 01', status:'At Risk', chip:'chip-amber' },
-        { id:'ORD-4398', desc:'SKU-004 Chocolate Chip Cookie', qty:'500 units', due:'Jun 08', status:'On Track', chip:'chip-green' },
-        { id:'ORD-4355', desc:'SKU-006 Sourdough Loaf', qty:'750 units', due:'Jun 15', status:'On Track', chip:'chip-green' },
-      ],
-    },
-    Costco: {
-      url: 'portal.costco.ca/maridian/orders',
-      banner: 'Costco Vendor Portal',
-      orders: [
-        { id:'ORD-5102', desc:'SKU-002 Everything Bagel', qty:'2,400 units', due:'Jun 05', status:'On Track', chip:'chip-green' },
-        { id:'ORD-5088', desc:'SKU-007 Multigrain Roll', qty:'1,200 units', due:'Jun 07', status:'On Track', chip:'chip-green' },
-      ],
-    },
-    Metro: {
-      url: 'portal.metro.ca/maridian/orders',
-      banner: 'Metro Supplier Portal',
-      orders: [
-        { id:'ORD-3301', desc:'SKU-002 Everything Bagel (BATCH-003)', qty:'800 units', due:'Jun 03', status:'At Risk', chip:'chip-amber' },
-        { id:'ORD-3290', desc:'SKU-003 Garlic Naan', qty:'400 units', due:'Jun 04', status:'On Track', chip:'chip-green' },
-      ],
-    },
-    Sobeys: {
-      url: 'portal.sobeys.ca/maridian/orders',
-      banner: 'Sobeys Partner Portal',
-      orders: [
-        { id:'ORD-2210', desc:'SKU-005 Whole Wheat Bun', qty:'600 units', due:'Jun 10', status:'On Track', chip:'chip-green' },
-        { id:'ORD-2204', desc:'SKU-008 Rye Bread', qty:'350 units', due:'Jun 12', status:'On Track', chip:'chip-green' },
-      ],
-    },
-  };
-
-  function renderCustomerPortal(name) {
-    const data = customerPortals[name];
-    if (!data) return;
-    document.getElementById('portal-name').textContent = name;
-    document.getElementById('portal-url').textContent = data.url;
-    const rows = data.orders.map(o => `
-      <div class="order-grid">
-        <span>${o.id}</span>
-        <span>${o.desc}</span>
-        <span>${o.qty}</span>
-        <span>${o.due}</span>
-        <span><span class="chip ${o.chip}">${o.status}</span></span>
-      </div>`).join('');
-    document.getElementById('portal-embed').innerHTML = `
-      <div class="portal-banner">${data.banner}</div>
-      <div class="portal-body-inner">
-        <h4>Active Orders — Maridian Group</h4>
-        <div class="order-grid head">
-          <span>Order ID</span><span>Description</span><span>Quantity</span><span>Due</span><span>Status</span>
-        </div>
-        ${rows}
-      </div>`;
-  }
-
-  function selectCustomer(row, name) {
-    document.querySelectorAll('#customer-rows tr').forEach(r => r.classList.remove('selected'));
-    row.classList.add('selected');
-    renderCustomerPortal(name);
-  }
-
-  renderCustomerPortal('Loblaws');
-
-  /* ── DECIDE ──────────────────────────────────────────────── */
-  function pickDecide(row, name, detail) {
-    document.querySelectorAll('#decide-rows tr').forEach(r => r.classList.remove('selected'));
-    row.classList.add('selected');
-    document.getElementById('decide-name').textContent = name;
-    document.getElementById('decide-detail').textContent = detail;
-  }
-
-  /* ── CHECKBOX ────────────────────────────────────────────── */
-  function toggleCb(e, cb) {
-    e.stopPropagation();
-    cb.classList.toggle('checked');
-    cb.textContent = cb.classList.contains('checked') ? '✓' : '';
-  }
-
-  /* ── SNACKBAR ────────────────────────────────────────────── */
+  // ── Snackbar ─────────────────────────────────────────────────
   let snackTimer;
   function showSnack(msg) {
     document.getElementById('snackbar-msg').textContent = msg;
@@ -658,6 +712,566 @@ OPERATOR NOTES
   }
   function hideSnack() { document.getElementById('snackbar').classList.remove('show'); }
 
+  // ── Outer / inner tab + side menu helpers ────────────────────
+  function switchOuter(mode) {
+    const tabs   = document.querySelectorAll('.outer-tab');
+    const panels = { info: document.getElementById('side-info'),
+                     action: document.getElementById('side-action') };
+    tabs.forEach(t => t.setAttribute('aria-selected', t.id === ('tab-'+mode) ? 'true' : 'false'));
+    panels.info.hidden   = mode !== 'info';
+    panels.action.hidden = mode !== 'action';
+
+    document.querySelectorAll('.content-area').forEach(c => c.classList.remove('active'));
+    if (mode === 'info') {
+      document.getElementById('c-problem').classList.add('active');
+      panels.info.querySelectorAll('.side-item').forEach((s,i) => s.setAttribute('aria-current', i===0 ? 'true' : 'false'));
+    } else {
+      document.getElementById('c-decide').classList.add('active');
+      panels.action.querySelectorAll('.side-item').forEach((s,i) => s.setAttribute('aria-current', i===0 ? 'true' : 'false'));
+    }
+  }
+
+  function showContent(contentId, itemId, menuId) {
+    document.querySelectorAll('#' + menuId + ' .side-item').forEach(s => s.setAttribute('aria-current', s.id === itemId ? 'true' : 'false'));
+    document.querySelectorAll('.content-area').forEach(c => c.classList.remove('active'));
+    document.getElementById(contentId).classList.add('active');
+  }
+
+  function switchInner(fieldId) {
+    const field = document.getElementById(fieldId);
+    if (!field) return;
+    const area = field.closest('.content-area');
+    area.querySelectorAll('.inner-tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+    // Map field id -> tab id by convention: ip-desc -> it-desc etc.
+    const tabId = 'it-' + fieldId.replace(/^ip-/, '').replace(/^cost-/, '');
+    const tab = document.getElementById(tabId);
+    if (tab) tab.setAttribute('aria-selected', 'true');
+    area.querySelectorAll('.info-field').forEach(f => f.classList.remove('active'));
+    field.classList.add('active');
+  }
+
+  // From the AI strip subtitle, jump straight to Action → Decide and scroll
+  // the user there so they see the response options under the recommendation.
+  function jumpToActionDecide() {
+    switchOuter('action');
+    showContent('c-decide', 'sa-decide', 'side-action');
+    const target = document.querySelector('.content-card');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── State ────────────────────────────────────────────────────
+  let currentProblem = null;
+  let currentCustomers = [];
+  let currentActions = [];
+  let selectedAction = null;
+  let notifyData = [];
+
+  // ── Init: fetch problem + dist data in parallel ──────────────
+  async function init() {
+    let problems = [];
+    try {
+      const r = await fetch(`${API}/lines/${lineId}/problems`);
+      if (r.ok) problems = await r.json();
+    } catch {}
+
+    if (!problems.length) {
+      document.getElementById('page-eyebrow').textContent = 'All clear';
+      document.getElementById('page-summary').textContent =
+        `No active distribution problems on ${lineId}.`;
+      ['ip-desc-box','ip-products-box','ip-tech-box','ip-capacity-box'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = `<p style="color:var(--muted-soft)">No active problem on ${lineId}.</p>`;
+      });
+      return;
+    }
+
+    const pid = problems[0].problem_id;
+    const [problem, customers, distActions, impact, decisionRes] = await Promise.all([
+      fetch(`${API}/problems/${pid}`).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`${API}/problems/${pid}/involved-customers`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${API}/problems/${pid}/dist-actions`).then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch(`${API}/problems/${pid}/impact`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      fetch(`${API}/problems/${pid}/decision`).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    ]);
+
+    if (!problem) {
+      document.getElementById('page-summary').textContent =
+        'Could not load problem detail. Check that the API is reachable.';
+      return;
+    }
+    currentProblem = problem;
+    currentCustomers = customers || [];
+    currentActions = distActions || [];
+
+    renderHeader(problem);
+    renderProblemPanes(problem);
+    renderCapacity(problem, impact);
+    renderLocation(problem, customers);
+    renderCustomers(customers);
+    renderImpact(impact, customers, distActions);
+    renderDistActions(distActions);
+    renderNotify(customers);
+    renderReport(problem, customers);
+
+    if (decisionRes && decisionRes.decision) showLineDecision(decisionRes.decision);
+  }
+
+  // ── Page header ──────────────────────────────────────────────
+  function renderHeader(p) {
+    const batchSub = p.batch ? p.batch.batch_id : '';
+    document.getElementById('page-batch-sub').textContent = batchSub;
+    document.getElementById('page-summary').textContent = p.description || '';
+  }
+
+  // ── Problem statement panes ──────────────────────────────────
+  function renderProblemPanes(p) {
+    const b = p.batch;
+    const prod = p.product;
+
+    document.getElementById('ip-desc-box').innerHTML =
+      `<p>${esc(p.description || 'No description on file.')}</p>`;
+
+    // Affected product
+    if (prod) {
+      const customers = (prod.customers || []).join(', ') || '·';
+      const ingredients = (prod.ingredients || []).slice(0, 5).join(', ') +
+        ((prod.ingredients || []).length > 5 ? `, +${prod.ingredients.length - 5} more` : '');
+      document.getElementById('ip-products-box').innerHTML =
+        `<p style="margin-bottom:10px"><strong>${esc(prod.name)}</strong> &nbsp;` +
+        `<span style="color:var(--muted-soft)">${esc(prod.sku_id)}</span></p>` +
+        `<p>Category: ${esc(prod.category)} · Pack: ${esc(prod.pack_format)} · ` +
+        `Daily target: ${prod.daily_production_qty?.toLocaleString() ?? '·'} units</p>` +
+        `<p>Unit price: $${prod.price_per_unit_cad?.toFixed(2) ?? '·'} CAD</p>` +
+        `<p>Customers: ${esc(customers)}</p>` +
+        (ingredients ? `<p style="margin-top:10px;font-size:12px;color:var(--muted-soft)">Ingredients: ${esc(ingredients)}</p>` : '');
+    } else {
+      const fallbackName = p.product_name || 'Affected product';
+      document.getElementById('ip-products-box').innerHTML =
+        `<p><strong>${esc(fallbackName)}</strong> &nbsp;<span style="color:var(--muted-soft)">${esc(p.sku_id || '')}</span></p>` +
+        `<p style="color:var(--muted-soft);font-size:12px;margin-top:8px">Restart the API server to load full product detail.</p>`;
+    }
+
+    // Batch metrics
+    if (b) {
+      const breached = b.sla_breached;
+      const slaTag = breached
+        ? `<strong style="color:var(--red-text)">SLA breached</strong>`
+        : `<strong style="color:var(--green-text)">Within SLA</strong>`;
+      document.getElementById('ip-tech-box').innerHTML =
+        `<p>Batch <strong>${esc(b.batch_id)}</strong> · ${esc(b.product_name || '·')}</p>` +
+        `<p>Customer: <strong>${esc(b.customer_name || '·')}</strong> (${esc(b.customer_type || '·')})</p>` +
+        `<p>Produced: <strong>${b.produced_qty}</strong> / ${b.target_qty} units (${b.fulfillment_pct}% fulfillment)</p>` +
+        `<p>Defects: <strong>${b.defect_qty}</strong> units (${b.defect_rate_pct}%)</p>` +
+        `<p>SLA limit: ${b.sla_max_defect_pct ?? '·'}% · ${slaTag}</p>` +
+        `<p>Expected completion: ${b.expected_completion ? b.expected_completion.replace('T',' ').slice(0,16) + ' UTC' : '·'}</p>`;
+    } else {
+      document.getElementById('ip-tech-box').innerHTML =
+        `<p style="color:var(--muted-soft)">No active batch on this line.</p>`;
+    }
+  }
+
+  function renderCapacity(p, impact) {
+    const b = p.batch;
+    if (!b && !impact?.defect_qty) {
+      document.getElementById('ip-capacity-box').innerHTML =
+        `<p style="color:var(--muted-soft)">No capacity data available.</p>`;
+      return;
+    }
+    const safeUnits = b ? Math.max(0, (b.produced_qty || 0) - (b.defect_qty || 0)) : null;
+    document.getElementById('ip-capacity-box').innerHTML =
+      `<p><strong>${b?.defect_qty ?? impact?.defect_qty ?? 0}</strong> units affected so far on this batch.</p>` +
+      (safeUnits !== null
+        ? `<p><strong>${safeUnits.toLocaleString()}</strong> units already produced and clear of defects.</p>`
+        : '') +
+      (b
+        ? `<p>At the current rate, the batch is projected to finish at ` +
+          `<strong>${b.fulfillment_pct}%</strong> against a ${b.target_qty}-unit target.</p>`
+        : '') +
+      (impact?.defect_rate_pct != null
+        ? `<p style="margin-top:8px">Current defect rate <strong>${impact.defect_rate_pct}%</strong> ` +
+          `against an SLA limit of <strong>${impact.sla_max_defect_pct ?? '·'}%</strong>.</p>`
+        : '');
+  }
+
+  // ── Location pane ────────────────────────────────────────────
+  function renderLocation(p, customers) {
+    const b = p.batch;
+    const customerLine = b?.customer_name
+      ? `Primary customer on this line: <strong>${esc(b.customer_name)}</strong> (${esc(b.customer_type || '·')}).`
+      : 'No primary customer recorded for this line.';
+    document.getElementById('address-text').innerHTML =
+      `Maridian Group · facility serving ${esc(p.line_id)}.`;
+    if (!customers || !customers.length) {
+      document.getElementById('location-hubs').innerHTML =
+        `<p>${customerLine}</p><p style="color:var(--muted-soft);margin-top:8px">No downstream customers on this problem.</p>`;
+      setMapCustomer(null);
+      return;
+    }
+    const hubs = customers.map(c => `
+      <p>· <strong>${esc(c.name)}</strong> in ${esc(c.station)} ·
+         due ${esc(formatDate(c.deadline))} ·
+         priority ${esc(c.priority)}</p>
+    `).join('');
+    document.getElementById('location-hubs').innerHTML = `<p>${customerLine}</p>${hubs}`;
+    // Default the map to the highest-priority customer (already first in the
+    // sorted list from /involved-customers).
+    setMapCustomer(customers[0]);
+  }
+
+  // Set the OpenStreetMap iframe to a bounding box around the given customer's
+  // location. Bounding boxes look better than point coords for a "city overview"
+  // feel and don't require a lookup against Nominatim. Reduces the city string
+  // to a known set of major Canadian distribution hubs.
+  const CITY_BBOX = {
+    // bbox = [minLon, minLat, maxLon, maxLat]
+    'toronto, on':      [-79.50, 43.59, -79.21, 43.78],
+    'brampton, on':     [-79.85, 43.65, -79.62, 43.82],
+    'mississauga, on':  [-79.75, 43.50, -79.50, 43.65],
+    'burlington, on':   [-79.92, 43.32, -79.72, 43.45],
+    'oakville, on':     [-79.78, 43.40, -79.62, 43.52],
+    'hamilton, on':     [-79.95, 43.20, -79.75, 43.31],
+    'london, on':       [-81.36, 42.93, -81.10, 43.06],
+    'ottawa, on':       [-75.85, 45.30, -75.55, 45.50],
+    'montreal, qc':     [-73.73, 45.42, -73.47, 45.62],
+    'calgary, ab':      [-114.20, 50.85, -113.85, 51.18],
+    'vancouver, bc':    [-123.22, 49.20, -123.02, 49.32],
+    'winnipeg, mb':     [-97.30, 49.80, -97.04, 49.95],
+    'edmonton, ab':     [-113.65, 53.40, -113.30, 53.65],
+    'halifax, ns':      [-63.70, 44.60, -63.50, 44.72],
+  };
+  // Default fallback: Toronto metro (covers Loblaws/Metro HQ region).
+  const DEFAULT_BBOX = [-79.65, 43.55, -79.30, 43.80];
+
+  function setMapCustomer(c) {
+    const nameEl = document.getElementById('map-customer-name');
+    const iframe = document.getElementById('customer-map');
+    const attrib = document.getElementById('map-attrib-link');
+    if (!c) {
+      nameEl.textContent = '·';
+      iframe.src = 'about:blank';
+      return;
+    }
+    const key = (c.station || '').trim().toLowerCase();
+    const bbox = CITY_BBOX[key] || DEFAULT_BBOX;
+    const [minLon, minLat, maxLon, maxLat] = bbox;
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLon = (minLon + maxLon) / 2;
+    const embedSrc =
+      `https://www.openstreetmap.org/export/embed.html` +
+      `?bbox=${minLon}%2C${minLat}%2C${maxLon}%2C${maxLat}` +
+      `&layer=mapnik` +
+      `&marker=${centerLat}%2C${centerLon}`;
+    iframe.src = embedSrc;
+    nameEl.textContent = `${c.name} · ${c.station || ''}`;
+    attrib.href = `https://www.openstreetmap.org/?mlat=${centerLat}&mlon=${centerLon}#map=12/${centerLat}/${centerLon}`;
+  }
+
+  // ── Involved customers ───────────────────────────────────────
+  function renderCustomers(customers) {
+    const tbody = document.getElementById('customer-rows');
+    if (!customers || !customers.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted-soft)">No customers affected.</td></tr>`;
+      return;
+    }
+    const priorityChip = p => ({
+      high: '<span class="chip chip-red">High</span>',
+      mid:  '<span class="chip chip-amber">Medium</span>',
+      low:  '<span class="chip chip-green">Low</span>',
+    }[p] || `<span class="chip">${p}</span>`);
+
+    tbody.innerHTML = customers.map((c, i) => `
+      <tr ${i === 0 ? 'class="selected"' : ''} data-customer="${esc(c.name)}" tabindex="0">
+        <td>${i === 0 ? `<strong style="color:var(--accent)">${esc(c.name)}</strong>` : esc(c.name)}</td>
+        <td>${esc(formatDate(c.deadline))}</td>
+        <td>${esc(c.station || '·')}</td>
+        <td>${priorityChip(c.priority)}</td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('tr').forEach(tr => {
+      tr.addEventListener('click', () => selectCustomer(tr));
+      tr.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCustomer(tr); }
+      });
+    });
+
+    // Render the portal embed for the first customer
+    renderCustomerPortal(customers[0]);
+  }
+  function selectCustomer(row) {
+    document.querySelectorAll('#customer-rows tr').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected');
+    const name = row.dataset.customer;
+    const c = currentCustomers.find(x => x.name === name);
+    if (c) {
+      renderCustomerPortal(c);
+      setMapCustomer(c);
+    }
+  }
+  function renderCustomerPortal(c) {
+    if (!c) return;
+    document.getElementById('portal-name').textContent = c.name;
+    document.getElementById('portal-banner').textContent = `${c.name} · Maridian supplier portal`;
+
+    // Orders surfaced from the actual problem context: batch_id + sku + qty + customer deadline.
+    const b = currentProblem?.batch || {};
+    const product = currentProblem?.product?.name || currentProblem?.product_name || 'Affected SKU';
+    const sku = currentProblem?.sku_id || currentProblem?.product?.sku_id || '·';
+    const qty = b.target_qty ? `${b.target_qty.toLocaleString()} units` : '· units';
+    const status = b.sla_breached ? 'At Risk' : 'On Track';
+    const chip = b.sla_breached ? 'chip-amber' : 'chip-green';
+
+    document.getElementById('portal-embed').innerHTML = `
+      <div class="portal-body-inner">
+        <h4>Active orders · Maridian Group</h4>
+        <div class="order-grid head">
+          <span>Order ID</span><span>Product</span><span>Qty</span><span>Due</span><span>Status</span>
+        </div>
+        <div class="order-grid">
+          <span class="order-id">ORD-${esc((b.batch_id || 'BATCH-XXX').replace('BATCH-',''))}</span>
+          <span>${esc(product)} (${esc(sku)})</span>
+          <span>${esc(qty)}</span>
+          <span>${esc(formatDate(c.deadline))}</span>
+          <span><span class="chip ${chip}">${status}</span></span>
+        </div>
+      </div>`;
+  }
+
+  // ── Impact tab ───────────────────────────────────────────────
+  function renderImpact(impact, customers, distActions) {
+    const fin = impact?.financial || {};
+    const breached = impact?.sla_breached;
+    const hasFinancial = typeof fin.direct_loss_cad === 'number';
+
+    document.getElementById('impact-loss').textContent = hasFinancial
+      ? `$${Math.round(fin.direct_loss_cad).toLocaleString()}`
+      : '·';
+    document.getElementById('impact-loss-note').textContent = hasFinancial
+      ? 'Direct loss in CAD'
+      : 'Awaiting batch data';
+
+    const slaEl = document.getElementById('impact-sla');
+    slaEl.textContent = breached === true ? 'Breached' : breached === false ? 'Within' : '·';
+    slaEl.className = 'impact-value ' + (breached === true ? 'is-breach' : breached === false ? 'is-ok' : '');
+    document.getElementById('impact-sla-note').textContent =
+      `${impact?.defect_rate_pct ?? '·'}% vs ${impact?.sla_max_defect_pct ?? '·'}% limit`;
+
+    const custCount = customers?.length || 0;
+    const custEl = document.getElementById('impact-customers');
+    custEl.textContent = custCount;
+    custEl.className = 'impact-value ' + (custCount > 0 ? 'is-warn' : 'is-ok');
+    document.getElementById('impact-customers-note').textContent =
+      custCount === 0 ? 'No downstream impact' :
+      `${customers.filter(c => c.priority === 'high').length} high · ` +
+      `${customers.filter(c => c.priority === 'mid').length} mid · ` +
+      `${customers.filter(c => c.priority === 'low').length} low`;
+
+    const goodActions = (distActions || []).filter(a => a.quality === 'good').length;
+    const semiActions = (distActions || []).filter(a => a.quality === 'semigood').length;
+    document.getElementById('impact-recovery').textContent = goodActions + semiActions;
+    document.getElementById('impact-recovery-note').textContent =
+      goodActions + semiActions === 0
+        ? 'No actions available'
+        : `${goodActions} recommended · ${semiActions} consider`;
+
+    const customerNames = customers?.map(c => c.name).join(', ') || '·';
+    document.getElementById('impact-footer').textContent =
+      `Affecting ${customerNames}. ` +
+      (impact?.customer_importance ? `Top customer importance: ${impact.customer_importance}. ` : '') +
+      (impact?.repack_approved ? 'Repack approved. ' : 'Repack not approved. ') +
+      (impact?.b_grade_approved ? 'B-grade approved.' : 'B-grade not approved.');
+  }
+
+  // ── Decide (distributor actions) ─────────────────────────────
+  function renderDistActions(actions) {
+    const tbody = document.getElementById('decide-rows');
+    if (!actions || !actions.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted-soft)">No distributor responses available for this problem.</td></tr>`;
+      return;
+    }
+    const qualityChip = q => ({
+      good:     '<span class="chip chip-green">Recommended</span>',
+      semigood: '<span class="chip chip-amber">Consider</span>',
+      bad:      '<span class="chip chip-red">Last resort</span>',
+    }[q] || `<span class="chip">${q}</span>`);
+
+    tbody.innerHTML = actions.map((a, i) => {
+      const checked = i === 0;
+      return `
+        <tr ${i === 0 ? 'class="selected"' : ''} data-action-id="${a.id}" tabindex="0">
+          <td>${i === 0 ? `<strong style="color:var(--accent)">${esc(a.name)}</strong>` : esc(a.name)}</td>
+          <td>${esc(a.work.length > 60 ? a.work.slice(0, 60) + '…' : a.work)}</td>
+          <td>${qualityChip(a.quality)}</td>
+          <td><div class="cb${checked ? ' checked' : ''}" data-action-id="${a.id}">${checked ? '✓' : ''}</div></td>
+        </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('tr').forEach(tr => {
+      tr.addEventListener('click', () => pickAction(tr));
+      tr.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickAction(tr); }
+      });
+    });
+
+    selectedAction = actions[0];
+    document.getElementById('decide-name').textContent = selectedAction.name;
+    document.getElementById('decide-detail').textContent = selectedAction.work;
+  }
+  function pickAction(row) {
+    document.querySelectorAll('#decide-rows tr').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected');
+    const id = Number(row.dataset.actionId);
+    const a = currentActions.find(x => x.id === id);
+    if (!a) return;
+    selectedAction = a;
+    document.getElementById('decide-name').textContent = a.name;
+    document.getElementById('decide-detail').textContent = a.work;
+    document.querySelectorAll('#decide-rows .cb').forEach(cb => {
+      const match = Number(cb.dataset.actionId) === id;
+      cb.classList.toggle('checked', match);
+      cb.textContent = match ? '✓' : '';
+    });
+  }
+  function submitAction() {
+    if (!selectedAction) {
+      showSnack('Pick a response first');
+      return;
+    }
+    showSnack(`Response logged: ${selectedAction.name}`);
+  }
+
+  // ── Notify (uses involved customers as the notify list) ──────
+  function renderNotify(customers) {
+    notifyData = customers || [];
+    const list = document.getElementById('notify-list');
+    if (!notifyData.length) {
+      list.innerHTML = `<p style="font-size:13px;color:var(--muted);padding:0 24px">No customers to notify.</p>`;
+      updateNotifySummary();
+      return;
+    }
+    const priorityChip = p => ({
+      high: '<span class="chip chip-red">High</span>',
+      mid:  '<span class="chip chip-amber">Medium</span>',
+      low:  '<span class="chip chip-green">Low</span>',
+    }[p] || `<span class="chip">${p}</span>`);
+
+    // Default: pre-check only high-priority customers.
+    list.innerHTML = notifyData.map(c => {
+      const checked = c.priority === 'high' ? 'checked' : '';
+      return `
+        <label class="notify-row">
+          <input type="checkbox" data-customer="${esc(c.name)}" ${checked} onchange="updateNotifySummary()">
+          <div>
+            <div class="notify-name">${esc(c.name)}</div>
+            <div class="notify-role">Due ${esc(formatDate(c.deadline))} · ${esc(c.station || '')}</div>
+          </div>
+          ${priorityChip(c.priority)}
+          <span class="notify-resp">${esc(c.priority)}</span>
+        </label>
+      `;
+    }).join('');
+    updateNotifySummary();
+  }
+  function updateNotifySummary() {
+    const checks = document.querySelectorAll('#notify-list input[type="checkbox"]');
+    const n = Array.from(checks).filter(c => c.checked).length;
+    document.getElementById('notify-summary').textContent = `${n} of ${checks.length} selected`;
+  }
+  function sendNotify() {
+    const checked = Array.from(document.querySelectorAll('#notify-list input[type="checkbox"]'))
+      .filter(c => c.checked);
+    if (!checked.length) {
+      showSnack('Select at least one customer');
+      return;
+    }
+    showSnack(`Notification queued for ${checked.length} customer${checked.length === 1 ? '' : 's'}`);
+  }
+
+  // ── Customer comms draft ─────────────────────────────────────
+  function renderReport(problem, customers) {
+    const top = customers?.[0];
+    const b = problem?.batch || {};
+    const today = new Date().toISOString().slice(0, 10);
+    const lines = [
+      `CUSTOMER COMMUNICATION DRAFT · ${problem.line_id}`,
+      `Date: ${today}    Problem: ${problem.problem_id}    Batch: ${b.batch_id || '·'}`,
+      `Customer: ${top?.name || '·'}    Due: ${formatDate(top?.deadline)}`,
+      '─────────────────────────────────────',
+      '',
+      'SUBJECT',
+      `Order update for ${top?.name || 'customer'} · ${b.product_name || problem.sku_id || 'affected SKU'}`,
+      '',
+      'BODY',
+      `Hi ${top?.name || 'Partner'} team,`,
+      '',
+      `We're writing to let you know about ${problem.description}`,
+      '',
+      `Current status: ${b.fulfillment_pct ?? '·'}% fulfilled on batch ${b.batch_id || '·'} ` +
+      `(${b.produced_qty ?? '·'} of ${b.target_qty ?? '·'} units). ` +
+      `${b.sla_breached ? 'This is currently outside our agreed SLA.' : 'We remain within our agreed SLA.'}`,
+      '',
+      'NEXT STEPS',
+      'Our Maridian operations team is actively addressing the root cause.',
+      'We will follow up with a confirmed delivery window within the next business day.',
+      '',
+      'OPERATOR NOTES',
+      '[ Add additional context here before sending… ]',
+    ];
+    document.getElementById('report-area').value = lines.join('\n');
+  }
+  function saveReport() {
+    showSnack('Draft saved');
+  }
+
+  // ── Line operator decision (shown in the AI strip) ───────────
+  const ACTION_LABELS = {
+    continue:            ['Continue',      'chip-green'],
+    warn:                ['Warn',          'chip-amber'],
+    repack:              ['Repack',        'chip-amber'],
+    route_b_grade:       ['B-Grade Route', 'chip-amber'],
+    extend_run:          ['Extend Run',    'chip-amber'],
+    escalate:            ['Escalate',      'chip-red'],
+    scrap:               ['Scrap',         'chip-red'],
+    trigger_line_action: ['Line Action',   'chip-red'],
+  };
+  const STATUS_LABELS = {
+    pending:    ['Pending',    'chip-amber'],
+    accepted:   ['Accepted',   'chip-green'],
+    overridden: ['Overridden', 'chip-red'],
+  };
+
+  function actionUrgencyClass(chipCls) {
+    if (chipCls === 'chip-red')   return 'is-action-red';
+    if (chipCls === 'chip-amber') return 'is-action-amber';
+    if (chipCls === 'chip-green') return 'is-action-green';
+    return '';
+  }
+
+  function showLineDecision(dec) {
+    const action = dec.recommended_action || dec.action || '';
+    const [label, chipCls] = ACTION_LABELS[action] || [action, 'chip-amber'];
+    const [statusLabel, statusCls] = STATUS_LABELS[dec.status] || ['Pending', 'chip-amber'];
+
+    const strip = document.getElementById('ai-strip');
+    strip.classList.remove('is-action-red','is-action-amber','is-action-green');
+    const urgency = actionUrgencyClass(chipCls);
+    if (urgency) strip.classList.add(urgency);
+
+    document.getElementById('ai-action-label').textContent = label;
+    const statusChip = document.getElementById('ai-status-chip');
+    statusChip.textContent = statusLabel;
+    statusChip.className   = 'ai-strip-status-chip chip ' + statusCls;
+
+    const reasoning = (dec.reasoning || '')
+      .replace(/\n\n\[agent_chain:[\s\S]*$/, '').trim();
+    const reasonEl = document.getElementById('ai-reasoning');
+    reasonEl.textContent = reasoning || 'AI returned no reasoning.';
+    reasonEl.classList.remove('ai-strip-empty');
+    reasonEl.title = 'Click to expand';
+    reasonEl.onclick = () => reasonEl.classList.toggle('is-expanded');
+  }
+
+  init();
 </script>
 </body>
 </html>
