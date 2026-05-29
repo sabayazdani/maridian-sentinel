@@ -1028,7 +1028,8 @@
 
   // ── Username pill (from login) ───────────────────────────────
   try {
-    const u = (localStorage.getItem('maridian.username') || '').trim();
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
     if (u) {
       document.getElementById('nav-user-name').textContent = u;
       document.getElementById('nav-user').hidden = false;
@@ -1601,7 +1602,7 @@
         action_name: action.name,
         reason,
         at: new Date().toISOString(),
-        by: (localStorage.getItem('maridian.username') || '').trim() || 'operator',
+        by: ((localStorage.getItem('maridian.username') || '').trim().split('@')[0]) || 'operator',
       };
       localStorage.setItem(`maridian.override.${currentDecisionId}`, JSON.stringify(audit));
     } catch {}

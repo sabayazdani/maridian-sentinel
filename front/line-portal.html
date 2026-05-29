@@ -390,7 +390,8 @@
 
   // ── Username from login (graceful fallback) ───────────────────────
   try {
-    const u = (localStorage.getItem('maridian.username') || '').trim();
+    const raw = (localStorage.getItem('maridian.username') || '').trim();
+    const u = raw.includes('@') ? raw.split('@')[0] : raw;
     if (u) {
       document.getElementById('nav-user-name').textContent = u;
       document.getElementById('nav-user').hidden = false;
