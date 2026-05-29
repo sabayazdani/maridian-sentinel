@@ -167,6 +167,53 @@
     color:var(--accent); transform:translateX(2px);
   }
 
+  /* ── Safe (non-clickable) row ─────────────────────────────────────── */
+  .table-row.is-safe-disabled {
+    cursor:default; position:relative;
+  }
+  .table-row.is-safe-disabled .row-id { color:var(--muted); }
+  .table-row.is-safe-disabled:hover { background:rgba(0,0,0,.025); }
+  .table-row.is-safe-disabled:focus-visible {
+    outline:none; background:rgba(0,0,0,.025);
+    box-shadow:inset 0 0 0 2px var(--muted-softer);
+  }
+  .row-lock {
+    font-size:12px; line-height:1;
+    opacity:.6;
+    width:18px; text-align:center;
+  }
+
+  /* ── Popover shown when a Safe row is clicked ─────────────────────── */
+  .safe-popover {
+    position:absolute; right:32px; top:50%;
+    transform:translateY(-50%) translateY(-4px);
+    background:var(--ink); color:#fff;
+    padding:12px 14px; border-radius:var(--radius);
+    box-shadow:0 8px 32px rgba(0,0,0,.18);
+    display:flex; align-items:flex-start; gap:10px;
+    max-width:340px; z-index:5;
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .safe-popover.is-visible {
+    opacity:1; transform:translateY(-50%);
+  }
+  .safe-popover-icon { font-size:14px; flex-shrink:0; padding-top:1px; }
+  .safe-popover-title {
+    font-size:12px; font-weight:600; color:#fff;
+    margin-bottom:2px; line-height:1.3;
+  }
+  .safe-popover-msg {
+    font-size:11.5px; color:rgba(255,255,255,.7);
+    line-height:1.4;
+  }
+  /* Small caret pointing back at the row */
+  .safe-popover::after {
+    content:''; position:absolute; top:50%; left:-5px;
+    transform:translateY(-50%) rotate(45deg);
+    width:10px; height:10px; background:var(--ink);
+  }
+
   /* ── FILTER PILL ─────────────────────────────────────────────────── */
   .filter-pill { transition:background .12s, border-color .12s; }
   .filter-pill:hover { background:var(--bg); border-color:var(--ink); }
@@ -208,6 +255,7 @@
     .table-row, .row-chev, .filter-pill, .filter-pill .caret { transition:none; }
     .table-row:hover .row-chev,
     .table-row:focus-visible .row-chev { transform:none; }
+    .safe-popover { transition:none; }
   }
 
 </style>
@@ -390,9 +438,18 @@
 
     body.innerHTML = '';
     filtered.forEach(r => {
-      const a = document.createElement('a');
-      a.className = 'table-row';
-      a.href = `line-detail.html?line=${r.id}`;
+      // Safe lines have no active problem and no agent decision to inspect,
+      // so opening the detail page would be a dead end. Render as a
+      // non-clickable element that explains why on click.
+      const a = document.createElement(r.safe ? 'div' : 'a');
+      a.className = 'table-row' + (r.safe ? ' is-safe-disabled' : '');
+      if (r.safe) {
+        a.setAttribute('role', 'button');
+        a.setAttribute('tabindex', '0');
+        a.setAttribute('aria-disabled', 'true');
+      } else {
+        a.href = `line-detail.html?line=${r.id}`;
+      }
       const statusLabel = r.safe ? 'Safe' : 'Action Required';
 
       // Subtitle: the one-line story for this row.
@@ -436,7 +493,11 @@
         meta = `<div class="row-meta">${n} active problem${n === 1 ? '' : 's'}</div>`;
       }
 
-      a.setAttribute('aria-label', `Open ${r.id}, ${statusLabel}${ariaExtra}`);
+      if (r.safe) {
+        a.setAttribute('aria-label', `${r.id} is Safe, no action required, details unavailable`);
+      } else {
+        a.setAttribute('aria-label', `Open ${r.id}, ${statusLabel}${ariaExtra}`);
+      }
       a.innerHTML = `
         <div>
           <div class="row-id">${r.id}</div>
@@ -444,11 +505,50 @@
         </div>
         <div class="row-right">
           <span class="chip ${r.safe ? 'chip-green' : 'chip-amber'}" aria-hidden="true">${statusLabel}</span>
-          <span class="row-chev" aria-hidden="true">›</span>
+          ${r.safe
+            ? `<span class="row-lock" aria-hidden="true" title="No active problem">🔒</span>`
+            : `<span class="row-chev" aria-hidden="true">›</span>`}
         </div>`;
+      if (r.safe) {
+        const showSafeNote = (e) => {
+          e.preventDefault();
+          showSafePopover(a);
+        };
+        a.addEventListener('click', showSafeNote);
+        a.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') showSafeNote(e);
+        });
+      }
       body.appendChild(a);
     });
     updateScrollFades();
+  }
+
+  // Anchored popover that explains why Safe rows can't be opened.
+  let _safePopoverTimer = null;
+  function showSafePopover(rowEl) {
+    // Remove any existing popover so we don't stack.
+    document.querySelectorAll('.safe-popover').forEach(el => el.remove());
+    clearTimeout(_safePopoverTimer);
+
+    const pop = document.createElement('div');
+    pop.className = 'safe-popover';
+    pop.setAttribute('role', 'status');
+    pop.innerHTML = `
+      <span class="safe-popover-icon">🔒</span>
+      <div>
+        <div class="safe-popover-title">No active problem on this line</div>
+        <div class="safe-popover-msg">The agent only runs when a defect is flagged. There&rsquo;s nothing to triage right now.</div>
+      </div>
+    `;
+    rowEl.appendChild(pop);
+    // Trigger fade-in on next frame.
+    requestAnimationFrame(() => pop.classList.add('is-visible'));
+
+    _safePopoverTimer = setTimeout(() => {
+      pop.classList.remove('is-visible');
+      setTimeout(() => pop.remove(), 220);
+    }, 3000);
   }
 
   // ── Scroll-edge fade hints ────────────────────────────────────────

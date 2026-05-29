@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FGF Sentinel, The agentic decision layer for the factory floor.</title>
+<meta name="description" content="Computer vision sees the defect. Five agents decide what happens next, in 30 seconds, with a full audit trail. Built for FGF Brands by Maridian Group.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,30..100,0..1;1,9..144,300..900,30..100,0..1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ════════════════════ TOKENS, Maridian system ════════════════════ */
+  :root {
+    --bg:           #f5f5f3;
+    --bg-elevated:  #ffffff;
+    --bg-subtle:    #ebeae4;
+    --ink:          #1a1a18;
+    --ink-elevated: #232321;
+    --text:         #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-tertiary:  #888780;
+    --text-quaternary:#b4b2a9;
+    --border:       rgba(0,0,0,0.08);
+    --border-strong:rgba(0,0,0,0.16);
+    --rule:         rgba(0,0,0,0.12);
+
+    --accent:       #8b3a1a;
+    --accent-soft:  #f3e7df;
+    --accent-glow:  rgba(139,58,26,0.32);
+
+    --blue-bg: #e6f1fb; --blue-text: #0c447c; --blue-border: #85b7eb;
+    --green-bg:#eaf3de; --green-text:#27500a; --green-border:#97c459;
+    --amber-bg:#faeeda; --amber-text:#633806; --amber-border:#ef9f27;
+    --red-bg:  #fcebeb; --red-text:  #a32d2d; --red-border:  #f09595;
+
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body:    'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono:    'Geist Mono', 'SF Mono', ui-monospace, monospace;
+
+    --radius:    4px;
+    --radius-lg: 8px;
+    --radius-xl: 14px;
+
+    --section-pad-y: clamp(96px, 12vh, 144px);
+    --content-max: 1200px;
+    --content-narrow: 920px;
+  }
+
+  *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── Accessibility: focus rings ── */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .btn:focus-visible {
+    outline-offset: 4px;
+  }
+  .on-dark :focus-visible,
+  .hero :focus-visible,
+  .sponsor :focus-visible {
+    outline-color: #e8a479;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ── Scroll progress bar ── */
+  .scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent) 0%, #d89977 100%);
+    width: 0;
+    z-index: 200;
+    transition: width .08s linear;
+    box-shadow: 0 0 8px rgba(139,58,26,0.5);
+  }
+
+  /* ── Subtle grain overlay (for dark sections) ── */
+  .grain-overlay {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ════════════════════ Type system ════════════════════ */
+  .display-1 {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-size: clamp(54px, 8.6vw, 120px);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40;
+  }
+  .display-1 em {
+    font-style: italic;
+    font-weight: 320;
+    color: var(--accent);
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+  }
+  .display-2 {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(40px, 5.4vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    font-variation-settings: 'opsz' 96, 'SOFT' 30;
+  }
+  .display-2 em {
+    font-style: italic;
+    font-weight: 320;
+    color: var(--accent);
+    font-variation-settings: 'opsz' 96, 'SOFT' 80, 'WONK' 1;
+  }
+  .lede {
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: clamp(20px, 2.1vw, 26px);
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    color: var(--text-secondary);
+    max-width: 60ch;
+    font-variation-settings: 'opsz' 36;
+  }
+  .lede em { font-style: italic; color: var(--accent); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .section-eyebrow .num { color: var(--accent); font-weight: 600; }
+  .section-eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ════════════════════ Layout ════════════════════ */
+  .container {
+    width: 100%;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 clamp(24px, 5vw, 56px);
+  }
+  .container-narrow { max-width: var(--content-narrow); }
+  section { padding: var(--section-pad-y) 0; position: relative; }
+
+  /* ════════════════════ Top nav ════════════════════ */
+  .topnav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    background: rgba(245,245,243,0.72);
+    border-bottom: 1px solid transparent;
+    transition: background .25s ease, border-color .25s ease;
+  }
+  .topnav.scrolled {
+    background: rgba(245,245,243,0.88);
+    border-bottom-color: var(--rule);
+  }
+  .topnav-inner {
+    display: flex; align-items: center; gap: 14px;
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 14px clamp(24px, 5vw, 56px);
+  }
+  .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--accent);
+    border-radius: 4px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    top: 7px; left: 7px;
+    width: 12px; height: 12px;
+    background: var(--bg);
+    border-radius: 2px;
+  }
+  .topnav.on-dark .brand-mark::after { background: var(--ink); }
+  .brand-text {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .brand-text .sep { color: var(--text-tertiary); margin: 0 8px; font-weight: 400; }
+  .brand-text .sub { color: var(--text-secondary); font-weight: 500; }
+  .nav-spacer { flex: 1; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+  /* ════════════════════ Buttons ════════════════════ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 22px;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease, background .15s ease, border-color .15s ease;
+    white-space: nowrap;
+    letter-spacing: -0.005em;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #76301a; }
+  .btn-dark {
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn-dark:hover { background: #000; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-ghost:hover { background: var(--bg-elevated); }
+  .btn-ghost-light {
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    border-color: rgba(255,255,255,0.18);
+  }
+  .btn-ghost-light:hover { background: rgba(255,255,255,0.12); }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 13px; }
+  .btn-lg { height: 52px; padding: 0 28px; font-size: 15px; }
+  .btn .arr { display: inline-block; transition: transform .2s ease; }
+  .btn:hover .arr { transform: translateX(3px); }
+
+  /* ════════════════════ Hero ════════════════════ */
+  .hero {
+    background: var(--ink);
+    color: #fff;
+    padding: clamp(120px, 14vh, 180px) 0 clamp(80px, 10vh, 120px);
+    position: relative;
+    overflow: hidden;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 78% 22%, rgba(139,58,26,0.22), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 12% 92%, rgba(139,58,26,0.12), transparent 60%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 90%);
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 90%);
+    pointer-events: none;
+  }
+  .hero .container { position: relative; z-index: 2; }
+  .hero-eyebrow {
+    color: #d89977;
+    margin-bottom: 36px;
+  }
+  .hero-eyebrow::before { background: #d89977; }
+  .hero-title {
+    color: #fff;
+    margin-bottom: 32px;
+    max-width: 18ch;
+  }
+  .hero-title em { color: #e8a479; }
+  .hero-sub {
+    font-family: var(--font-display);
+    font-weight: 320;
+    font-size: clamp(20px, 2.2vw, 26px);
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    color: rgba(255,255,255,0.72);
+    max-width: 60ch;
+    margin-bottom: 44px;
+    font-variation-settings: 'opsz' 36;
+  }
+  .hero-sub strong {
+    color: #fff;
+    font-weight: 380;
+  }
+  .hero-ctas {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .hero-trust {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 72px;
+  }
+  .hero-trust .trust-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #97c459;
+    box-shadow: 0 0 8px rgba(151,196,89,0.6);
+    animation: live-pulse 1.6s ease-in-out infinite;
+  }
+  .hero-trust .trust-sep { color: rgba(255,255,255,0.25); }
+  .hero-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding-top: 36px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    max-width: 920px;
+  }
+  .hero-meta-item {
+    padding-right: 24px;
+  }
+  .hero-meta-item + .hero-meta-item {
+    padding-left: 24px;
+    border-left: 1px solid rgba(255,255,255,0.08);
+  }
+  .hero-meta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 8px;
+  }
+  .hero-meta-value {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(22px, 2.4vw, 30px);
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variation-settings: 'opsz' 40;
+  }
+  .hero-meta-value .unit {
+    font-size: 0.55em;
+    color: rgba(255,255,255,0.55);
+    margin-left: 3px;
+    font-weight: 350;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.4);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    z-index: 3;
+  }
+  .scroll-hint .line {
+    width: 1px; height: 28px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+    animation: scroll-pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes scroll-pulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.6); transform-origin: top; }
+    50%      { opacity: 1;   transform: scaleY(1);   transform-origin: top; }
+  }
+
+  /* ════════════════════ Problem section ════════════════════ */
+  .problem {
+    background: var(--bg);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: 56px 0 72px;
+  }
+  .stat-cell {
+    padding: 36px 28px 32px;
+    border-right: 1px solid var(--rule);
+    position: relative;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-size: clamp(48px, 5.6vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-variation-settings: 'opsz' 96;
+  }
+  .stat-num .unit {
+    font-size: 0.4em;
+    color: var(--text-tertiary);
+    font-weight: 350;
+    margin-left: 4px;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+  }
+  .pull {
+    margin: 0;
+    padding: 40px 44px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
+    max-width: 820px;
+  }
+  .pull-q {
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.35;
+    letter-spacing: -0.018em;
+    color: var(--text);
+    font-variation-settings: 'opsz' 48;
+  }
+  .pull-q em { font-style: italic; color: var(--accent); }
+  .pull-attr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    margin-top: 20px;
+  }
+
+  /* ════════════════════ Agent loop (the centerpiece) ════════════════════ */
+  .loop {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-subtle) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .loop-head {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    margin-bottom: 64px;
+  }
+  .loop-head h2 { text-align: center; max-width: 18ch; }
+  .loop-head .lede { text-align: center; margin: 24px auto 0; }
+
+  .chain {
+    position: relative;
+    margin: 0 auto 56px;
+    max-width: 1200px;
+  }
+  .chain-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    position: relative;
+  }
+  .agent {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 24px 22px 22px;
+    position: relative;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    overflow: hidden;
+    min-height: 240px;
+    display: flex; flex-direction: column;
+  }
+  .agent::before {
+    content: '';
+    position: absolute; left: 0; top: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s ease;
+  }
+  .agent.active::before,
+  .agent:hover::before { transform: scaleX(1); }
+  .agent.active,
+  .agent:hover {
+    border-color: var(--accent);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(139,58,26,0.08);
+  }
+  .agent-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.14em;
+    margin-bottom: 14px;
+  }
+  .agent-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease;
+  }
+  .agent:hover .agent-icon { transform: scale(1.08) rotate(-2deg); }
+  .agent.active .agent-icon {
+    background: var(--accent);
+    color: #fff;
+    transform: scale(1.04);
+  }
+  .agent-icon svg { width: 20px; height: 20px; }
+
+  /* Connector chevrons between agent cards (desktop only) */
+  .agent-connector {
+    position: absolute;
+    top: 64px;
+    right: -12px;
+    width: 24px; height: 24px;
+    display: none;
+    align-items: center; justify-content: center;
+    color: var(--accent);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.55;
+  }
+  @media (min-width: 960px) {
+    .agent-connector { display: flex; }
+  }
+  .agent-connector svg { width: 18px; height: 18px; }
+  .agent:last-child .agent-connector { display: none; }
+  .agent-name {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    font-variation-settings: 'opsz' 32;
+  }
+  .agent-job {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: auto;
+  }
+  .agent-tools {
+    margin-top: 16px;
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .tool-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    line-height: 1.3;
+  }
+
+  /* Arrows between agents (desktop only) */
+  .chain-arrows {
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 2px;
+    pointer-events: none;
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .chain-arrows { display: block; }
+  }
+  .arrow-pulse {
+    position: absolute;
+    top: 0;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: arrow-travel 6s linear infinite;
+  }
+  @keyframes arrow-travel {
+    0%   { left: 8%;  opacity: 0; }
+    8%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { left: 92%; opacity: 0; }
+  }
+
+  .loop-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin: 0 auto 56px;
+    max-width: 980px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .loop-stat {
+    padding: 28px 32px;
+    border-right: 1px solid var(--rule);
+    text-align: left;
+  }
+  .loop-stat:last-child { border-right: none; }
+  .loop-stat .v {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(36px, 4vw, 48px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-variation-settings: 'opsz' 64;
+  }
+  .loop-stat .v em { font-style: italic; color: var(--accent); }
+  .loop-stat .v .unit {
+    font-size: 0.5em;
+    color: var(--text-tertiary);
+    margin-left: 3px;
+    font-weight: 350;
+  }
+  .loop-stat .k {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+  }
+
+  /* Live console */
+  .console-wrap {
+    max-width: 940px;
+    margin: 0 auto;
+  }
+  .console-caption {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .console {
+    background: #0e0e0d;
+    color: #d7d3c8;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  }
+  .console-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    background: #181816;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .console-dots { display: flex; gap: 6px; }
+  .console-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.14);
+  }
+  .console-dots span:nth-child(1) { background: #ef5350; }
+  .console-dots span:nth-child(2) { background: #ffb84d; }
+  .console-dots span:nth-child(3) { background: #4caf50; }
+  .console-url {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+  }
+  .console-status {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #d89977;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .console-status .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4caf50;
+    box-shadow: 0 0 8px rgba(76,175,80,0.7);
+    animation: live-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.6; transform: scale(0.9); }
+  }
+  .console-body {
+    padding: 22px 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.75;
+    min-height: 360px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .console-body::-webkit-scrollbar { width: 6px; }
+  .console-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+  .log-line {
+    display: block;
+    opacity: 0;
+    animation: log-in .4s ease forwards;
+    color: #d7d3c8;
+  }
+  @keyframes log-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .log-line .ts { color: #6f6c64; }
+  .log-line .agent { color: #d89977; font-weight: 500; }
+  .log-line .tool { color: #8ec5ff; }
+  .log-line .ok { color: #97c459; }
+  .log-line .warn { color: #f5b76b; }
+  .log-line .num { color: #e8a479; }
+  .log-line.heading {
+    color: #fff;
+    font-weight: 500;
+    margin-top: 6px;
+  }
+  .log-line.decision {
+    color: #97c459;
+    font-weight: 500;
+    margin-top: 6px;
+  }
+  .console-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: #d89977;
+    vertical-align: -2px;
+    margin-left: 4px;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ════════════════════ Comparison ════════════════════ */
+  .vs {
+    background: var(--bg-elevated);
+  }
+  .vs-head { max-width: 720px; margin-bottom: 56px; }
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .vs-card {
+    padding: 32px 32px 28px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    position: relative;
+  }
+  .vs-card.them { border-top: 3px solid var(--amber-border); }
+  .vs-card.us   { border-top: 3px solid var(--accent); background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,0.05); }
+  .vs-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .vs-card.them .vs-label { color: var(--amber-text); }
+  .vs-card.us   .vs-label { color: var(--accent); }
+  .vs-title {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    margin-bottom: 22px;
+    font-variation-settings: 'opsz' 32;
+  }
+  .vs-list {
+    list-style: none;
+    padding: 0;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .vs-list li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .vs-list li .mark {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--amber-text);
+    font-weight: 600;
+  }
+  .vs-card.us .vs-list li .mark { color: var(--accent); }
+  .vs-list li strong { color: var(--text); font-weight: 500; }
+
+  /* ════════════════════ Product tour ════════════════════ */
+  .tour { background: var(--bg); }
+  .tour-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    margin-top: 56px;
+  }
+  .tour-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+    display: block;
+    cursor: pointer;
+    position: relative;
+  }
+  .tour-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.04);
+    border-color: rgba(139,58,26,0.24);
+  }
+  .tour-card:hover .tour-num { color: var(--accent); }
+
+  /* Screenshot frame with browser chrome */
+  .tour-shot {
+    aspect-ratio: 16 / 10;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .shot-chrome {
+    height: 30px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .shot-chrome .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(0,0,0,0.12);
+  }
+  .shot-chrome .dot:nth-child(1) { background: #ef9a9a; }
+  .shot-chrome .dot:nth-child(2) { background: #f5cf86; }
+  .shot-chrome .dot:nth-child(3) { background: #a0d28f; }
+  .shot-chrome .url {
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+    max-width: 70%;
+    margin: 0 auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tour-shot img {
+    width: 100%; height: calc(100% - 30px);
+    object-fit: cover;
+    object-position: top left;
+    display: block;
+    transition: transform .6s cubic-bezier(.2,.6,.2,1);
+  }
+  .tour-card:hover .tour-shot img { transform: scale(1.02); }
+
+  /* Synthetic Decide-tab mock for the 4th tour slot */
+  .shot-synthetic {
+    position: absolute;
+    top: 30px; left: 0; right: 0; bottom: 0;
+    background: var(--bg);
+    padding: 22px 26px 20px;
+    display: flex; flex-direction: column;
+  }
+  .synth-h {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .synth-back {
+    font-size: 12px; color: var(--text-tertiary);
+  }
+  .synth-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    margin-left: auto;
+  }
+  .synth-title {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+    font-variation-settings: 'opsz' 32;
+  }
+  .synth-title em { font-style: italic; color: var(--accent); }
+  .tour-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .tour-caption {
+    padding: 22px 26px 24px;
+  }
+  .tour-caption h3 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 20px;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin: 8px 0 8px;
+    font-variation-settings: 'opsz' 28;
+  }
+  .tour-caption p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* Mock screens */
+  .mock-h {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -0.012em;
+    margin-bottom: 4px;
+  }
+  .mock-sub { font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+  .mock-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .mock-row .pill {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--green-bg);
+    color: var(--green-text);
+    border: 1px solid var(--green-border);
+  }
+  .mock-row .pill.amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+  .mock-row .pill.red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+  .mock-row .pill.blue { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-border); }
+  .mock-row .grow { flex: 1; }
+
+  .mock-stream {
+    background: #0e0e0d;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: #d7d3c8;
+    flex: 1;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .mock-stream > div { padding: 1px 0; }
+  .mock-stream .ag { color: #d89977; }
+  .mock-stream .tl { color: #8ec5ff; }
+  .mock-stream .ok { color: #97c459; }
+  .mock-stream .warn { color: #f5c542; }
+
+  /* ── Synthetic distributor portal preview ── */
+  .mock-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: 14px 0 16px;
+    padding: 14px 0;
+  }
+  .mock-stat {
+    padding: 0 14px;
+    border-left: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 380;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    display: flex; align-items: baseline; gap: 4px;
+    flex-direction: column;
+  }
+  .mock-stat:first-child { border-left: none; padding-left: 0; }
+  .mock-stat em {
+    font-style: normal;
+    font-variation-settings: 'opsz' 40;
+  }
+  .mock-stat em.warn-num { color: var(--red-text); }
+  .mock-stat .lab {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .mock-stat > span:not(.lab) {
+    font-family: var(--font-body);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-left: 2px;
+  }
+  .mock-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mock-row:last-child { border-bottom: none; }
+  .mock-row-id {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .mock-row-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .mock-row-sub .warn {
+    color: var(--red-text);
+    font-weight: 500;
+  }
+  .mock-chip {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: var(--radius);
+  }
+  .mock-chip.warn {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid var(--amber-border);
+  }
+
+  /* ── Synthetic dist-detail preview ── */
+  .mock-ai-strip {
+    position: relative;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px 14px 22px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .mock-ai-rail {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: var(--red-border);
+  }
+  .mock-ai-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .mock-ai-action {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 380;
+    color: var(--red-text);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mock-ai-status {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: var(--radius);
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid var(--amber-border);
+  }
+  .mock-ai-reason {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .mock-section-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+  .mock-map {
+    height: 110px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background:
+      /* roads */
+      linear-gradient(90deg, transparent 38%, #f0ede8 38%, #f0ede8 41%, transparent 41%),
+      linear-gradient(0deg, transparent 52%, #f0ede8 52%, #f0ede8 55%, transparent 55%),
+      /* grid */
+      linear-gradient(rgba(180,196,176,.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180,196,176,.4) 1px, transparent 1px),
+      #dde8d9;
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    position: relative;
+  }
+  .mock-map::after {
+    content: '';
+    position: absolute;
+    top: 44%; left: 39%;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 4px rgba(139,58,26,0.25);
+  }
+
+  .mock-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .mock-card .lab {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .mock-card .val { font-size: 12.5px; color: var(--text); }
+  .mock-card .val strong { font-weight: 500; }
+
+  .mock-email {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  .mock-email .from { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .mock-email .subj { font-weight: 500; color: var(--text); font-size: 12px; margin-bottom: 6px; }
+
+  /* ════════════════════ Sponsor / FGF card ════════════════════ */
+  .sponsor {
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .sponsor::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 30%, rgba(139,58,26,0.20), transparent 60%);
+    pointer-events: none;
+  }
+  .sponsor .container { position: relative; z-index: 2; }
+  .sponsor h2 { color: #fff; max-width: 16ch; }
+  .sponsor h2 em { color: #e8a479; }
+  .sponsor .lede { color: rgba(255,255,255,0.7); margin-top: 24px; }
+  .sponsor .lede strong { color: #fff; }
+  .sponsor-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 56px;
+    align-items: flex-end;
+    margin-top: 64px;
+  }
+  .sponsor-points {
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .sp-point {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 16px;
+    padding: 22px 26px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-lg);
+  }
+  .sp-point .icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(216,153,119,0.16);
+    color: #e8a479;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sp-point .icon svg { width: 18px; height: 18px; }
+  .sp-point h4 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 18px;
+    color: #fff;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+    font-variation-settings: 'opsz' 28;
+  }
+  .sp-point p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.65);
+  }
+  .sponsor-headline {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px 26px;
+  }
+  .ledger-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 18px;
+  }
+  .ledger { display: flex; flex-direction: column; gap: 14px; }
+  .led-row {
+    display: flex; align-items: center; gap: 18px;
+  }
+  .led-side {
+    width: 120px; flex-shrink: 0;
+  }
+  .led-lab {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 4px;
+  }
+  .led-val {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: 32px;
+    line-height: 1;
+    color: #fff;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 48;
+  }
+  .led-val.before { color: rgba(255,255,255,0.7); }
+  .led-val.after { color: #97c459; }
+  .led-val span {
+    font-size: 0.45em;
+    color: rgba(255,255,255,0.4);
+    margin-left: 4px;
+    font-weight: 350;
+  }
+  .led-bar {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .led-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s cubic-bezier(.2,.6,.2,1);
+    width: 0;
+  }
+  .led-bar-fill.before { background: linear-gradient(90deg, #f5b76b, #ef9a9a); }
+  .led-bar-fill.after  { background: linear-gradient(90deg, var(--accent), #d89977); box-shadow: 0 0 12px rgba(216,153,119,0.4); }
+  .reveal.visible .led-bar-fill.before { width: 100%; }
+  .reveal.visible .led-bar-fill.after  { width: 4%; }
+  .sponsor-headline hr {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    margin: 22px 0 14px;
+  }
+  .sponsor-headline .row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    padding: 7px 0;
+  }
+  .sponsor-headline .row strong { color: #fff; font-weight: 500; font-family: var(--font-mono); font-size: 12px; }
+
+  /* ════════════════════ Team ════════════════════ */
+  .team { background: var(--bg); }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin: 56px 0 56px;
+  }
+  .person {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 22px 24px;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .person:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+  .person-avatar {
+    width: 44px; height: 44px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 480;
+    font-size: 18px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .person h4 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 17px;
+    letter-spacing: -0.015em;
+    margin-bottom: 4px;
+    font-variation-settings: 'opsz' 24;
+  }
+  .person p {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+  }
+  .ship {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 56px;
+  }
+  .ship-cell {
+    padding: 28px 24px;
+    border-right: 1px solid var(--rule);
+  }
+  .ship-cell:last-child { border-right: none; }
+  .ship-num {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(34px, 3.6vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.022em;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-variation-settings: 'opsz' 64;
+  }
+  .ship-num em { font-style: italic; color: var(--accent); }
+  .ship-lab {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+  }
+  .ask {
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 44px 48px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+  .ask-text {
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.3;
+    letter-spacing: -0.018em;
+    color: #fff;
+    font-variation-settings: 'opsz' 48;
+    max-width: 24ch;
+  }
+  .ask-text em { font-style: italic; color: #e8a479; }
+
+  /* ════════════════════ Footer ════════════════════ */
+  footer {
+    background: var(--bg);
+    padding: 56px 0 48px;
+    border-top: 1px solid var(--rule);
+  }
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 32px;
+  }
+  .foot-mark {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: 26px;
+    letter-spacing: -0.018em;
+    margin-bottom: 6px;
+    font-variation-settings: 'opsz' 48;
+  }
+  .foot-mark em { font-style: italic; color: var(--accent); }
+  .foot-tagline {
+    font-size: 13px;
+    color: var(--text-secondary);
+    max-width: 32ch;
+    line-height: 1.55;
+  }
+  .foot-col-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+  }
+  .foot-link {
+    display: block;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    transition: color .15s ease;
+  }
+  .foot-link:hover { color: var(--accent); }
+  .foot-bottom {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ════════════════════ Scroll reveal ════════════════════ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .7s cubic-bezier(.2,.6,.2,1), transform .7s cubic-bezier(.2,.6,.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ════════════════════ Responsive ════════════════════ */
+  @media (max-width: 960px) {
+    .chain-grid { grid-template-columns: 1fr 1fr; }
+    .agent { min-height: 0; }
+    .hero-meta { grid-template-columns: 1fr 1fr; gap: 24px 0; }
+    .hero-meta-item + .hero-meta-item { padding-left: 0; border-left: none; }
+    .hero-meta-item:nth-child(odd) { padding-right: 12px; }
+    .hero-meta-item:nth-child(even) { padding-left: 12px; border-left: 1px solid rgba(255,255,255,0.08); }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .stat-cell { border-bottom: 1px solid var(--rule); }
+    .stat-cell:nth-child(2n) { border-right: none; }
+    .stat-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .vs-grid { grid-template-columns: 1fr; }
+    .tour-grid { grid-template-columns: 1fr; }
+    .sponsor-grid { grid-template-columns: 1fr; gap: 36px; }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .ship { grid-template-columns: repeat(2, 1fr); }
+    .ship-cell:nth-child(2n) { border-right: none; }
+    .ship-cell { border-bottom: 1px solid var(--rule); }
+    .ask { grid-template-columns: 1fr; padding: 32px 28px; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+    .loop-stats { grid-template-columns: 1fr; }
+    .loop-stat { border-right: none; border-bottom: 1px solid var(--rule); }
+    .loop-stat:last-child { border-bottom: none; }
+  }
+  @media (max-width: 560px) {
+    .chain-grid { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr; }
+    .ship { grid-template-columns: 1fr; }
+    .ship-cell { border-right: none; }
+    .foot-grid { grid-template-columns: 1fr; }
+    .hero-ctas .btn { width: 100%; }
+    .pull { padding: 28px 24px; }
+    .console-body { font-size: 11.5px; padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Scroll progress bar -->
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<!-- ════════════════════ TOP NAV ════════════════════ -->
+<nav class="topnav" id="topnav">
+  <div class="topnav-inner">
+    <div class="brand-mark"></div>
+    <div class="brand-text">Maridian Group <span class="sep">·</span><span class="sub">FGF Sentinel</span></div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+      <a class="btn btn-ghost btn-sm" href="#loop">See the agents</a>
+      <a class="btn btn-dark btn-sm" href="../maridian/login.html">Try the demo <span class="arr">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<header class="hero">
+  <div class="grain-overlay"></div>
+  <div class="container">
+    <div class="hero-eyebrow eyebrow">TMLS Agentic Hackathon · 2026</div>
+    <h1 class="display-1 hero-title">The agentic decision layer for the <em>factory floor.</em></h1>
+    <p class="hero-sub">
+      The CV layer flags the defect. <strong>Flagging isn&rsquo;t deciding.</strong>
+      FGF Sentinel is a five-agent loop that reasons over real factory state.
+      Customer specs, B-grade demand, inventory, batch fulfillment. One reasoned
+      decision in 30 seconds, with a full audit trail.
+    </p>
+
+    <div class="hero-ctas">
+      <a class="btn btn-primary btn-lg" href="#loop">See the live agent reason <span class="arr">→</span></a>
+      <a class="btn btn-ghost-light btn-lg" href="../maridian/login.html">Try the demo</a>
+    </div>
+
+    <div class="hero-trust">
+      <span class="trust-dot"></span>
+      <span>Live on Vercel + Railway</span>
+      <span class="trust-sep">·</span>
+      <span>5-agent SSE pipeline</span>
+      <span class="trust-sep">·</span>
+      <span>12 tools, real seed data</span>
+      <span class="trust-sep">·</span>
+      <span>2 operator portals</span>
+    </div>
+
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Agents</div>
+        <div class="hero-meta-value">5</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Tools</div>
+        <div class="hero-meta-value">12</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">End-to-end</div>
+        <div class="hero-meta-value">~30<span class="unit">sec</span></div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Shipped in</div>
+        <div class="hero-meta-value">5<span class="unit">days</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <span class="line"></span>
+  </div>
+</header>
+
+<!-- ════════════════════ PROBLEM ════════════════════ -->
+<section class="problem" id="problem">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">01</span>The problem<span></span></div>
+    <h2 class="display-2 reveal">The defect is fast. <em>The decision is slow.</em></h2>
+    <p class="lede reveal" style="margin-top:28px;">
+      Bakery lines reject 5&ndash;15% of production for cosmetic defects, and most are
+      still edible. CV flags them at line speed. Then a QA technician walks through
+      nine questions, phones a coordinator, opens a spec binder, and picks an outcome
+      from instinct.
+    </p>
+
+    <div class="stats-grid reveal">
+      <div class="stat-cell">
+        <div class="stat-num">5&ndash;15<span class="unit">%</span></div>
+        <div class="stat-label">Industry cosmetic defect rate per run</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">540<span class="unit">/day</span></div>
+        <div class="stat-label">Manual micro-decisions per facility</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">~13<span class="unit">hr</span></div>
+        <div class="stat-label">Daily QA labour lost to defect calls</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">hours</div>
+        <div class="stat-label">Until the account manager hears about a missed SLA</div>
+      </div>
+    </div>
+
+    <div class="pull reveal">
+      <p class="pull-q">The detection is automated. <em>The decision is not.</em> Every defect today still waits on a human to walk through nine questions before product moves.</p>
+      <p class="pull-attr">FGF Sentinel &middot; Problem statement</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ THE LOOP, CENTERPIECE ════════════════════ -->
+<section class="loop" id="loop">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">02</span>The agentic loop<span></span></div>
+    <div class="loop-head">
+      <h2 class="display-2 reveal">Five agents. <em>One decision.</em></h2>
+      <p class="lede reveal">
+        Not a classifier with a dashboard. An orchestrator routes the defect to a
+        chain of specialists. Each one calls real tools, examines real factory
+        state, and hands its reasoning to the next.
+      </p>
+    </div>
+
+    <div class="chain reveal">
+      <div class="chain-arrows">
+        <span class="arrow-pulse" style="animation-delay: 0s;"></span>
+        <span class="arrow-pulse" style="animation-delay: 1.2s;"></span>
+        <span class="arrow-pulse" style="animation-delay: 2.4s;"></span>
+        <span class="arrow-pulse" style="animation-delay: 3.6s;"></span>
+        <span class="arrow-pulse" style="animation-delay: 4.8s;"></span>
+      </div>
+
+      <div class="chain-grid">
+        <div class="agent" data-step="1">
+          <div class="agent-num">STEP 01</div>
+          <div class="agent-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4a7 7 0 1 0 7 7"/><path d="M21 21l-4.3-4.3"/><path d="M11 7v4l3 2"/></svg>
+          </div>
+          <div class="agent-name">Triage</div>
+          <div class="agent-job">Classifies the CV event by severity and type. Decides which path the chain takes.</div>
+          <div class="agent-tools">
+            <span class="tool-tag">triage_defect</span>
+          </div>
+          <div class="agent-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="agent" data-step="2">
+          <div class="agent-num">STEP 02</div>
+          <div class="agent-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="2.5"/></svg>
+          </div>
+          <div class="agent-name">Options</div>
+          <div class="agent-job">Enumerates viable actions (B-grade, repack, discard, escalate) against this customer&rsquo;s spec.</div>
+          <div class="agent-tools">
+            <span class="tool-tag">lookup_run_context</span>
+            <span class="tool-tag">lookup_customer_spec</span>
+            <span class="tool-tag">query_repack_paths</span>
+          </div>
+          <div class="agent-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="agent" data-step="3">
+          <div class="agent-num">STEP 03</div>
+          <div class="agent-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="9"/><rect x="10.5" y="7" width="3" height="13"/><rect x="16" y="13" width="3" height="7"/></svg>
+          </div>
+          <div class="agent-name">Scorer</div>
+          <div class="agent-job">Scores each option against B-grade demand, recovery value, and historical pattern.</div>
+          <div class="agent-tools">
+            <span class="tool-tag">check_b_grade_demand</span>
+            <span class="tool-tag">calculate_recovery_value</span>
+            <span class="tool-tag">query_recent_defects</span>
+          </div>
+          <div class="agent-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="agent" data-step="4">
+          <div class="agent-num">STEP 04</div>
+          <div class="agent-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div class="agent-name">Decision</div>
+          <div class="agent-job">Picks the action with full reasoning. Logs every tool call. The audit trail writes itself.</div>
+          <div class="agent-tools">
+            <span class="tool-tag">log_decision</span>
+            <span class="tool-tag">notify</span>
+            <span class="tool-tag">track_batch_fulfillment</span>
+          </div>
+          <div class="agent-connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+
+        <div class="agent" data-step="5">
+          <div class="agent-num">STEP 05</div>
+          <div class="agent-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v6l4 2"/></svg>
+          </div>
+          <div class="agent-name">Recovery Planner</div>
+          <div class="agent-job">Fires only on SLA breach. Proposes a line action and drafts a customer status for human send.</div>
+          <div class="agent-tools">
+            <span class="tool-tag">lookup_inventory</span>
+            <span class="tool-tag">propose_recovery_action</span>
+            <span class="tool-tag">draft_fulfillment_update</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loop-stats reveal">
+      <div class="loop-stat">
+        <div class="v"><em>~30</em><span class="unit">sec</span></div>
+        <div class="k">End-to-end, defect event &rarr; logged decision</div>
+      </div>
+      <div class="loop-stat">
+        <div class="v"><em>12</em></div>
+        <div class="k">Tools wired to real seed data</div>
+      </div>
+      <div class="loop-stat">
+        <div class="v"><em>1</em></div>
+        <div class="k">Audit-trail row per decision, every override captured</div>
+      </div>
+    </div>
+
+    <div class="console-wrap reveal">
+      <p class="console-caption">A real run from the deployed pipeline, streamed via SSE, replayed below.</p>
+      <div class="console">
+        <div class="console-header">
+          <div class="console-dots"><span></span><span></span><span></span></div>
+          <div class="console-url">POST /agent/process-defect/stream</div>
+          <div class="console-status"><span class="dot"></span>Live</div>
+        </div>
+        <div class="console-body" id="console-body"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ VS SINGLE-SHOT ════════════════════ -->
+<section class="vs">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">03</span>Why this beats single-shot LLMs<span></span></div>
+    <div class="vs-head">
+      <h2 class="display-2 reveal">An agent that <em>shows its work.</em></h2>
+      <p class="lede reveal" style="margin-top:24px;">
+        A wrapper around GPT-4 can guess the outcome. Sentinel reasons through the
+        chain, calls real tools, and leaves a row in the decision log every time.
+        That&rsquo;s what makes it deployable.
+      </p>
+    </div>
+
+    <div class="vs-grid reveal">
+      <div class="vs-card them">
+        <div class="vs-label"><span>&times;</span>Single-shot AI</div>
+        <div class="vs-title">Sees the defect. Guesses the action.</div>
+        <ul class="vs-list">
+          <li><span class="mark">&times;</span><span>One model call. <strong>No tool use, no factory state.</strong></span></li>
+          <li><span class="mark">&times;</span><span>Black-box reasoning. <strong>No audit trail</strong> for QA or compliance.</span></li>
+          <li><span class="mark">&times;</span><span>Generic recommendations. Doesn&rsquo;t know <strong>this customer&rsquo;s spec</strong> or <strong>today&rsquo;s B-grade demand</strong>.</span></li>
+          <li><span class="mark">&times;</span><span>Sends customer emails autonomously. <strong>Compliance and trust problem.</strong></span></li>
+        </ul>
+      </div>
+      <div class="vs-card us">
+        <div class="vs-label"><span>&#10003;</span>FGF Sentinel</div>
+        <div class="vs-title">Five specialists. Real tools. Reasoned in sequence.</div>
+        <ul class="vs-list">
+          <li><span class="mark">&#10003;</span><span><strong>12 tools</strong> against real factory data: specs, inventory, batch ledger, B-grade demand.</span></li>
+          <li><span class="mark">&#10003;</span><span>Every tool call logged. <strong>Override-with-reason captured.</strong> The audit writes itself.</span></li>
+          <li><span class="mark">&#10003;</span><span>Reasons over <strong>your customer&rsquo;s SLA</strong>, <strong>your batch state</strong>, <strong>your inventory</strong>. Not training data.</span></li>
+          <li><span class="mark">&#10003;</span><span>Customer status updates are <strong>drafts only</strong>. The account manager has the steering wheel.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ PRODUCT TOUR ════════════════════ -->
+<section class="tour">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">04</span>The product<span></span></div>
+    <h2 class="display-2 reveal">An operator portal. <em>Not a research demo.</em></h2>
+    <p class="lede reveal" style="margin-top:24px;">
+      Two portals. <strong>Line Operator</strong> decides on the floor.
+      <strong>Distributor</strong> owns customer impact and comms drafts.
+      Same visual language. Same agent reasoning underneath.
+    </p>
+
+    <div class="tour-grid">
+      <a class="tour-card reveal" href="../maridian/login.html">
+        <div class="tour-shot">
+          <div class="shot-chrome">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="url">fgf-sentinel-web.vercel.app/maridian/roles.html</div>
+          </div>
+          <img src="shots/roles.png" alt="Maridian portal selection, Line Operator and Distributor portals" loading="lazy">
+        </div>
+        <div class="tour-caption">
+          <div class="tour-num">01 &middot; Sign in</div>
+          <h3>Two portals. Same agent underneath.</h3>
+          <p>Line Operator decides on defects. Distributor sees customer impact and reviews drafted comms. The reasoning trail is shared.</p>
+        </div>
+      </a>
+
+      <a class="tour-card reveal" href="../maridian/line-portal.html">
+        <div class="tour-shot">
+          <div class="shot-chrome">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="url">fgf-sentinel-web.vercel.app/maridian/line-portal.html</div>
+          </div>
+          <img src="shots/line-portal.png" alt="Production line status table with SAFE and ACTION REQUIRED chips" loading="lazy">
+        </div>
+        <div class="tour-caption">
+          <div class="tour-num">02 &middot; Lines</div>
+          <h3>Every line. One glance.</h3>
+          <p>Seven production lines, live status. Stat strip shows lines running, action required, active problems, and SLA breaches at the top of the floor.</p>
+        </div>
+      </a>
+
+      <a class="tour-card reveal" href="../maridian/line-detail.html?line=LINE-1">
+        <div class="tour-shot">
+          <div class="shot-chrome">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="url">fgf-sentinel-web.vercel.app/maridian/line-detail.html</div>
+          </div>
+          <img src="shots/line-detail.png" alt="LINE-1 detail with problem statement and customer impact context" loading="lazy">
+        </div>
+        <div class="tour-caption">
+          <div class="tour-num">03 &middot; Information</div>
+          <h3>Context the operator used to hunt for.</h3>
+          <p>Affected product, batch metrics, customer + SLA, involved people. The data the agent reasoned over, side-by-side with its decision.</p>
+        </div>
+      </a>
+
+      <a class="tour-card reveal" href="../maridian/line-detail.html?line=LINE-1">
+        <div class="tour-shot">
+          <div class="shot-chrome">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="url">fgf-sentinel-web.vercel.app/maridian/line-detail.html#reasoning</div>
+          </div>
+          <!-- Synthetic Decide-tab mock (live tab not screenshottable headless) -->
+          <div class="shot-synthetic">
+            <div class="synth-h">
+              <span class="synth-back">&larr; Back to lines</span>
+              <span class="synth-pill">LINE-1 &middot; Reasoning</span>
+            </div>
+            <div class="synth-title">Agent reasoning &middot; <em>live</em></div>
+            <div class="mock-stream">
+              <div><span class="ag">[triage]</span> Classifying defect severity <span class="ok">&check; 142ms</span></div>
+              <div><span class="ag">[options]</span> Checking the customer spec <span class="ok">&check; 201ms</span></div>
+              <div><span class="ag">[options]</span> Checking B-grade outlet demand <span class="ok">&check; 98ms</span></div>
+              <div><span class="ag">[scorer]</span> Calculating recovery value <span class="ok">+$0.13/u</span></div>
+              <div><span class="ag">[scorer]</span> Scanning for defect patterns <span class="warn">3 same-type in 8min</span></div>
+              <div><span class="ag">[decision]</span> route_b_grade &middot; <span class="ok">logged</span></div>
+              <div><span class="ag">[recovery]</span> Proposing recovery: extend +12min</div>
+              <div><span class="ag">[recovery]</span> Drafting customer status &middot; <span class="ok">ready for AM</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tour-caption">
+          <div class="tour-num">04 &middot; Decide</div>
+          <h3>The agent reasons in front of you.</h3>
+          <p>Tool calls stream in real time, translated from engineer-speak to plain English. The operator accepts with one click or overrides with a captured reason.</p>
+        </div>
+      </a>
+
+      <a class="tour-card reveal" href="../maridian/dist-portal.html">
+        <div class="tour-shot">
+          <div class="shot-chrome">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="url">fgf-sentinel-web.vercel.app/maridian/dist-portal.html</div>
+          </div>
+          <!-- Synthetic distributor portal preview -->
+          <div class="shot-synthetic">
+            <div class="synth-h">
+              <span class="synth-pill">Distributor Portal</span>
+              <span class="synth-back" style="margin-left:auto">jaberi.mahyar</span>
+            </div>
+            <div class="synth-title">Production Lines</div>
+            <div class="mock-stats">
+              <div class="mock-stat"><em>2</em><span>of 7</span><div class="lab">Lines running</div></div>
+              <div class="mock-stat"><em>5</em><div class="lab">Action required</div></div>
+              <div class="mock-stat"><em>12</em><div class="lab">Active problems</div></div>
+              <div class="mock-stat"><em class="warn-num">17</em><div class="lab">Customers at risk</div></div>
+            </div>
+            <div class="mock-row">
+              <div class="mock-row-id">LINE-1</div>
+              <div class="mock-row-sub">Metro &middot; Pumpernickel English Muffin &middot; <span class="warn">Due May 31</span></div>
+              <span class="mock-chip warn">Action required</span>
+            </div>
+            <div class="mock-row">
+              <div class="mock-row-id">LINE-3</div>
+              <div class="mock-row-sub">Loblaws &middot; Garlic Naan Large &middot; <span class="warn">Due Jun 1</span></div>
+              <span class="mock-chip warn">Action required</span>
+            </div>
+          </div>
+        </div>
+        <div class="tour-caption">
+          <div class="tour-num">05 &middot; Distributor</div>
+          <h3>Customer impact, not floor signal.</h3>
+          <p>Same seven lines, framed for the distributor: who&rsquo;s affected, when their deadline hits, how many customers are at risk right now.</p>
+        </div>
+      </a>
+
+      <a class="tour-card reveal" href="../maridian/dist-detail.html?line=LINE-1">
+        <div class="tour-shot">
+          <div class="shot-chrome">
+            <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            <div class="url">fgf-sentinel-web.vercel.app/maridian/dist-detail.html</div>
+          </div>
+          <!-- Synthetic dist-detail preview: AI rec strip + map -->
+          <div class="shot-synthetic">
+            <div class="synth-h">
+              <span class="synth-back">&larr; Distribution lines</span>
+              <span class="synth-pill">LINE-1 &middot; BATCH-001</span>
+            </div>
+            <div class="mock-ai-strip">
+              <div class="mock-ai-rail"></div>
+              <div class="mock-ai-eyebrow">AI recommendation</div>
+              <div class="mock-ai-action">Escalate <span class="mock-ai-status">Pending</span></div>
+              <div class="mock-ai-reason">Pattern detected: 22 size_out_of_spec defects in 10 min on LINE-1. Investigation required before shipment.</div>
+            </div>
+            <div class="mock-section-label">Customer location &middot; Metro &middot; Toronto, ON</div>
+            <div class="mock-map"></div>
+          </div>
+        </div>
+        <div class="tour-caption">
+          <div class="tour-num">06 &middot; Distributor decide</div>
+          <h3>The line decision, framed for the customer.</h3>
+          <p>The same agent decision, shown to the distributor with customer context, location, and the drafted comms ready for human review.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ SPONSOR / FGF ════════════════════ -->
+<section class="sponsor">
+  <div class="container">
+    <div class="section-eyebrow reveal" style="color: rgba(255,255,255,0.5);"><span class="num" style="color:#e8a479;">05</span>For FGF Brands<span style="background:rgba(255,255,255,0.12);"></span></div>
+    <h2 class="display-2 reveal">Built for the lines that feed <em>Loblaws, Tim Hortons, Dunkin&rsquo;.</em></h2>
+    <p class="lede reveal">
+      <strong>Sentinel doesn&rsquo;t replace your QA team.</strong> It gives them
+      back 13 hours a day, and it tells your account managers the truth about a
+      batch <em>before</em> the customer asks.
+    </p>
+
+    <div class="sponsor-grid">
+      <div class="sponsor-points reveal">
+        <div class="sp-point">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <div>
+            <h4>~30 seconds vs 5&ndash;15 minutes</h4>
+            <p>Replace operator deliberation with a reasoned, audited call. The human stays approver and override authority.</p>
+          </div>
+        </div>
+        <div class="sp-point">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v6H4z"/><path d="M4 14h16v6H4z"/><circle cx="8" cy="7" r="0.6" fill="currentColor"/><circle cx="8" cy="17" r="0.6" fill="currentColor"/></svg>
+          </div>
+          <div>
+            <h4>Built for clean-label shelf life</h4>
+            <p>FGF&rsquo;s no-preservative line gives a short re-routing window. Sentinel checks B-grade demand and inventory in milliseconds. Not on a phone call.</p>
+          </div>
+        </div>
+        <div class="sp-point">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-7h6v7"/></svg>
+          </div>
+          <div>
+            <h4>The customer hears from you first</h4>
+            <p>When a Loblaws batch is in jeopardy, the account manager gets a drafted fulfillment update the moment the breach happens. Not after the truck leaves.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sponsor-headline reveal">
+        <div class="ledger-eyebrow">Time-to-decision &middot; per defect</div>
+        <div class="ledger">
+          <div class="led-row">
+            <div class="led-side">
+              <div class="led-lab">Today</div>
+              <div class="led-val before">5&ndash;15<span>min</span></div>
+            </div>
+            <div class="led-bar">
+              <div class="led-bar-fill before"></div>
+            </div>
+          </div>
+          <div class="led-row">
+            <div class="led-side">
+              <div class="led-lab">With Sentinel</div>
+              <div class="led-val after">~30<span>sec</span></div>
+            </div>
+            <div class="led-bar">
+              <div class="led-bar-fill after"></div>
+            </div>
+          </div>
+        </div>
+        <hr>
+        <div class="row"><span>Decisions per facility / day</span><strong>~540</strong></div>
+        <div class="row"><span>QA hours reclaimed / day</span><strong>~13</strong></div>
+        <div class="row"><span>Audit-trail rows per decision</span><strong>1</strong></div>
+        <div class="row"><span>Pilot target</span><strong>Q3 2026</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ TEAM + ASK ════════════════════ -->
+<section class="team">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">06</span>The team<span></span></div>
+    <h2 class="display-2 reveal">Five engineers. <em>Five days.</em> One working agent.</h2>
+
+    <div class="team-grid reveal">
+      <div class="person">
+        <div class="person-avatar">M</div>
+        <h4>Mahyar Jaberi</h4>
+        <p>Infra · Coord · Deploy</p>
+      </div>
+      <div class="person">
+        <div class="person-avatar">B</div>
+        <h4>Bahar Oveis</h4>
+        <p>Data · Seed · Demo script</p>
+      </div>
+      <div class="person">
+        <div class="person-avatar">S</div>
+        <h4>Saba</h4>
+        <p>Backend · Tools · API</p>
+      </div>
+      <div class="person">
+        <div class="person-avatar">E</div>
+        <h4>Elham</h4>
+        <p>Backend · Agent orchestration</p>
+      </div>
+      <div class="person">
+        <div class="person-avatar">M</div>
+        <h4>Matin</h4>
+        <p>Frontend · Reasoning UI · Distributor</p>
+      </div>
+    </div>
+
+    <div class="ship reveal">
+      <div class="ship-cell">
+        <div class="ship-num"><em>12</em></div>
+        <div class="ship-lab">Tools, real data</div>
+      </div>
+      <div class="ship-cell">
+        <div class="ship-num"><em>5</em></div>
+        <div class="ship-lab">Specialist agents</div>
+      </div>
+      <div class="ship-cell">
+        <div class="ship-num"><em>2</em></div>
+        <div class="ship-lab">Operator portals</div>
+      </div>
+      <div class="ship-cell">
+        <div class="ship-num">14</div>
+        <div class="ship-lab">DB tables, all wired</div>
+      </div>
+      <div class="ship-cell">
+        <div class="ship-num"><em>1</em></div>
+        <div class="ship-lab">Live deployed pipeline</div>
+      </div>
+    </div>
+
+    <div class="ask reveal">
+      <div class="ask-text">Pilot deployment with an FGF brand. <em>Q3 2026.</em></div>
+      <a class="btn btn-primary btn-lg" href="../maridian/login.html">Open the live demo <span class="arr">&rarr;</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ FOOTER ════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-mark">FGF <em>Sentinel</em></div>
+        <p class="foot-tagline">An agentic decision layer for the factory floor. Built by Maridian Group for the TMLS Agentic Hackathon 2026.</p>
+      </div>
+      <div>
+        <div class="foot-col-label">Product</div>
+        <a class="foot-link" href="../maridian/login.html">Live demo</a>
+        <a class="foot-link" href="#loop">The agentic loop</a>
+        <a class="foot-link" href="#problem">The problem</a>
+      </div>
+      <div>
+        <div class="foot-col-label">Build</div>
+        <a class="foot-link" href="https://github.com/mahyar-jbr/TMLS_hacketon-" target="_blank" rel="noopener">GitHub repo</a>
+        <a class="foot-link" href="../../../docs/fgf-sentinel-briefing.html">Briefing &amp; spec</a>
+      </div>
+      <div>
+        <div class="foot-col-label">Event</div>
+        <a class="foot-link" href="#">TMLS Agentic Hackathon 2026</a>
+        <a class="foot-link" href="#">Demo at Wisedocs</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Maridian Group &middot; FGF Sentinel &middot; v1.0</span>
+      <span>May 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Top nav background + scroll progress bar ───────────────
+  const nav = document.getElementById('topnav');
+  const progress = document.getElementById('scroll-progress');
+  const onScroll = () => {
+    if (window.scrollY > 24) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+    // Progress bar
+    const h = document.documentElement;
+    const scrolled = h.scrollTop;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (scrolled / max) * 100 : 0;
+    progress.style.width = pct + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ── Reveal on scroll ───────────────────────────────────────
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // ── Agent chain active step rotator ────────────────────────
+  const agents = document.querySelectorAll('.agent');
+  let activeStep = 0;
+  function rotateActive() {
+    agents.forEach((a) => a.classList.remove('active'));
+    if (agents[activeStep]) agents[activeStep].classList.add('active');
+    activeStep = (activeStep + 1) % agents.length;
+  }
+  rotateActive();
+  setInterval(rotateActive, 1500);
+
+  // ── Live-replay console ────────────────────────────────────
+  const consoleBody = document.getElementById('console-body');
+  const LOG = [
+    { d: 0,    cls: 'heading', html: '<span class="ts">[00.0s]</span> POST /problems/PROB-001/analyze/stream' },
+    { d: 200,  cls: '',        html: '<span class="ts">[00.2s]</span> line=LINE-1 · batch=BATCH-001 · customer=Loblaws · sku=SKU-001' },
+    { d: 600,  cls: 'heading', html: '<span class="ts">[01.8s]</span> <span class="agent">▸ triage</span> classifying the defect…' },
+    { d: 900,  cls: '',        html: '<span class="ts">[02.9s]</span> <span class="tool">triage_defect</span> → <span class="ok">cosmetic, conf 0.83</span> &middot; 142ms' },
+    { d: 600,  cls: 'heading', html: '<span class="ts">[04.6s]</span> <span class="agent">▸ options</span> finding viable actions…' },
+    { d: 700,  cls: '',        html: '<span class="ts">[05.8s]</span> <span class="tool">lookup_run_context</span> → BATCH-001 · 2100/2400 units &middot; 201ms' },
+    { d: 700,  cls: '',        html: '<span class="ts">[07.0s]</span> <span class="tool">lookup_customer_spec</span> → Loblaws 4% SLA, repack OK &middot; 98ms' },
+    { d: 700,  cls: '',        html: '<span class="ts">[08.4s]</span> <span class="tool">check_b_grade_demand</span> → <span class="ok">Bulk Barn: 150 units</span> &middot; 112ms' },
+    { d: 700,  cls: 'heading', html: '<span class="ts">[10.7s]</span> <span class="agent">▸ scorer</span> scoring each option…' },
+    { d: 700,  cls: '',        html: '<span class="ts">[12.0s]</span> <span class="tool">calculate_recovery_value</span> → <span class="ok">+$0.13/unit B-grade</span>' },
+    { d: 700,  cls: '',        html: '<span class="ts">[13.4s]</span> <span class="tool">query_recent_defects</span> → <span class="warn">22 size_out_of_spec in 10min</span>' },
+    { d: 700,  cls: 'heading', html: '<span class="ts">[16.1s]</span> <span class="agent">▸ decision</span> picking the best action…' },
+    { d: 700,  cls: '',        html: '<span class="ts">[17.8s]</span> <span class="tool">track_batch_fulfillment</span> → 87.5% &middot; <span class="ok">within SLA</span>' },
+    { d: 700,  cls: '',        html: '<span class="ts">[19.2s]</span> <span class="tool">log_decision</span> → <span class="ok">audit_id=15 written</span>' },
+    { d: 700,  cls: 'heading', html: '<span class="ts">[21.0s]</span> Decision: <strong>route_b_grade</strong> · confidence 0.87' },
+    { d: 700,  cls: 'decision',html: '<span class="ts">[21.3s]</span> ✓ Complete · 21.3s · agent_chain: triage, options, scorer, decision' }
+  ];
+  let logIdx = 0;
+  function pushLog() {
+    if (logIdx >= LOG.length) {
+      // restart after a pause
+      setTimeout(() => {
+        consoleBody.innerHTML = '';
+        logIdx = 0;
+        pushLog();
+      }, 3500);
+      return;
+    }
+    const item = LOG[logIdx];
+    const line = document.createElement('div');
+    line.className = 'log-line ' + (item.cls || '');
+    line.innerHTML = item.html;
+    consoleBody.appendChild(line);
+    consoleBody.scrollTop = consoleBody.scrollHeight;
+    logIdx++;
+    setTimeout(pushLog, item.d || 700);
+  }
+  // start when console first visible
+  const consoleIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        pushLog();
+        consoleIO.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  consoleIO.observe(consoleBody);
+</script>
+
+</body>
+</html>
