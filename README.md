@@ -7,7 +7,7 @@
 [![Status](https://img.shields.io/badge/status-deployed-success)](https://fgf-sentinel-web.vercel.app/maridian/login.html)
 [![Backend](https://img.shields.io/badge/backend-Railway-9333ea)](https://fgf-sentinel-api-production.up.railway.app/health)
 [![Frontend](https://img.shields.io/badge/frontend-Vercel-000000)](https://fgf-sentinel-web.vercel.app)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: All Rights Reserved](https://img.shields.io/badge/license-All%20Rights%20Reserved-red.svg)](LICENSE)
 [![Built at TMLS 2026](https://img.shields.io/badge/built%20at-TMLS%20Agentic%20Hackathon%202026-c2410c)](https://www.torontomachinelearning.com/)
 
 [**Live Demo**](https://fgf-sentinel-web.vercel.app/maridian/login.html) · [**API**](https://fgf-sentinel-api-production.up.railway.app/health) · [**Briefing Doc**](./docs/fgf-sentinel-briefing.html) · [**Contributors**](./CONTRIBUTORS.md)
@@ -154,7 +154,7 @@ For the technical roadmap and what we'd build next, see [ROADMAP.md](./ROADMAP.m
 
 ## License
 
-[MIT](./LICENSE) — use, fork, extend. If you build something interesting with this pattern, we'd love to hear about it.
+**All rights reserved.** This repository is published for portfolio, evaluation, and reference purposes. The Software may not be used, copied, modified, deployed, or incorporated into any work without prior written permission from the Maridian Team. See [LICENSE](./LICENSE) for the full terms. For commercial inquiries, partnerships, or permission requests, reach out to [Mahyar Jaberi on LinkedIn](https://www.linkedin.com/in/mahyar-jaberi/).
 
 ---
 

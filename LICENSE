@@ -1,22 +1,73 @@
-MIT License
+Maridian — Proprietary License
+================================
 
 Copyright (c) 2026 The Maridian Team
 (Mahyar Jaberi, Bahar Oveis Gharan, Saba Yazdani, Elham Razi, Matin Mehrabani)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+All rights reserved.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This software, including all source code, documentation, designs, data
+schemas, prompts, and accompanying materials in this repository (collectively,
+the "Software"), is the proprietary work of the Maridian Team. The Software
+is made publicly viewable for portfolio, evaluation, and educational reference
+purposes only.
+
+NO LICENSE OR PERMISSION IS GRANTED TO USE, COPY, MODIFY, MERGE, PUBLISH,
+DISTRIBUTE, SUBLICENSE, SELL, DEPLOY, OR CREATE DERIVATIVE WORKS OF THE
+SOFTWARE, IN WHOLE OR IN PART, IN ANY FORM, FOR ANY PURPOSE, WHETHER
+COMMERCIAL OR NON-COMMERCIAL, WITHOUT THE PRIOR WRITTEN PERMISSION OF THE
+MARIDIAN TEAM.
+
+Specifically prohibited without prior written permission:
+
+  1. Using the Software, in source or compiled form, in any product, service,
+     internal tool, prototype, demo, or other work, whether or not the work
+     is publicly distributed.
+
+  2. Copying or republishing any portion of the Software, including code
+     snippets exceeding fair-use commentary, agent prompts, schema designs,
+     or UI components.
+
+  3. Training, fine-tuning, or evaluating machine learning models on the
+     Software or any derivative of it.
+
+  4. Reverse-engineering the deployed services, scraping API responses for
+     training data, or attempting to bypass authentication or rate limits.
+
+  5. Forking this repository for purposes other than read-only review, code
+     study, or technical evaluation in a personal (non-distributed) context.
+
+Permitted without prior written permission:
+
+  a. Viewing the source code on GitHub for personal review or technical
+     evaluation.
+
+  b. Reading the source code to learn from the architecture, patterns, or
+     design decisions, provided no code is copied into other works.
+
+  c. Linking to or referencing this repository in articles, presentations,
+     resumes, or social media.
+
+  d. Citing the Software in academic work with proper attribution.
+
+To request permission for any use not listed above, contact:
+Mahyar Jaberi - https://www.linkedin.com/in/mahyar-jaberi/
+
+Unauthorized use, reproduction, modification, or distribution of the
+Software may result in civil and criminal liability under applicable
+copyright, trade secret, and related laws, including but not limited to
+17 U.S.C. § 501 et seq. and the corresponding statutes of other
+jurisdictions. The Maridian Team reserves all rights and remedies available
+under law, including the right to seek injunctive relief, statutory damages,
+actual damages, and recovery of reasonable attorneys' fees.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR TITLE. IN NO EVENT
+SHALL THE MARIDIAN TEAM BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY
+ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+By accessing, viewing, or interacting with this repository or any portion
+of the Software, you acknowledge that you have read, understood, and agreed
+to be bound by the terms of this license.
