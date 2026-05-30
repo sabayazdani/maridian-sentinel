@@ -486,6 +486,248 @@
     margin-top: 20px;
   }
 
+  /* ════════════════════ Four operational gaps ════════════════════ */
+  .gaps {
+    margin: 64px 0 56px;
+    padding: 40px 44px 36px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .gaps-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-tertiary);
+    margin-bottom: 24px;
+  }
+  .gaps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+  .gap-item {
+    border-top: 2px solid var(--text);
+    padding-top: 14px;
+  }
+  .gap-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+  .gap-item h4 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 17px;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-variation-settings: 'opsz' 24;
+  }
+  .gap-item p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: none;
+  }
+
+  /* ════════════════════ Insight section ════════════════════ */
+  .insight {
+    background: var(--bg);
+    padding-top: 72px;
+  }
+  .insight-claim {
+    text-align: left;
+    margin-bottom: 0;
+  }
+  .insight-claim em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .principles {
+    margin: 64px 0 16px;
+    padding: 0;
+  }
+  .principles-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-tertiary);
+    margin-bottom: 24px;
+  }
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  .principle {
+    padding: 28px 32px 28px 32px;
+    border: 1px solid var(--rule);
+    margin-left: -1px; margin-top: -1px;
+    background: var(--bg-elevated);
+  }
+  .principle-mark {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+  }
+  .principle h4 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 20px;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 10px;
+    font-variation-settings: 'opsz' 28;
+  }
+  .principle p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: none;
+  }
+  .principle strong { color: var(--text); font-weight: 600; }
+
+  /* ════════════════════ Impact section ════════════════════ */
+  .impact {
+    background: var(--bg);
+    padding-top: 72px;
+  }
+  .impact-claim {
+    margin-top: 16px;
+    margin-bottom: 0;
+  }
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin: 56px 0 64px;
+  }
+  .impact-card {
+    padding: 32px 32px 28px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+  }
+  .impact-card-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.14em;
+    margin-bottom: 14px;
+  }
+  .impact-card h3 {
+    font-family: var(--font-display);
+    font-weight: 460;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    font-variation-settings: 'opsz' 32;
+  }
+  .impact-card p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: none;
+  }
+  .category-line {
+    margin: 40px auto 24px;
+    padding: 36px 40px;
+    background: var(--text);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+  .category-line p {
+    font-family: var(--font-display);
+    font-weight: 360;
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.3;
+    letter-spacing: -0.018em;
+    color: #fff;
+    margin: 0;
+    max-width: none;
+    font-variation-settings: 'opsz' 48;
+  }
+  .category-line em {
+    font-style: italic;
+    color: #e8a479;
+  }
+
+  /* ════════════════════ Belief closer ════════════════════ */
+  .belief {
+    background: var(--text);
+    color: #fff;
+    padding: clamp(72px, 12vh, 120px) 0;
+    position: relative;
+  }
+  .belief::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(139,58,26,0.18), transparent 60%);
+    pointer-events: none;
+  }
+  .belief .container { position: relative; z-index: 1; }
+  .belief-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 36px;
+    text-align: center;
+  }
+  .belief-body {
+    font-family: var(--font-display);
+    font-weight: 340;
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: rgba(255,255,255,0.82);
+    max-width: 740px;
+    margin: 0 auto 36px;
+    text-align: center;
+    font-variation-settings: 'opsz' 32;
+  }
+  .belief-body strong { color: #fff; font-weight: 380; }
+  .belief-spine {
+    font-family: var(--font-display);
+    font-weight: 380;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: #fff;
+    max-width: 800px;
+    margin: 0 auto 16px;
+    text-align: center;
+    font-variation-settings: 'opsz' 56;
+  }
+  .belief-spine em { font-style: italic; color: #e8a479; }
+  .belief-sig {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    margin-top: 28px;
+  }
+
   /* ════════════════════ Agent loop (the centerpiece) ════════════════════ */
   .loop {
     background: linear-gradient(180deg, var(--bg) 0%, var(--bg-subtle) 100%);
@@ -1640,13 +1882,13 @@
 <!-- ════════════════════ PROBLEM ════════════════════ -->
 <section class="problem" id="problem">
   <div class="container">
-    <div class="section-eyebrow reveal"><span class="num">01</span>The problem<span></span></div>
+    <div class="section-eyebrow reveal"><span class="num">01</span>The operational problem<span></span></div>
     <h2 class="display-2 reveal">The defect is fast. <em>The decision is slow.</em></h2>
     <p class="lede reveal" style="margin-top:28px;">
-      Bakery lines reject 5&ndash;15% of production for cosmetic defects, and most are
-      still edible. CV flags them at line speed. Then a QA technician walks through
-      nine questions, phones a coordinator, opens a spec binder, and picks an outcome
-      from instinct.
+      On any given shift at a high-volume food plant, computer vision flags hundreds of
+      defects. Every single one of them waits for a human to decide what to do next.
+      Modern factories solved detection a decade ago. What didn&rsquo;t get solved is the
+      next 90 seconds.
     </p>
 
     <div class="stats-grid reveal">
@@ -1668,9 +1910,80 @@
       </div>
     </div>
 
+    <!-- The four operational gaps (MECE) -->
+    <div class="gaps reveal">
+      <div class="gaps-eyebrow">Four operational gaps</div>
+      <div class="gaps-grid">
+        <div class="gap-item">
+          <div class="gap-num">01</div>
+          <h4>Detection happens. Decisions don&rsquo;t.</h4>
+          <p>The defect is flagged. The call is still manual.</p>
+        </div>
+        <div class="gap-item">
+          <div class="gap-num">02</div>
+          <h4>Context lives in five systems.</h4>
+          <p>Inventory, customer specs, B-grade demand, repack routes, batch state. Scattered.</p>
+        </div>
+        <div class="gap-item">
+          <div class="gap-num">03</div>
+          <h4>Decisions are inconsistent.</h4>
+          <p>Two operators, same defect, different calls.</p>
+        </div>
+        <div class="gap-item">
+          <div class="gap-num">04</div>
+          <h4>SLA risk surfaces too late.</h4>
+          <p>The customer finds out before the plant does.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="pull reveal">
-      <p class="pull-q">The detection is automated. <em>The decision is not.</em> Every defect today still waits on a human to walk through nine questions before product moves.</p>
+      <p class="pull-q">The result is slow decisions, scrap that didn&rsquo;t need to be scrap, and customer commitments that <em>quietly slip until they break.</em></p>
       <p class="pull-attr">FGF Sentinel &middot; Problem statement</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ INSIGHT (the reframe) ════════════════════ -->
+<section class="insight" id="insight">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">02</span>The insight<span></span></div>
+    <h2 class="display-2 reveal insight-claim">
+      Defect detection is <em>solved.</em><br>
+      Decision orchestration is <em>not.</em>
+    </h2>
+    <p class="lede reveal" style="margin-top:28px;">
+      Everyone in AI-for-manufacturing is building better cameras and better
+      classifiers. We&rsquo;re not. The bottleneck moved. It&rsquo;s no longer
+      &ldquo;did we see the defect&rdquo; &mdash; it&rsquo;s what happens in the 90 seconds
+      after we see it. That&rsquo;s an orchestration problem, not a vision problem.
+    </p>
+
+    <!-- The four design principles (MECE) -->
+    <div class="principles reveal">
+      <div class="principles-eyebrow">Four design principles</div>
+      <div class="principles-grid">
+        <div class="principle">
+          <div class="principle-mark">&middot;01</div>
+          <h4>Specialists, not generalists.</h4>
+          <p>One agent, one job, one output schema. Six specialists you trust beat one generalist you hope.</p>
+        </div>
+        <div class="principle">
+          <div class="principle-mark">&middot;02</div>
+          <h4>Escalate when uncertain.</h4>
+          <p>Autonomy only when confidence is high and no safety flag is set. Three things force escalation: food safety, low confidence, or a repeating pattern.</p>
+        </div>
+        <div class="principle">
+          <div class="principle-mark">&middot;03</div>
+          <h4>Humans send. Agents draft.</h4>
+          <p>No customer message leaves the building without sign-off. <strong>Sentinel never sends autonomously.</strong></p>
+        </div>
+        <div class="principle">
+          <div class="principle-mark">&middot;04</div>
+          <h4>Every decision is auditable.</h4>
+          <p>Reasoning, recovery value, confidence, every tool call &mdash; all logged. Override capture is non-negotiable.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1678,13 +1991,14 @@
 <!-- ════════════════════ THE LOOP, CENTERPIECE ════════════════════ -->
 <section class="loop" id="loop">
   <div class="container">
-    <div class="section-eyebrow reveal"><span class="num">02</span>The agentic loop<span></span></div>
+    <div class="section-eyebrow reveal"><span class="num">03</span>The system<span></span></div>
     <div class="loop-head">
-      <h2 class="display-2 reveal">Five agents. <em>One decision.</em></h2>
+      <h2 class="display-2 reveal">Triage, options, score, <em>decide, track, recover.</em></h2>
       <p class="lede reveal">
-        Not a classifier with a dashboard. An orchestrator routes the defect to a
-        chain of specialists. Each one calls real tools, examines real factory
-        state, and hands its reasoning to the next.
+        Five specialists in sequence. An orchestrator routes the defect to a
+        chain of agents that call real tools, examine real factory state, and
+        hand reasoning to the next. Not a classifier with a dashboard.
+        <strong>One verb per agent. One decision in 30 seconds.</strong>
       </p>
     </div>
 
@@ -1746,8 +2060,8 @@
           <div class="agent-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
           </div>
-          <div class="agent-name">Decision</div>
-          <div class="agent-job">Picks the action with full reasoning. Logs every tool call. The audit trail writes itself.</div>
+          <div class="agent-name">Decide &amp; Track</div>
+          <div class="agent-job">Picks the action, logs the call, and updates the batch ledger. Three things force escalation: food safety, low confidence, or a repeating pattern.</div>
           <div class="agent-tools">
             <span class="tool-tag">log_decision</span>
             <span class="tool-tag">notify</span>
@@ -1761,8 +2075,8 @@
           <div class="agent-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v6l4 2"/></svg>
           </div>
-          <div class="agent-name">Recovery Planner</div>
-          <div class="agent-job">Fires only on SLA breach. Proposes a line action and drafts a customer status for human send.</div>
+          <div class="agent-name">Recover</div>
+          <div class="agent-job">Fires only on SLA breach. Proposes a line action and drafts a customer status. <strong>The account manager sends. Never us.</strong></div>
           <div class="agent-tools">
             <span class="tool-tag">lookup_inventory</span>
             <span class="tool-tag">propose_recovery_action</span>
@@ -1804,7 +2118,7 @@
 <!-- ════════════════════ VS SINGLE-SHOT ════════════════════ -->
 <section class="vs">
   <div class="container">
-    <div class="section-eyebrow reveal"><span class="num">03</span>Why this beats single-shot LLMs<span></span></div>
+    <div class="section-eyebrow reveal"><span class="num">04</span>Why this beats single-shot AI<span></span></div>
     <div class="vs-head">
       <h2 class="display-2 reveal">An agent that <em>shows its work.</em></h2>
       <p class="lede reveal" style="margin-top:24px;">
@@ -1842,7 +2156,7 @@
 <!-- ════════════════════ PRODUCT TOUR ════════════════════ -->
 <section class="tour">
   <div class="container">
-    <div class="section-eyebrow reveal"><span class="num">04</span>The product<span></span></div>
+    <div class="section-eyebrow reveal"><span class="num">05</span>The product<span></span></div>
     <h2 class="display-2 reveal">An operator portal. <em>Not a research demo.</em></h2>
     <p class="lede reveal" style="margin-top:24px;">
       Two portals. <strong>Line Operator</strong> decides on the floor.
@@ -1998,10 +2312,46 @@
   </div>
 </section>
 
+<!-- ════════════════════ IMPACT (Bahar L4) ════════════════════ -->
+<section class="impact" id="impact">
+  <div class="container">
+    <div class="section-eyebrow reveal"><span class="num">06</span>The impact<span></span></div>
+    <h2 class="display-2 reveal impact-claim">So what changes on the floor <em>when this runs?</em></h2>
+
+    <div class="impact-grid reveal">
+      <div class="impact-card">
+        <div class="impact-card-num">DIMENSION 01</div>
+        <h3>Decisions in seconds, not minutes.</h3>
+        <p>Every defect, every shift. The agent runs through twelve real tools and returns a logged decision in ~30 seconds. Today: 5&ndash;15 minutes of operator deliberation.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-card-num">DIMENSION 02</div>
+        <h3>Recoverable value, found.</h3>
+        <p>Scrap drops when B-grade and repack are evaluated by default, not as an afterthought. The Scorer prices every option in dollars before Decision picks.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-card-num">DIMENSION 03</div>
+        <h3>SLAs protected upstream.</h3>
+        <p>The plant sees the breach risk before the customer does. The Recovery Planner drafts the fulfillment update the moment a batch falls below threshold.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-card-num">DIMENSION 04</div>
+        <h3>Operators do operator work.</h3>
+        <p>The cognitive load of cross-system lookups moves to the agents. Humans approve, override, and decide what matters. The system handles the homework.</p>
+      </div>
+    </div>
+
+    <!-- The category-defining line, set on dark to land like a verdict -->
+    <div class="category-line reveal">
+      <p>This isn&rsquo;t a smarter camera.<br>It&rsquo;s the <em>decision layer for the factory floor.</em></p>
+    </div>
+  </div>
+</section>
+
 <!-- ════════════════════ SPONSOR / FGF ════════════════════ -->
 <section class="sponsor">
   <div class="container">
-    <div class="section-eyebrow reveal" style="color: rgba(255,255,255,0.5);"><span class="num" style="color:#e8a479;">05</span>For FGF Brands<span style="background:rgba(255,255,255,0.12);"></span></div>
+    <div class="section-eyebrow reveal" style="color: rgba(255,255,255,0.5);"><span class="num" style="color:#e8a479;">07</span>For FGF Brands<span style="background:rgba(255,255,255,0.12);"></span></div>
     <h2 class="display-2 reveal">Built for the lines that feed <em>Loblaws, Tim Hortons, Dunkin&rsquo;.</em></h2>
     <p class="lede reveal">
       <strong>Sentinel doesn&rsquo;t replace your QA team.</strong> It gives them
@@ -2075,7 +2425,7 @@
 <!-- ════════════════════ TEAM + ASK ════════════════════ -->
 <section class="team">
   <div class="container">
-    <div class="section-eyebrow reveal"><span class="num">06</span>The team<span></span></div>
+    <div class="section-eyebrow reveal"><span class="num">08</span>The team<span></span></div>
     <h2 class="display-2 reveal">Five engineers. <em>Five days.</em> One working agent.</h2>
 
     <div class="team-grid reveal">
@@ -2133,6 +2483,24 @@
       <div class="ask-text">Pilot deployment with an FGF brand. <em>Q3 2026.</em></div>
       <a class="btn btn-primary btn-lg" href="../maridian/login.html">Open the live demo <span class="arr">&rarr;</span></a>
     </div>
+  </div>
+</section>
+
+<!-- ════════════════════ BELIEF (Bahar L5, the closer) ════════════════════ -->
+<section class="belief" id="belief">
+  <div class="container">
+    <div class="belief-eyebrow reveal">&middot; The closer</div>
+    <p class="belief-body reveal">
+      We didn&rsquo;t build this to replace operators. We built it for the
+      <strong>tenth hour of the shift</strong> &mdash; when the line is still
+      running, the decisions are still coming, and the human in the loop deserves
+      a system that does its homework before asking for a call.
+    </p>
+    <p class="belief-spine reveal">
+      Humans decide what matters.<br>
+      <em>Agents handle the rest.</em>
+    </p>
+    <div class="belief-sig reveal">That&rsquo;s FGF Sentinel.</div>
   </div>
 </section>
 

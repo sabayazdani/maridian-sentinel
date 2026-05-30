@@ -13,6 +13,7 @@ Endpoints:
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from typing import Annotated, Optional
 
@@ -27,10 +28,12 @@ from db.connection import get_db_conn
 
 router = APIRouter()
 
-_MAILTRAP_TOKEN  = "83eedddb86ac4ea224dbeaf3ab769d8d"
-_SENDER_EMAIL    = "hello@demomailtrap.co"
-_SENDER_NAME     = "Maridian Sentinel"
-_TEST_RECIPIENT  = "maridian.agent@gmail.com"
+# Mailtrap config is read from env. The /send-email endpoint returns 503 when
+# unconfigured so the rest of the API still works in dev or fresh clones.
+_MAILTRAP_TOKEN  = os.getenv("MAILTRAP_TOKEN", "")
+_SENDER_EMAIL    = os.getenv("MAILTRAP_SENDER_EMAIL", "hello@demomailtrap.co")
+_SENDER_NAME     = os.getenv("MAILTRAP_SENDER_NAME", "Maridian Sentinel")
+_TEST_RECIPIENT  = os.getenv("MAILTRAP_TEST_RECIPIENT", "")
 
 
 # ── /lines ───────────────────────────────────────────────────────────────────
@@ -522,6 +525,16 @@ Maridian Group — Sentinel Quality System
 This is an automated notification. Do not reply to this email.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
+
+    # Graceful skip if Mailtrap isn't configured (dev, fresh clones, CI).
+    if not _MAILTRAP_TOKEN or not _TEST_RECIPIENT:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Email delivery disabled: set MAILTRAP_TOKEN and "
+                "MAILTRAP_TEST_RECIPIENT in your environment to enable."
+            ),
+        )
 
     subject = f"[Action Required] Quality Issue on {req.line_id} — {req.problem_id}"
 
